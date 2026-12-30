@@ -115,14 +115,24 @@ class Plot {
 
 /* ---------- 3D view on three.js: orbit, labels, theme-aware materials ---------- */
 const views = new Set();
+/* Browsers cap the number of live WebGL contexts (about 8 on phones, 16 on desktop),
+   so every 3D view renders with this one renderer and copies the picture to its own canvas. */
+let gl = null;
+function sharedRenderer() {
+  if (!gl) {
+    gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }); gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    gl.domElement.addEventListener('webglcontextrestored', () => { for (const v of views) v.dirty = true; kick(); });
+  }
+  return gl;
+}
 class View3 {
   constructor(host, { cam = [9, .75, 1.05], look = [0, 1, 0], spin = .12, alt = '3D scene', h = .66, max = 480, bare } = {}) {
     this.host = host; host.classList.add('v3'); this.r = cam[0]; this.th = cam[1]; this.ph = cam[2]; this.look = look; this.spin = calm ? 0 : spin; this.hr = h; this.max = max;
     this.mats = {}; this.labels = []; this.ok = false; this.dirty = true; this.on = false;
     try {
-      this.R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      this.R = sharedRenderer();
     } catch (e) { host.innerHTML = '<p class="no3d">The 3D view (WebGL) could not run in this browser. The other tools still work.</p>'; this.S = null; return; }
-    this.ok = true; const R = this.R; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); const cv = this.cv = R.domElement; host.append(cv);
+    this.ok = true; const cv = this.cv = document.createElement('canvas'); this.g = cv.getContext('2d'); host.append(cv);
     cv.tabIndex = 0; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', alt + '. Use the arrow keys to rotate.');
     this.S = new THREE.Scene(); this.C = new THREE.PerspectiveCamera(42, 1, .1, 100);
     this.S.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, .85)); const L = new THREE.DirectionalLight(0xffffff, .5); L.position.set(4, 9, 5); this.S.add(L);
@@ -143,7 +153,7 @@ class View3 {
   css(n) { return T[n] || n; }
   zoom(k) { this.r = clamp(this.r * k, 4, 22); this.dirty = true; kick(); }
   turn(a, b) { this.th += a; this.ph = clamp(this.ph + b, .12, 1.65); this.dirty = true; kick(); }
-  size() { const w = this.host.clientWidth; if (!w) return; const h = clamp(w * this.hr, 290, this.max); this.w = w; this.h = h; this.R.setSize(w, h); this.C.aspect = w / h; this.fit = w / h < 1.25 ? 1.25 / (w / h) : 1; this.C.updateProjectionMatrix(); this.dirty = true; kick(); }
+  size() { const w = this.host.clientWidth; if (!w) return; const h = clamp(w * this.hr, 290, this.max); this.w = w; this.h = h; this.cv.style.height = h + 'px'; this.C.aspect = w / h; this.fit = w / h < 1.25 ? 1.25 / (w / h) : 1; this.C.updateProjectionMatrix(); this.dirty = true; kick(); }
   mat(n, o = {}) { const k = n + JSON.stringify(o); if (!this.mats[k]) { const { basic, ...r } = o; const M = basic ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial; const m = new M({ color: new THREE.Color(this.css(n)), side: THREE.DoubleSide, transparent: 'opacity' in r, depthWrite: !('opacity' in r), ...r }); m.userData.n = n; this.mats[k] = m; } return this.mats[k]; }
   lmat(n, op = 1) { const k = 'L' + n + op; if (!this.mats[k]) { const m = new THREE.LineBasicMaterial({ color: new THREE.Color(this.css(n)), transparent: op < 1, opacity: op }); m.userData.n = n; this.mats[k] = m; } return this.mats[k]; }
   mesh(geo, n, o) { const m = new THREE.Mesh(geo, this.mat(n, o)); this.S.add(m); return m; }
@@ -173,13 +183,22 @@ class View3 {
     };
     m.redo = () => m.put(this.lastF); return m;
   }
+  draw() {
+    const R = this.R, d = R.getPixelRatio(), w = this.w, h = this.h, pw = Math.floor(w * d), ph = Math.floor(h * d), cv = this.cv;
+    if (R.getContext().isContextLost()) return;
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    /* the shared buffer only grows; each view uses its bottom-left corner */
+    const s = R.getSize(new THREE.Vector2()); if (w > s.x || h > s.y) R.setSize(Math.max(w, s.x), Math.max(h, s.y), false);
+    R.setViewport(0, 0, w, h); R.render(this.S, this.C);
+    this.g.clearRect(0, 0, pw, ph); this.g.drawImage(R.domElement, 0, R.domElement.height - ph, pw, ph, 0, 0, pw, ph);
+  }
   frame(dt) {
     if (!this.ok) return false; if (this.spin) { this.th += this.spin * dt; this.dirty = true; }
     if (this.tick && this.tick(dt)) this.dirty = true;
     if (this.dirty && this.w) {
       this.dirty = false; const [x, y, z] = this.look, r = this.r * (this.fit || 1), s = Math.sin(this.ph);
       this.C.position.set(x + r * s * Math.sin(this.th), y + r * Math.cos(this.ph), z + r * s * Math.cos(this.th)); this.C.lookAt(x, y, z); this.C.updateMatrixWorld();
-      this.R.render(this.S, this.C); const v = new THREE.Vector3();
+      this.draw(); const v = new THREE.Vector3();
       for (const l of this.labels) { const p = typeof l.pos === 'function' ? l.pos() : l.pos; v.set(...p).project(this.C); const vis = l.show && v.z < 1; l.el.style.display = vis ? '' : 'none'; if (vis) l.el.style.transform = `translate(-50%,-50%) translate(${(v.x + 1) / 2 * this.w}px,${(1 - v.y) / 2 * this.h}px)`; }
     }
     return true;
