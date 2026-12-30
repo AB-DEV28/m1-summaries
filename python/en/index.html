@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Python for Data Science by Simulation</title>
+<meta name="description" content="Interactive walkthrough in English of the Programming for Data Science course: Python basics, Pandas, NumPy, files and SQLite, plots, text and regex, OOP, packages. It has a Python engine running inside the page, a lab with 47 exercises from the seven exercise sheets with instant checking, 3D scenes, and an explanation of the DataConvert project. Interactive Python for data science course in English with a runnable lab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">Python by Simulation</a><nav class="scroll" id="nav" aria-label="Lessons"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>One line computes 400 values</h1>
+      <p>No loop and no counter: you write the equation once, and NumPy applies it to the whole array. Move <bdi dir="ltr">a</bdi> and watch.</p>
+      <a class="start" href="#ch1">Start with lesson 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>Eight lessons, a lab and a project</h2>
+    <p>Every example on this page runs: edit the code and press “Run”, without installing anything.</p>
+    <div id="toc"></div>
+    <div class="ask">
+      <div><b><a href="#labo">Lab</a></b>All the exercises from the seven sheets: write your solution and it is checked instantly.</div>
+      <div><b><a href="#trace-1">Code tracer</a></b>Line by line: the variables and memory in front of you.</div>
+      <div><b><a href="#project">DataConvert project</a></b>A map of your project code and the discussion questions to expect.</div>
+    </div>
+  </section>
+  <section class="band tint">
+    <h2>What people forget every time</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Write</th><th>Do not write</th></tr></thead><tbody>
+      <tr><td><b>Two conditions in Pandas</b></td><td><code>df[(a &gt; 3) &amp; (b &lt; 5)]</code></td><td><code>df[a &gt; 3 and b &lt; 5]</code></td></tr>
+      <tr><td><b>A row by name or by position</b></td><td><code>df.loc[2]</code> or <code>df.iloc[2]</code></td><td><code>df[2]</code></td></tr>
+      <tr><td><b>Mean of each column in NumPy</b></td><td><code>m.mean(axis=0)</code></td><td><code>m.mean(axis=1)</code></td></tr>
+      <tr><td><b>An independent copy</b></td><td><code>w = a[1:3].copy()</code></td><td><code>w = a[1:3]</code></td></tr>
+      <tr><td><b>A value in SQL</b></td><td><code>execute("... = ?", (x,))</code></td><td><code>execute(f"... = '{x}'")</code></td></tr>
+      <tr><td><b>Saving a plot</b></td><td><code>savefig</code> then <code>show</code></td><td><code>show</code> then <code>savefig</code></td></tr>
+      <tr><td><b>A list for each object</b></td><td><code>self.readings = []</code></td><td><code>readings = []</code> in the class</td></tr>
+    </tbody></table></div>
+    <h2>Grading</h2>
+    <p>From the lecture file: the exam is out of 20. Continuous assessment: mini project 6, oral quiz 8, attendance 4, and lab work 2. Every absence costs 0.5, whether justified or not.</p>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>Lesson 1</p><h1>Python basics</h1><p dir="ltr">Fundamental Python Concepts</p></header>
+  <section class="band">
+    <h2>Integer division and remainder</h2>
+    <p>The operations <code>+ - * /</code> work as you expect. What is new: <code>//</code> is how many full boxes, <code>%</code> is what is left over, and <code>**</code> is the power.</p>
+    <p class="try">Guess before you try: what is <bdi dir="ltr">-17 // 5</bdi>? It is not -3.</p>
+    <div class="sim" data-sim="ops"></div>
+    <h2>The string "42" is not a number</h2>
+    <p>What comes from <code>input</code> or from a file is always text. Convert it with <code>int</code> or <code>float</code> before computing.</p>
+    <div class="sim plain" data-sim="ex" data-k="conv"></div>
+  </section>
+  <section class="band tint" id="trace-1">
+    <h2>What happens in memory?</h2>
+    <p>A variable is a name that points to an object, not a box that holds the value. So two names may point to the same list. The colored number <bdi dir="ltr">#1</bdi> is the identity of the object.</p>
+    <p class="try">Try it: in the first example, guess what <code>print(a)</code> prints before you get to it.</p>
+    <div class="sim" data-sim="trace"></div>
+    <h2>Indexes and slices</h2>
+    <p>Counting starts at zero, negative numbers count from the end, and the end is <b>not</b> included. The same rule comes back in NumPy and in <code>iloc</code>.</p>
+    <div class="sim" data-sim="slice"></div>
+    <h2>Four collections, four jobs</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Example</th><th>Ordered?</th><th>Mutable?</th><th>When?</th></tr></thead><tbody>
+      <tr><td><b dir="ltr">list</b></td><td><code>[2.1, 2.4]</code></td><td>Yes</td><td>Yes</td><td>Successive measurements</td></tr>
+      <tr><td><b dir="ltr">tuple</b></td><td><code>(36.75, 3.06)</code></td><td>Yes</td><td>No</td><td>Something with fixed parts</td></tr>
+      <tr><td><b dir="ltr">set</b></td><td><code>{80, 90}</code></td><td>No</td><td>Yes</td><td>Removing duplicates, and fast <code>in</code></td></tr>
+      <tr><td><b dir="ltr">dict</b></td><td><code>{"name": "Ada"}</code></td><td>In insertion order</td><td>Yes</td><td>Lookup by key</td></tr>
+    </tbody></table></div>
+    <h2>enumerate, zip and items</h2>
+    <div class="sim plain" data-sim="ex" data-k="loops"></div>
+  </section>
+  <section class="band">
+    <h2>Functions: each call has its own frame</h2>
+    <p>Whatever you create inside a function dies after <code>return</code>. A <code>print</code> inside a function shows something to a human, while <code>return</code> gives the value to the rest of the program. This is the answer to Ex 6.4.</p>
+    <div class="sim" data-sim="trfunc"></div>
+    <h2>map, filter and reduce</h2>
+    <p>The first transforms, the second filters, and the third combines everything into one value. The first two return an iterator that can be consumed <b>only once</b>.</p>
+    <div class="sim plain" data-sim="ex" data-k="func"></div>
+  </section>
+  <section class="band tint">
+    <h2>When an error happens</h2>
+    <p>Put as few lines as possible inside <code>try</code>, and in <code>except</code> only the type you know how to handle.</p>
+    <div class="sim" data-sim="trtry"></div>
+    <p><a href="#labo">Sheet 1 exercises in the lab</a></p>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>Lesson 2</p><h1>Pandas: a table in one line</h1><p dir="ltr">Data Manipulation with Pandas</p></header>
+  <section class="band">
+    <h2>DataFrame, Series and Index</h2>
+    <p>A DataFrame is a table, each column in it is a Series, and each row has a name in the Index. Before any analysis: <code>head</code>, <code>shape</code> and <code>dtypes</code>.</p>
+    <div class="sim plain" data-sim="ex" data-k="pd1"></div>
+    <p>Notice that the score column became <code>float64</code> although the values are whole numbers: the reason is the missing value NaN, which is of type float.</p>
+    <p class="warn">A text column has type <code>str</code> in pandas 3, and had type <code>object</code> in pandas 2. You may see either one, depending on the version installed on your machine.</p>
+  </section>
+  <section class="band tint">
+    <h2>loc by name, iloc by position</h2>
+    <p>After sorting, the row labelled 2 is no longer at position 2. That is why there are two different selectors.</p>
+    <p class="try">Try it: <bdi dir="ltr">.loc[1:4]</bdi> then <bdi dir="ltr">.iloc[1:4]</bdi> on the sorted table. How many rows each time?</p>
+    <div class="sim" data-sim="select"></div>
+    <h2>Filtering: a column of True and False</h2>
+    <div class="sim" data-sim="filter"></div>
+  </section>
+  <section class="band">
+    <h2>groupby: split, apply, combine</h2>
+    <div class="sim" data-sim="group3"></div>
+    <h2>Descriptive statistics</h2>
+    <p><code>describe</code> gives eight numbers for every numeric column. Note that <code>var</code> and <code>std</code> in Pandas divide by n − 1, while <code>np.std</code> divides by n.</p>
+    <div class="sim plain" data-sim="ex" data-k="pdstat"></div>
+  </section>
+  <section class="band tint">
+    <h2>Missing values</h2>
+    <p>There is no method that is always right. Ask first: why is the value missing?</p>
+    <div class="sim" data-sim="missing"></div>
+    <h2>Correlation is not causation</h2>
+    <div class="sim" data-sim="corr"></div>
+    <h2>New columns: vectorized first</h2>
+    <p>Operating on the whole column is clearer and faster than <code>apply</code>. Use <code>map</code> or <code>apply</code> when there is no ready-made operation.</p>
+    <div class="sim plain" data-sim="ex" data-k="pdmap"></div>
+    <details class="sol"><summary>Answer to Sheet 2, B.4: what does the correlation say?</summary><div><p>The value of r between the score and the study hours is 0.80: a strong positive relationship in this sample. But it is only 8 students, the cause may be a third factor (interest in the subject, previous level), and the cause may work the other way round. To prove a cause we need an experiment, not a table.</p></div></details>
+    <p><a href="#labo">Sheet 2 exercises in the lab</a></p>
+  </section>
+  <section class="band quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>Lesson 3</p><h1>NumPy: compute without loops</h1><p dir="ltr">Arrays and Vectorized Computing</p></header>
+  <section class="band">
+    <h2>Why is it faster?</h2>
+    <p>A Python list holds the addresses of scattered objects, and the interpreter goes through each one. An ndarray is made of adjacent slots of a single type, and its loop is compiled in advance.</p>
+    <div class="sim" data-sim="speed"></div>
+    <details class="sol"><summary>Sheet 3, E: the timing code for your machine</summary><div><div class="code" data-code="timeit"></div><p>The numbers differ from one run to another: processor speed, open programs, machine temperature, array size and library version.</p></div></details>
+    <h2>Creating arrays</h2>
+    <div class="sim plain" data-sim="ex" data-k="np1"></div>
+  </section>
+  <section class="band tint">
+    <h2>reshape: the same slots in another shape</h2>
+    <div class="sim" data-sim="reshape"></div>
+    <h2>view or copy?</h2>
+    <p>This is the sneakiest mistake in NumPy: you change a small slice, and your original data changes.</p>
+    <div class="sim" data-sim="view"></div>
+  </section>
+  <section class="band">
+    <h2>Broadcasting: the shape rule</h2>
+    <p>We compare the two shapes <b>from the right</b>. Each pair of dimensions must be equal, or one of them must be 1.</p>
+    <p class="try">Try it: <bdi dir="ltr">(3, 2) + (2,)</bdi> works, while <bdi dir="ltr">(3, 2) + (3,)</bdi> fails. Why?</p>
+    <div class="sim" data-sim="bcast"></div>
+    <h2>axis is the dimension that disappears</h2>
+    <div class="sim" data-sim="axis"></div>
+  </section>
+  <section class="band tint">
+    <h2>Masks and np.where</h2>
+    <div class="sim" data-sim="masks"></div>
+    <h2>Joining and np.select</h2>
+    <p><code>concatenate</code> joins along an existing axis, and <code>stack</code> adds a new axis. And <code>select</code> takes the first condition that is true, so the order matters.</p>
+    <div class="sim plain" data-sim="ex" data-k="npc"></div>
+    <p class="warn">On the slide “Boolean Conditions and Masks”, the sentence <bdi dir="ltr">Use &amp;, |, and for elementwise Boolean logic</bdi> is incomplete: the third symbol is <code>~</code> and it means negation, as in the last line of the example.</p>
+    <p><a href="#labo">Sheet 3 exercises in the lab</a></p>
+  </section>
+  <section class="band quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>Lesson 4</p><h1>Files and databases</h1><p dir="ltr">Data Loading, Storage, and File Formats</p></header>
+  <section class="band">
+    <h2>Where does Python look for the file?</h2>
+    <p>A relative path starts from the run folder (current working directory). This is the answer to Ex 1.4, and the cause of most “file not found” errors.</p>
+    <div class="sim" data-sim="paths"></div>
+  </section>
+  <section class="band tint">
+    <h2>CSV: three questions before reading</h2>
+    <p>What is the delimiter? What is the encoding? What is the decimal mark? A CSV file answers none of them, and French-language Excel answers in its own way.</p>
+    <p class="try">Try to get a clean table. Watch out: some wrong settings raise no error at all.</p>
+    <div class="sim" data-sim="csvs"></div>
+    <h2>Writing and reading CSV with the csv module</h2>
+    <p><code>DictReader</code> returns everything as text, even numbers. It is Pandas that guesses the types.</p>
+    <div class="sim plain" data-sim="ex" data-k="csvw"></div>
+  </section>
+  <section class="band">
+    <h2>JSON</h2>
+    <p>An object becomes a dict, an array becomes a list, <code>true</code> becomes <code>True</code>, and <code>null</code> becomes <code>None</code>. But the round trip is not perfect: a tuple comes back as a list, and a numeric key comes back as text.</p>
+    <div class="sim plain" data-sim="ex" data-k="json"></div>
+    <h2>Excel: several sheets in one file</h2>
+    <div class="sim plain" data-sim="ex" data-k="xl"></div>
+    <p>On your machine you need the openpyxl library. Slide 11 has <bdi dir="ltr">measurements = records = pd.DataFrame(...)</bdi>: two names for the same object, and one is enough.</p>
+  </section>
+  <section class="band tint">
+    <h2>SQLite: all or nothing</h2>
+    <p><code>with connection:</code> commits the changes on success and rolls them back on error. But it does not close the connection.</p>
+    <div class="sim" data-sim="txn"></div>
+    <h2>Why the question mark?</h2>
+    <div class="sim" data-sim="inject"></div>
+    <p class="warn">Sheet 4, Ex 3 asks for “the six records from the CSV exercise”, but the sheet has no CSV exercise. I put six example records in the lab: ask your instructor for the original ones.</p>
+    <p><a href="#labo">Sheet 4 exercises in the lab</a></p>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>Lesson 5</p><h1>Plots</h1><p dir="ltr">Visualization and Display Tools</p></header>
+  <section class="band">
+    <h2>Start with the question, not the plot</h2>
+    <p>All the data comes from the <code>sales</code> table of the lesson: 4 days in two regions.</p>
+    <div class="sim" data-sim="pickc"></div>
+  </section>
+  <section class="band tint">
+    <h2>A plot other people can understand</h2>
+    <p>The Figure is the sheet of paper, and the Axes is one plot on it. Add the improvements one at a time.</p>
+    <div class="sim" data-sim="anat"></div>
+    <h2>The number of bins changes the story</h2>
+    <div class="sim" data-sim="bins"></div>
+  </section>
+  <section class="band">
+    <h2>How to read a box plot</h2>
+    <div class="sim" data-sim="boxp"></div>
+    <p>A violin adds the shape of the distribution, but with only 4 values it draws a smooth shape that the data does not support. This is the answer to Sheet 5, B.3.</p>
+    <h2>Every plot hides something</h2>
+    <p>The table has three numeric columns, and the screen has two dimensions.</p>
+    <div class="sim" data-sim="scat3"></div>
+  </section>
+  <section class="band tint">
+    <h2>Answers to the written questions</h2>
+    <dl class="qa">
+      <dt>Sheet 5, Ex 2.4</dt><dd>Bars: the mean revenue of North is 96.25 and of South is 91.25, and the difference is small. The histogram: visitors are between 100 and 190, and the fullest bin is from 118 to 136.</dd>
+      <dt>A.3: two separate plots or two lines together?</dt><dd>Comparing the two regions is easier on one plot. Separate plots are better when the lines cross a lot or there are many of them, provided you set <code>sharey=True</code>.</dd>
+      <dt>B.2: what does barplot show?</dt><dd>The mean of the values, not their count. For counts use <code>countplot</code>.</dd>
+    </dl>
+    <p>The plots here are drawn by the engine of this page in a way close to Matplotlib and Seaborn. They are not the original images from those libraries.</p>
+    <p><a href="#labo">Sheet 5 exercises in the lab</a></p>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>Lesson 6</p><h1>Text processing</h1><p dir="ltr">Text Data Manipulation</p></header>
+  <section class="band">
+    <h2>Cleaning is a chain of steps</h2>
+    <div class="sim" data-sim="clean"></div>
+    <h2>Quick questions about a string</h2>
+    <div class="sim plain" data-sim="ex" data-k="strs"></div>
+    <p><code>find</code> returns <bdi dir="ltr">-1</bdi> if it finds nothing. Watch out: <bdi dir="ltr">-1</bdi> is a valid index in Python (the last character), so do not use it before checking.</p>
+  </section>
+  <section class="band tint">
+    <h2>Regex lab</h2>
+    <p>A pattern describes the shape of a text. Always write it with <code>r"..."</code> so that Python does not interpret the backslash.</p>
+    <p class="try">Try it: delete <bdi dir="ltr">(?:\.\d+)?</bdi> from the first pattern. What happens to 18.5?</p>
+    <div class="sim" data-sim="regex"></div>
+  </section>
+  <section class="band">
+    <h2>The whole column at once: .str</h2>
+    <p>Missing values pass through safely, and a row that does not match the pattern gives NaN instead of an error.</p>
+    <div class="sim plain" data-sim="ex" data-k="strex"></div>
+    <p>Why <code>na=False</code>? So that the whole result is Boolean and can be used as a mask. In pandas 3 this is the default behaviour for a <code>str</code> column, while in pandas 2 a missing value stayed missing.</p>
+  </section>
+  <section class="band tint">
+    <h2>From words to arrows</h2>
+    <p>A machine does not read, it computes. Each word in the vocabulary becomes a dimension, and each document a point in that space.</p>
+    <div class="sim" data-sim="tfidf"></div>
+    <p>The scikit-learn formula: <bdi dir="ltr">idf(t) = ln((1 + n) / (1 + df(t))) + 1</bdi>, then each row is divided by its length. So all TF-IDF arrows have length 1 in the full space.</p>
+    <p><a href="#labo">Sheet 6 exercises in the lab</a></p>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>Lesson 7</p><h1>Object-oriented programming</h1><p dir="ltr">Object-Oriented Programming: Classes and Objects</p></header>
+  <section class="band">
+    <h2>A class is a template, an object is one copy made from it</h2>
+    <p>A class describes what an object knows (attributes) and what it does (methods). And <code>self</code> is the object we are talking about right now.</p>
+    <p class="try">Try “Trap: shared list”, then move the line into <bdi dir="ltr">__init__</bdi> with the “Edit the code yourself” button.</p>
+    <div class="sim" data-sim="trobj"></div>
+  </section>
+  <section class="band tint">
+    <h2>property: a door with a guard</h2>
+    <div class="sim" data-sim="prop"></div>
+    <h2>Readable text instead of an address</h2>
+    <div class="sim plain" data-sim="ex" data-k="strm"></div>
+  </section>
+  <section class="band">
+    <h2>Where does Python find the method?</h2>
+    <p>In the object, then in its class, then in the parent, then the grandparent. It uses the first one it finds.</p>
+    <div class="sim" data-sim="mro"></div>
+    <h2>polymorphism and duck typing</h2>
+    <p>The loop does not ask about the type. It is enough that every object has <code>describe</code>, even with no common parent.</p>
+    <div class="sim plain" data-sim="ex" data-k="duck"></div>
+  </section>
+  <section class="band tint">
+    <h2>Inheritance or composition?</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th></th><th>inheritance</th><th>composition</th></tr></thead><tbody>
+      <tr><td><b>Sentence</b></td><td>“is a kind of”</td><td>“has a”</td></tr>
+      <tr><td><b>Lesson example</b></td><td>TemperatureSensor is a Sensor</td><td>Experiment has a Sensor</td></tr>
+      <tr><td><b>In code</b></td><td><code>class Child(Parent)</code></td><td><code>self.sensor = sensor</code></td></tr>
+      <tr><td><b>Quick test</b></td><td>Does the child work everywhere the parent works?</td><td>Does one of them use the other for part of its job?</td></tr>
+    </tbody></table></div>
+    <p class="warn">If you try the slides in order, watch out: <bdi dir="ltr">Sensor</bdi> is redefined from one slide to another with a different number of parameters. The polymorphism example needs the <bdi dir="ltr">Sensor(name)</bdi> version, otherwise you get <bdi dir="ltr">TypeError: missing required positional argument</bdi>. Also, the Sheet 7 handout is headed “Advanced Databases”, but its content belongs to this course.</p>
+    <p><a href="#labo">Sheet 7 exercises in the lab</a></p>
+  </section>
+  <section class="band quiz" data-quiz="7"></section>
+</main>
+
+<!-- ============ 8 ============ -->
+<main id="ch8" class="view" hidden>
+  <header class="head"><p>Lesson 8</p><h1>Modules and packages</h1><p dir="ltr">Packages and Modules</p></header>
+  <section class="band">
+    <h2>What does import really do?</h2>
+    <p>It searches <code>sys.path</code>, then <b>runs</b> the file once, then stores it in <code>sys.modules</code>. Here every file of the labtools package prints its name when it runs.</p>
+    <p class="try">Try “Twice”: how many times is the name cleaning.py printed? Then run summary.py directly.</p>
+    <div class="sim" data-sim="imports"></div>
+  </section>
+  <section class="band tint">
+    <h2>The four forms of import</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Form</th><th>How you use the name</th><th>When</th></tr></thead><tbody>
+      <tr><td><code>import math</code></td><td><code>math.sqrt(25)</code></td><td>You want the source to be visible</td></tr>
+      <tr><td><code>import pandas as pd</code></td><td><code>pd.read_csv(...)</code></td><td>A short name everyone knows</td></tr>
+      <tr><td><code>from statistics import mean</code></td><td><code>mean([4, 5, 9])</code></td><td>One or two clear names</td></tr>
+      <tr><td><code>from math import *</code></td><td><code>sqrt(25)</code></td><td>Avoid it: we cannot tell where the name came from</td></tr>
+    </tbody></table></div>
+    <h2>Project layout</h2>
+    <div class="code" data-code="tree"></div>
+  </section>
+  <section class="band">
+    <h2>An isolated environment for each project</h2>
+    <p>In PowerShell from inside the project folder. Use <code>python -m pip</code> so that it installs into the same environment you run.</p>
+    <div class="code" data-code="venv"></div>
+    <p>The install name may differ from the import name: we install scikit-learn and write <code>import sklearn</code>.</p>
+    <h2>If import fails</h2>
+    <ol class="rules"><li>Is the name spelled correctly?</li><li>Is your file named like the library? A pandas.py file of yours hides the real library.</li><li>Is the library installed in this environment? (<code>python -m pip show pandas</code>)</li><li>Which Python is running now? (<code>print(sys.executable)</code>)</li><li>Are you running from the project root?</li><li>Do two modules import each other (circular import)? Move the shared part into a third module.</li></ol>
+  </section>
+  <section class="band quiz" data-quiz="8"></section>
+</main>
+
+<!-- ============ lab ============ -->
+<main id="labo" class="view" hidden>
+  <header class="head"><p>Lab</p><h1>The seven sheets: write, run and check</h1><p dir="ltr">Practical exercises 1 to 7</p></header>
+  <section class="band">
+    <p>Use <b>the required variable names</b> so that checking works. Your code is saved in your browser. To run quickly: <bdi dir="ltr">Ctrl + Enter</bdi>.</p>
+    <div class="sim" data-sim="lab"></div>
+    <h2>What runs here?</h2>
+    <p>This is a small Python engine written for this page. It understands the language as used in the lessons, and the parts used from math, re, json, csv, pathlib, sqlite3, NumPy, Pandas, Matplotlib, Seaborn and CountVectorizer. Its output was compared with real Python 3.14 and pandas 3 on the course examples. But it is not the full Python: if it rejects a rare command, try it on your own machine.</p>
+    <p>The files you write here are virtual, and disappear after each run.</p>
+  </section>
+</main>
+
+<!-- ============ project ============ -->
+<main id="project" class="view" hidden>
+  <header class="head"><p>Mini project</p><h1>DataConvert: understand every line before the demo</h1><p dir="ltr">Mini Project: Data File Conversion Tool</p></header>
+  <section class="band">
+    <p class="lead">The project sheet says: “every member must be able to explain any part of the code”. This page explains your own project found in <bdi dir="ltr">DataConvert.zip</bdi>, and does not suggest a different one.</p>
+    <p class="warn">The date on the sheet is <bdi dir="ltr">03/01/2026</bdi> (day/month/year) from 8:00 to 11:00 in <bdi dir="ltr">MM07/LAB-15</bdi>. The year is most likely a typo, and 03/01/2027 is meant. Confirm with your instructor.</p>
+    <h2>Who imports whom?</h2>
+    <p>The three interfaces at the top contain no conversion logic. They all call the same modules at the bottom, and no module at the bottom knows anything about the interfaces.</p>
+    <div class="sim" data-sim="dcmap"></div>
+  </section>
+  <section class="band tint">
+    <h2>A file going through the pipeline</h2>
+    <p>The data is <bdi dir="ltr">sample_data/employees.csv</bdi> from your project, and the steps follow the order in <bdi dir="ltr">converter.py</bdi>.</p>
+    <p class="try">Try it: turn off <bdi dir="ltr">--strip</bdi> with <bdi dir="ltr">--drop city</bdi>. Then keep the default delimiter. These two mistakes could happen during a live demo.</p>
+    <div class="sim" data-sim="dcpipe"></div>
+  </section>
+  <section class="band">
+    <h2>Discussion questions to expect</h2>
+    <dl class="qa">
+      <dt>How does the program know the file format?</dt><dd>From the extension only: <code>os.path.splitext(path)[1].lower()</code>, then the SUPPORTED_FORMATS dictionary. A JSON file named <bdi dir="ltr">data.csv</bdi> would be read as CSV. This is what the project sheet asked for.</dd>
+      <dt>Why do you detect the output format before reading?</dt><dd>Fail fast: a mistake in the output file name shows up at once, not after reading a large file.</dd>
+      <dt>Why your own exceptions?</dt><dd>Because main catches only <code>DataConvertError</code> and shows a short message with exit code 1. Any unexpected error is logged with all its details, and its code is 2. Inheritance is what lets a single except catch all four types.</dd>
+      <dt>Why strip before missing values?</dt><dd>Because a cell that contains only spaces becomes NaN after strip. In employees.csv there are 3 missing values before it and 4 after it.</dd>
+      <dt>Do you change the original data?</dt><dd>No. Every function in operations.py returns a new DataFrame, which is why the undo button in the interface was possible.</dd>
+      <dt>What does mean do with a text column?</dt><dd>It leaves it as it is, unless you give <code>--fill-value</code>.</dd>
+      <dt>Why logging and not print?</dt><dd>One message goes to two places: the screen in short form, and the file <bdi dir="ltr">logs/dataconvert.log</bdi> with the date and level. And we clear the old handlers so lines are not repeated.</dd>
+      <dt>What is the weak point?</dt><dd>Have an honest answer ready: the file is loaded entirely into memory, and the format comes from the extension only. And <bdi dir="ltr">--missing drop</bdi> removes a row because of a column that you are about to remove with <bdi dir="ltr">--drop</bdi>.</dd>
+    </dl>
+    <h2>Preparing the demo</h2>
+    <ol class="rules"><li>Test on the lab computer: are pandas and openpyxl installed?</li><li>Start with <bdi dir="ltr">inspect</bdi> with <bdi dir="ltr">--delimiter ";"</bdi>, because without it the file is read as a single column with no error at all.</li><li>Convert CSV to JSON and then to Excel.</li><li>Show errors on purpose: a missing file, <bdi dir="ltr">.xml</bdi>, <bdi dir="ltr">broken.json</bdi>, and <bdi dir="ltr">cities_latin1.csv</bdi> without and then with <bdi dir="ltr">--encoding latin-1</bdi>.</li><li>Open the log file in front of the instructor.</li><li>Each member explains a module they did not write.</li></ol>
+  </section>
+</main>
+
+<footer class="foot"><p>Built from the lessons and exercise sheets of Programming for Data Science. The examples use the data from the slides; the explanations and simulations are added for revision.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lang.js"></script>
+<script src="lib.js"></script>
+<script src="kit.js"></script>
+<script src="engine.js"></script>
+<script src="tasks.js"></script>
+<script src="../examples.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

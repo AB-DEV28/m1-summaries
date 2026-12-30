@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الشبكات المتقدمة بالمحاكاة</title>
+<meta name="description" content="شرح تفاعلي بالعربية لمقرر الشبكات المتقدمة: subnetting وVLSM وVLANs والتوجيه الثابت وRIP وTCP والتحكم في الازدحام. فيه محاكي أوامر Cisco مصغّر لحل الـ Labs، ومدرّب subnetting، ومشاهد 3D، وأسئلة بتصحيح فوري. Interactive advanced networking course in Arabic with a small Cisco command-line lab, a subnetting trainer, simulations and quizzes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">الشبكات بالمحاكاة</a><nav class="scroll" id="nav" aria-label="الدروس"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>لا أحد يملك الخريطة، والحزم تصل</h1>
+      <p>كل router يعرف جيرانه فقط، ومع ذلك تجد الحزمة أقصر طريق. غيّر كلفة رابط أو اقطعه، وشاهد الطريق يتغير.</p>
+      <a class="start" href="#ch1">ابدأ بالدرس 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>سبعة دروس ومختبر</h2>
+    <p>في كل درس: الفكرة ببساطة، ثم محاكاة بأرقام الشرائح نفسها، ثم أسئلة بتصحيح فوري.</p>
+    <div id="toc"></div>
+    <div class="ask">
+      <div><b><a href="#cisco">مختبر Cisco</a></b>اكتب أوامر Labs 2 و3 و4 وجرّب ping، دون Packet Tracer.</div>
+      <div><b><a href="#trainer">مدرّب subnetting</a></b>أسئلة لا تنتهي بأرقام جديدة، مثل أسئلة الامتحان.</div>
+      <div><b><a href="#lab2">Lab 02 محلول</a></b>التمرينان 1 و2 خطوة خطوة.</div>
+    </div>
+  </section>
+  <section class="band tint">
+    <h2>صيغ الامتحان في مكان واحد</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>السؤال</th><th>الصيغة</th><th>مثال</th></tr></thead><tbody>
+      <tr><td><b>كم بتًا أستعير؟</b></td><td><bdi dir="ltr">2ⁿ ≥ عدد الشبكات</bdi></td><td>10 شبكات: <bdi dir="ltr">n = 4</bdi></td></tr>
+      <tr><td><b>كم جهازًا في الشبكة؟</b></td><td><bdi dir="ltr">2ʰ − 2</bdi></td><td><bdi dir="ltr">/28: 14</bdi></td></tr>
+      <tr><td><b>أين تبدأ الشبكة التالية؟</b></td><td><bdi dir="ltr">256 − mask byte</bdi></td><td><bdi dir="ltr">256 − 240 = 16</bdi></td></tr>
+      <tr><td><b>أقصر طريق</b></td><td><bdi dir="ltr">Dₓ(y) = min { c(x,v) + Dᵥ(y) }</bdi></td><td><bdi dir="ltr">min{7, 4, 8} = 4</bdi></td></tr>
+      <tr><td><b>رقم التأكيد</b></td><td><bdi dir="ltr">ACK = Seq + data bytes</bdi></td><td><bdi dir="ltr">92 + 8 = 100</bdi></td></tr>
+      <tr><td><b>نافذة الاستقبال</b></td><td><bdi dir="ltr">rwnd = RcvBuffer − (Rcvd − Read)</bdi></td><td><bdi dir="ltr">64 − (50 − 20) = 34</bdi></td></tr>
+      <tr><td><b>سرعة البداية</b></td><td><bdi dir="ltr">MSS / RTT</bdi></td><td><bdi dir="ltr">4000 bits / 0.2 s = 20 kbps</bdi></td></tr>
+      <tr><td><b>بعد خسارة</b></td><td><bdi dir="ltr">ssthresh = cwnd / 2</bdi></td><td><bdi dir="ltr">12 → 6</bdi></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>الدرس 1</p><h1>Subnetting: القناع بتًا بتًا</h1><p dir="ltr">Network Layer: Subnetting</p></header>
+  <section class="band">
+    <h2>عنوان واحد، ومعلومتان</h2>
+    <p>عنوان IP فيه جزء للشبكة وجزء للجهاز، والقناع يقول أين الحد: البت 1 في القناع يعني «شبكة»، والبت 0 يعني «جهاز». ولمعرفة الشبكة نقوم بعملية AND بين العنوان والقناع.</p>
+    <p class="try">جرّب: حرّك طول القناع مع العنوان <bdi dir="ltr">192.168.0.109</bdi>، وانظر متى يتغير Net ID.</p>
+    <div class="sim" data-sim="mask"></div>
+  </section>
+  <section class="band tint">
+    <h2>256 عنوانًا أمامك</h2>
+    <p>الاستعارة تعني أن نأخذ بتات من جزء الجهاز ونعطيها للشبكة. كل بت يضاعف عدد الشبكات، ويقسم حجمها على 2، ويضيّع عنوانين إضافيين في كل شبكة جديدة.</p>
+    <p class="try">جرّب: مثال الدرس (10 شبكات) يحتاج 4 بتات. اختر 3 ثم 4 وعُدّ.</p>
+    <div class="sim" data-sim="space"></div>
+  </section>
+  <section class="band" id="trainer">
+    <h2>مدرّب الامتحان</h2>
+    <p>خمس خطوات تكفي لأي سؤال: القناع، ثم الخطوة (256 ناقص بايت القناع)، ثم أكبر مضاعف لا يتجاوز العنوان، ثم broadcast (قبل الشبكة التالية بواحد)، ثم أول وآخر جهاز.</p>
+    <div class="sim" data-sim="drill"></div>
+  </section>
+  <section class="band tint" id="lab2">
+    <h2>Lab 02، الجزء 1 محلول</h2>
+    <details class="sol"><summary>تمرين 1</summary><div>
+      <p><b>1.</b> ثماني شبكات: <bdi dir="ltr">2³ = 8</bdi>، إذن 3 بتات، والقناع الجديد <bdi dir="ltr">/27</bdi>.</p>
+      <p><b>2.</b> 12 شبكة على الأقل من <bdi dir="ltr">172.16.0.0/16</bdi>: ثلاثة بتات تعطي 8 فقط، فنستعير 4 (<bdi dir="ltr">2⁴ = 16</bdi>). القناع <bdi dir="ltr">/20 = 255.255.240.0</bdi>.</p>
+      <p><b>3.</b> خمسة بتات من <bdi dir="ltr">/24</bdi>: <bdi dir="ltr">2⁵ = 32</bdi> شبكة، وتبقى 3 بتات للأجهزة: <bdi dir="ltr">2³ − 2 = 6</bdi>.</p></div></details>
+    <details class="sol"><summary>تمرين 2: <bdi dir="ltr">192.168.10.0/24</bdi> إلى 5 شبكات على الأقل</summary><div>
+      <p>نستعير <b>3 بتات</b> (<bdi dir="ltr">2² = 4 &lt; 5</bdi>). القناع <bdi dir="ltr">255.255.255.224</bdi>، والخطوة <bdi dir="ltr">256 − 224 = 32</bdi>.</p>
+      <div class="scroll"><table dir="ltr"><tr><th>Subnet</th><th>Net ID</th><th>First host</th><th>Last host</th><th>Broadcast</th></tr><tr><td>0</td><td>192.168.10.0</td><td>.1</td><td>.30</td><td>.31</td></tr><tr><td>1</td><td>192.168.10.32</td><td>.33</td><td>.62</td><td>.63</td></tr><tr><td>2</td><td>192.168.10.64</td><td>.65</td><td>.94</td><td>.95</td></tr><tr><td>3</td><td>192.168.10.96</td><td>.97</td><td>.126</td><td>.127</td></tr></table></div></div></details>
+    <details class="sol"><summary>الجزء 2: لماذا لا يصل ping بين الأقسام؟</summary><div><p>أربع شبكات تحتاج بتين: <bdi dir="ltr">/26 = 255.255.255.192</bdi>. فيأخذ HR العنوان <bdi dir="ltr">192.168.50.1</bdi>، وSales <bdi dir="ltr">192.168.50.65</bdi>، وIT <bdi dir="ltr">192.168.50.129</bdi>.</p><p>الحواسيب على switch واحد لكنها في شبكات مختلفة. الحاسوب يقارن الوجهة بقناعه، فيجدها خارج شبكته، فيبحث عن Default Gateway ولا يجدها. والـ switch من الطبقة 2 لا يقرأ IP ولا يوجّه. الحل: router. <a href="#cisco">جرّبه في المختبر</a>.</p></div></details>
+    <details><summary>جواب الامتحان بالإنجليزية: why 2ʰ − 2?</summary><div dir="ltr"><p>In every subnet two addresses cannot be assigned to hosts: the address whose host bits are all 0 is the <b>subnet (network) address</b>, and the address whose host bits are all 1 is the <b>broadcast address</b>. With h host bits there are 2ʰ addresses, so 2ʰ − 2 are usable.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>الدرس 2</p><h1>VLSM: لكل شبكة مقاسها</h1><p dir="ltr">Variable Length Subnet Mask</p></header>
+  <section class="band">
+    <h2>لا تعطِ 30 عنوانًا لرابط يحتاج 2</h2>
+    <p>في subnetting العادي كل الشبكات بحجم واحد، فيُحدَّد الحجم حسب أكبرها ويضيع الباقي. أما في VLSM فنسأل عن <b>عدد الأجهزة</b> في كل شبكة، ونعطيها أصغر قناع يكفيها.</p>
+    <ol class="rules"><li>رتّب الشبكات من الأكبر إلى الأصغر.</li><li>لكل شبكة: أصغر h يحقق <bdi dir="ltr">2ʰ − 2 ≥ hosts</bdi>.</li><li>القناع <bdi dir="ltr">/(32 − h)</bdi>، والبداية حيث انتهت السابقة.</li></ol>
+    <p class="try">جرّب: مثال الدرس خطوة خطوة، ثم اكتب أعدادك. ولا تنس الروابط بين الـ routers: كل رابط شبكة من جهازين.</p>
+    <div class="sim" data-sim="vlsm"></div>
+    <p class="warn"><b>خطآن في الشرائح 28 و29:</b> أول جهاز في الشبكة <bdi dir="ltr">192.168.10.224</bdi> كُتب <bdi dir="ltr">.223</bdi>، والصحيح <bdi dir="ltr">.225</bdi> (العنوان 223 هو broadcast الشبكة السابقة). وكُتب أن تقسيم شبكة فرعية هو supernetting، والصحيح أنه <b>subnetting</b> من جديد. أما supernetting فهو العكس: جمع شبكات صغيرة في واحدة أكبر.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: VLSM and CIDR</summary><div dir="ltr"><p><b>VLSM</b> allows subnets of the same network to use different mask lengths, so each subnet receives just enough addresses. We start with the subnet that needs the most hosts. <b>CIDR</b> applies the same idea on the Internet scale: networks are described by a prefix length instead of a class, and can be aggregated. The routing protocol must carry the mask in its updates (RIPv2, OSPF, EIGRP, IS-IS); <b>RIPv1 does not</b>, so it cannot be used with VLSM.</p></div></details>
+  </section>
+  <section class="band tint quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>الدرس 3</p><h1>VLANs: switch واحد كأنه ثلاثة</h1><p dir="ltr">Lab 03: The VLANs</p></header>
+  <section class="band">
+    <h2>من يسمع broadcast؟</h2>
+    <p>الـ switch يكرر رسائل broadcast على كل منافذه. مع VLANs يكررها على منافذ <b>الـ VLAN نفسها فقط</b>، فيصير كل قسم معزولًا دون شراء جهاز جديد. لا يوجد في ملفاتك درس نظري عن VLANs، فبنيتُ هذا الشرح من Lab 03.</p>
+    <p class="try">جرّب: أرسل من Laptop0 قبل VLANs وبعدها. ثم أرسل من Laptop2.</p>
+    <div class="sim" data-sim="vlan"></div>
+    <p>جواب سؤال التمرين 1: <b>3 broadcast domains</b>. وللتحقق: <code>show vlan brief</code>، أو أرسل ping إلى عنوان broadcast في وضع Simulation وانظر من يستقبل. (المنافذ غير المستعملة تبقى في VLAN 1، وهي مجال رابع لا أجهزة فيه.)</p>
+  </section>
+  <section class="band tint">
+    <h2>Trunk: سلك واحد لكل الـ VLANs</h2>
+    <p>منفذ <b>access</b> لحاسوب، وينتمي إلى VLAN واحدة. ومنفذ <b>trunk</b> بين جهازي switch، ويضع على كل إطار وسم 802.1Q فيه رقم الـ VLAN.</p>
+    <p class="try">جرّب: رابط access أولًا، ثم trunk، ثم غيّر الوجهة إلى VLAN 20.</p>
+    <div class="sim" data-sim="trunk"></div>
+    <p class="warn"><b>انتبه في Lab 03، تمرين 2:</b> الرسم فيه PC0 في VLAN 10 وPC1 في VLAN 20 فقط. حتى مع trunk صحيح سيفشل ping بينهما، <b>وهذا هو السلوك الصحيح</b>. لتتأكد أن trunk يعمل أضف حاسوبًا في VLAN 10 على Switch2.</p>
+  </section>
+  <section class="band">
+    <h2>Router-on-a-stick: من VLAN إلى أخرى</h2>
+    <p>كل VLAN شبكة مختلفة، فلا بد من router. وبدل سلك لكل VLAN نستعمل سلكًا واحدًا trunk، وعلى الـ router واجهة فرعية (subinterface) لكل VLAN.</p>
+    <p class="try">جرّب: تابع الحزمة من PC-Admin إلى PC-Lab، وراقب ما يتغير في كل خطوة.</p>
+    <div class="sim" data-sim="roas"></div>
+    <details class="sol"><summary>حسابات التمرين 3</summary><div><p>16 شبكة تحتاج 4 بتات: <bdi dir="ltr">/16 + 4 = /20</bdi>، والقناع <bdi dir="ltr">255.255.240.0</bdi>، والخطوة <bdi dir="ltr">256 − 240 = 16</bdi> في البايت الثالث.</p><div class="scroll"><table dir="ltr"><tr><th>VLAN</th><th>Net ID</th><th>First (PC)</th><th>Last (gateway)</th><th>Broadcast</th></tr><tr><td>10 Admin</td><td>10.10.16.0</td><td>10.10.16.1</td><td>10.10.31.254</td><td>10.10.31.255</td></tr><tr><td>20 Lab</td><td>10.10.32.0</td><td>10.10.32.1</td><td>10.10.47.254</td><td>10.10.47.255</td></tr></table></div></div></details>
+    <p><a href="#cisco">اكتب الإعداد بنفسك في مختبر Cisco</a></p>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>الدرس 4</p><h1>جدول التوجيه والمسارات الثابتة</h1><p dir="ltr">Routing table and static routing</p></header>
+  <section class="band">
+    <h2>كيف يختار الـ router؟</h2>
+    <p>كل سطر في الجدول يقول: «للوصول إلى هذه الشبكة، أرسل إلى هذا الجار». يأخذ الـ router عنوان الوجهة، ويقوم بعملية AND مع قناع كل سطر، ثم يختار من بين المتطابقين <b>صاحب أطول قناع</b>.</p>
+    <p class="try">جرّب: بدّل الوجهة، ثم احذف المسار الافتراضي وأرسل إلى <bdi dir="ltr">8.8.8.8</bdi>. (وسّعتُ جدول الشريحة 13 بسطرين.)</p>
+    <div class="sim" data-sim="lpm"></div>
+    <div class="map"><div><h3>Connected (C)</h3><p>شبكة على واجهة الـ router نفسه. تظهر وحدها حين تعطي الواجهة عنوانًا وتشغّلها.</p></div><div><h3>Static (S)</h3><p>يكتبها المسؤول بيده. بسيطة وآمنة، لكنها لا تتكيف إذا انقطع رابط.</p></div><div><h3>Dynamic (R, O…)</h3><p>يتعلمها الـ router من جيرانه عبر بروتوكول مثل RIP أو OSPF.</p></div></div>
+    <p class="warn"><b>أخطاء في الشرائح:</b> الشريحة 13 تشرح البوابة <bdi dir="ltr">192.168.0.1</bdi> والواجهة <bdi dir="ltr">192.168.0.100</bdi>، لكن الجدول بجانبها فيه <bdi dir="ltr">192.168.1.1</bdi> و<bdi dir="ltr">192.168.1.10</bdi>. وفي الشريحة 18 جدول <b>مستحيل</b>: الوصول إلى C عبر B بكلفة 2، مع أن الوصول إلى B نفسه كلفته 5.</p>
+  </section>
+  <section class="band tint">
+    <h2>Lab 04 (1): طريق الذهاب وطريق العودة</h2>
+    <p>PC1 — R1 — R2 — R3 — PC2. نجاح ping يحتاج أن تصل الرسالة، <b>وأن يعود الجواب</b>. وكل router لا يعرف إلا شبكاته المتصلة، حتى تخبره بالباقي.</p>
+    <p class="try">جرّب: احذف مسارًا واحدًا في كل مرة وتوقّع النتيجة قبل أن تنظر.</p>
+    <div class="sim" data-sim="stat"></div>
+    <p><b>next-hop أم exit-interface؟</b> الأول يكتب عنوان الجار (<code>10.0.12.2</code>)، والثاني اسم الواجهة (<code>Serial0/0/0</code>). الثاني مناسب للروابط التسلسلية لأن في طرفها الآخر جهازًا واحدًا فقط. أما على Ethernet فاستعمل next-hop.</p>
+    <p class="warn"><b>انتبه في Lab 04:</b> مكتوب «<bdi dir="ltr">3-hop path</bdi>». الـ routers ثلاثة فعلًا، لكن tracert سيعرض <b>4 أسطر</b>، لأن PC2 نفسه يظهر في السطر الأخير.</p>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>الدرس 5</p><h1>Distance Vector وRIP</h1><p dir="ltr">Routing protocols, part 1</p></header>
+  <section class="band">
+    <h2>معادلة Bellman-Ford بلغة البشر</h2>
+    <p>«أقصر طريق مني إلى z = أرخص جار، بعد أن أضيف كلفة الوصول إليه إلى ما يقوله هو عن z». لا أحتاج أن أرى الشبكة، يكفي أن أسأل جيراني.</p>
+    <p class="try">جرّب: ارفع كلفة <bdi dir="ltr">x–y</bdi> حتى يتغير next hop عند u.</p>
+    <div class="sim" data-sim="bf"></div>
+  </section>
+  <section class="band tint">
+    <h2>ثلاث عقد تتبادل الجداول</h2>
+    <p>كل عقدة ترسل متجهها إلى جيرانها، ثم تعيد الحساب، ثم ترسل من جديد <b>فقط إذا تغيّر شيء</b>. وحين لا يتغير شيء تسكت الشبكة.</p>
+    <p class="try">جرّب: مثال الدرس (2، 1، 7). كيف صار <bdi dir="ltr">x → z</bdi> بكلفة 3 بدل 7؟</p>
+    <div class="sim" data-sim="xyz"></div>
+  </section>
+  <section class="band">
+    <h2>المثال A, B, C, D من T = 0 إلى T = 3</h2>
+    <p>هنا يحفظ كل router كلفة كل وجهة <b>عبر كل جار</b>. الأخضر أقصر طريق، والأصفر طريق جديد، والرمادي ليس جارًا، والأحمر خانة بلا معنى.</p>
+    <p class="try">جرّب: تابع <bdi dir="ltr">A → D</bdi>: فارغ، ثم 28 عبر C، ثم 10 عبر B.</p>
+    <div class="sim" data-sim="abcd"></div>
+    <p>عنوان الشريحة «RIP»، لكن الكلف 23 و28 لا توجد في RIP الحقيقي: metric فيه هو <b>عدد القفزات</b>، وأقصاه 15. المثال لخوارزمية distance vector عمومًا.</p>
+  </section>
+  <section class="band tint">
+    <h2>العدّ إلى ما لا نهاية</h2>
+    <p>الأخبار الجيدة تنتشر بسرعة، والسيئة ببطء. ينقطع رابط، فيصدّق كل router خبرًا قديمًا من جاره، وجاره كان يعتمد عليه هو.</p>
+    <p class="try">جرّب: المثلث بلا حماية وانظر العدّ من 4 إلى 11 كما في الشريحة 51. ثم السلسلة مع split horizon.</p>
+    <div class="sim" data-sim="count"></div>
+    <div class="map"><div><h3>حد أقصى</h3><p>16 تعني «غير موجود». يوقف العدّ، لكنه يمنع الشبكات التي قطرها أكبر من 15 قفزة.</p></div><div><h3>Split horizon</h3><p>لا تُعلن الطريق على الواجهة التي تعلمته منها.</p></div><div><h3>Poison reverse</h3><p>أعلنه على تلك الواجهة، لكن بكلفة 16، حتى لا يبقى أي شك.</p></div></div>
+    <p>المحاكاة نموذج متزامن مبسّط: يرسل الجميع في اللحظة نفسها. في الواقع تختلف الأوقات، وتوجد أيضًا triggered updates تسرّع الخبر السيئ.</p>
+  </section>
+  <section class="band">
+    <h2>Lab 04 (2): أين نعطّل split horizon؟</h2>
+    <p>الورقة تطلب تعطيله على <b>R2</b> لرؤية الحلقة. فكّر أولًا: من الذي يعيد الخبر القديم؟</p>
+    <div class="sim" data-sim="rip3"></div>
+    <h3>ثلاث ملاحظات على ورقة Lab 04 (2)</h3>
+    <ul class="fix">
+      <li><b>التعطيل على الجهاز الخطأ.</b> R3 هو من يعلن <bdi dir="ltr">192.168.10.0</bdi> عائدًا إلى R2، فيجب <code>no ip split-horizon</code> على Serial0/0/0 في <b>R3</b>. وحتى هكذا قد لا ترى الحلقة، لأن R2 يرسل فورًا تحديثًا بكلفة 16.</li>
+      <li><b>خطأ حساب في Cycle 2:</b> كُتب <bdi dir="ltr">1 + 1 = 1 hop</bdi>. الصحيح <b>2</b>، والورقة نفسها تؤكده في السطر التالي: <bdi dir="ltr">[120/2]</bdi>.</li>
+      <li><b>في debug سترى metric 1 لا 0:</b> الـ router المرسل يضيف القفزة قبل الإرسال. فالمتجه <bdi dir="ltr">[192.168.10.0: 0]</bdi> في الورقة نظري، والنتيجة النهائية واحدة.</li>
+    </ul>
+    <details><summary>جواب الامتحان بالإنجليزية: distance vector, count to infinity</summary><div dir="ltr"><p>The DV algorithm is <b>distributed</b> (each node uses only information received from its neighbours), <b>iterative</b> (it continues until no more updates are exchanged) and <b>asynchronous</b> (nodes do not operate in lockstep).</p><p><b>Count to infinity</b>: after a failure, a router may accept an old route from a neighbour whose path goes through the router itself. The two keep increasing the metric until it reaches the maximum (16 in RIP). Split horizon prevents a route from being advertised back on the interface it was learned from; poison reverse advertises it with an infinite metric. Both prevent loops between <b>two</b> routers, not every longer loop.</p></div></details>
+    <div class="scroll"><table class="stack"><thead><tr><th>العائلة</th><th>أين؟</th><th>مثال</th><th>ماذا يتبادلون؟</th></tr></thead><tbody>
+      <tr><td><b>Distance vector</b></td><td>داخل AS (IGP)</td><td>RIP</td><td>متجه المسافات، مع الجيران فقط</td></tr>
+      <tr><td><b>Link state</b></td><td>داخل AS (IGP)</td><td>OSPF</td><td>حالة الروابط، مع الجميع</td></tr>
+      <tr><td><b>Path vector</b></td><td>بين الأنظمة (EGP)</td><td>BGP</td><td>الطريق كاملًا</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="band tint quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>الدرس 6</p><h1>طبقة النقل: TCP</h1><p dir="ltr">Transport Layer</p></header>
+  <section class="band">
+    <h2>من جهاز إلى جهاز، ثم من برنامج إلى برنامج</h2>
+    <p>IP توصل الحزمة إلى الحاسوب، لكن في الحاسوب عشرات البرامج. طبقة النقل تكمل الطريق إلى البرنامج الصحيح، بفضل أرقام المنافذ (من 0 إلى 65535، والأولى حتى 1023 محجوزة: HTTP على 80 وFTP على 21).</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>الخدمة</th><th>UDP</th><th>TCP</th></tr></thead><tbody>
+      <tr><td><b>التوصيل إلى البرنامج وكشف الأخطاء</b></td><td>نعم</td><td>نعم</td></tr>
+      <tr><td><b>توصيل موثوق ومرتب</b></td><td>لا</td><td>نعم: Seq وACK ومؤقت</td></tr>
+      <tr><td><b>اتصال مسبق</b></td><td>لا</td><td>نعم، بين طرفين فقط</td></tr>
+      <tr><td><b>Flow control وCongestion control</b></td><td>لا</td><td>نعم</td></tr>
+    </tbody></table></div>
+    <p class="try">جرّب: أرسل DATA من الزبون الثاني قبل SYN، ثم بعده. ولاحظ أن زبونين يستعملان المنفذ نفسه 26145.</p>
+    <div class="sim" data-sim="demux"></div>
+  </section>
+  <section class="band tint">
+    <h2>Seq وACK: عدّ البايتات لا الرسائل</h2>
+    <p>المستعمل يكتب الحرف C في Telnet، فيرسله الحاسوب، ويعيده الخادم ليظهر على الشاشة. ثلاث رسائل فقط، وفيها كل شيء.</p>
+    <p class="try">جرّب: غيّر عدد البايتات من 1 إلى 5، وتوقّع الأرقام الأربعة قبل أن تنظر.</p>
+    <div class="sim" data-sim="seq"></div>
+  </section>
+  <section class="band">
+    <h2>ضاعت رسالة، فماذا يحدث؟</h2>
+    <p>المرسل يشغّل مؤقتًا. إذا لم يصل ACK في الوقت، يعيد الإرسال.</p>
+    <div class="sim" data-sim="rdt"></div>
+  </section>
+  <section class="band tint">
+    <h2>FDM وTDM: قناة واحدة لأربعة</h2>
+    <p>هذا multiplexing آخر، على مستوى <b>الإشارة</b> (الطبقة الفيزيائية)، فلا تخلطه مع منافذ TCP. السؤال: كيف نقسم القناة، حسب التردد أم حسب الزمن؟</p>
+    <p class="try">جرّب: قارن الخانات الفارغة بين Synchronous وAsynchronous.</p>
+    <div class="sim" data-sim="mux"></div>
+    <p class="warn"><b>انتبه:</b> الشريحتان 37 و38 تستعملان <b>الصورة نفسها</b> للنوعين. الصورة صحيحة للمتزامن فقط: الترتيب A, B, C, D ثابت. في غير المتزامن لا يوجد ترتيب ثابت.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: multiplexing and TCP demultiplexing</summary><div dir="ltr"><p><b>Multiplexing</b>: gathering data from different sockets at the source, adding a header to each chunk to create segments, and passing them to the network layer. <b>Demultiplexing</b>: delivering the data of a received segment to the correct socket.</p><p>A TCP connection socket is identified by the <b>4-tuple</b> (source IP, source port, destination IP, destination port). Two clients may therefore use the same source port with the same server: their IP addresses differ.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>الدرس 7</p><h1>التدفق والازدحام</h1><p dir="ltr">Flow control and congestion control</p></header>
+  <section class="band">
+    <h2>Flow control: لا تُغرق المستقبل</h2>
+    <p>عند B مخزن استقبال، والتطبيق يقرأ منه متى شاء. في كل رسالة يخبر B المرسل بالمكان الباقي: <bdi dir="ltr">rwnd</bdi>. ويلتزم A بألا تتجاوز البيانات غير المؤكدة هذا العدد.</p>
+    <p class="try">جرّب: إرسال 12 وقراءة 6. ثم عطّل flow control.</p>
+    <div class="sim" data-sim="flow"></div>
+  </section>
+  <section class="band tint">
+    <h2>ثمن الازدحام</h2>
+    <p>هنا المشكلة في الشبكة لا في المستقبل. مرسلان يتقاسمان رابطًا سعته R، فنصيب كل واحد R/2. ماذا يحدث حين يقتربان منه؟</p>
+    <p class="try">جرّب: السيناريوهات الأربعة، واقرأ «يصل إلى المستقبل» عند 0.5R.</p>
+    <div class="sim" data-sim="cong"></div>
+    <p><b>السيناريو 3</b> (أربعة مرسلين وطرق من قفزتين) يضيف ثمنًا رابعًا: حين تُرمى الحزمة عند الـ router الثاني، يضيع كل العمل الذي قام به <b>الأول</b> لإيصالها.</p>
+    <p>المنحنى 2b مرسوم بدالة اخترتُها تمر من القيم المذكورة في الدرس (R/3 عند R/2)، والشكل بينها تقريبي.</p>
+  </section>
+  <section class="band">
+    <h2>TCP يبحث عن السرعة المناسبة</h2>
+    <p>لا أحد يخبر TCP بحالة الشبكة (end-to-end)، فيستنتجها: وصول ACK يعني «زد»، والخسارة تعني «أبطئ».</p>
+    <div class="map"><div><h3>Slow start</h3><p>يبدأ بـ 1 MSS ويتضاعف كل RTT، حتى يبلغ ssthresh.</p></div><div><h3>Congestion avoidance</h3><p>بعد ssthresh يزيد 1 MSS فقط كل RTT.</p></div><div><h3>Fast recovery</h3><p>في Reno: بعد 3 duplicate ACKs يكمل من النصف بدل العودة إلى 1.</p></div></div>
+    <p class="try">جرّب: المس أي دورة في الرسم لتضع فيها خسارة. قارن 3 duplicate ACKs مع timeout.</p>
+    <div class="sim" data-sim="cwnd"></div>
+    <p class="warn"><b>شريحتان متناقضتان:</b> بعد الخسارة عند <bdi dir="ltr">cwnd = 12</bdi> يبدأ Reno من <b>6</b> في الشريحة 83، ومن <b>9</b> في الشريحة 85. كلاهما له سبب: 6 هي ssthresh (النموذج المبسّط)، و9 هي <bdi dir="ltr">6 + 3</bdi>، لأن fast recovery يضيف 1 MSS لكل ACK مكرر. اسأل الأستاذ(ة) أيهما يريد في الامتحان. وفي نص الشريحة 85 ضاعت الأرقام: cwnd كانت <bdi dir="ltr">12 MSS</bdi>، وssthresh تصير <bdi dir="ltr">6 MSS</bdi>.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: Tahoe vs Reno, timeout vs 3 dup ACKs</summary><div dir="ltr"><p>After a <b>timeout</b>, both versions set ssthresh = cwnd/2 and cwnd = 1 MSS, then restart slow start. After <b>three duplicate ACKs</b>, TCP Tahoe behaves in the same way, while TCP Reno sets ssthresh = cwnd/2, continues from about ssthresh and enters fast recovery, because duplicate ACKs show that the network still delivers segments.</p><p><b>Flow control</b> protects the receiver's buffer (rwnd); <b>congestion control</b> protects the network (cwnd). The sender respects both: LastByteSent − LastByteAcked ≤ min(cwnd, rwnd).</p></div></details>
+  </section>
+  <section class="band tint quiz" data-quiz="7"></section>
+</main>
+
+<!-- ============ 8 ============ -->
+<main id="ch8" class="view" hidden>
+  <header class="head"><p>المختبر</p><h1>مختبر Cisco: Labs 2 و3 و4</h1><p dir="ltr">A small Packet Tracer in the page</p></header>
+  <section class="band" id="cisco">
+    <h2>اكتب الأوامر كأنك أمام الجهاز</h2>
+    <p>المس جهازًا، واكتب أوامره، وجرّب ping. القائمة تتأشر وحدها حين تنجز كل مهمة. الخط الأخضر رابط يعمل، والمتقطع رابط مطفأ. وما تكتبه يبقى محفوظًا في متصفحك.</p>
+    <div class="sim" data-sim="cli"></div>
+    <p>هذا محاكٍ صغير كتبته لأوامر هذه الـ Labs، وليس Cisco IOS كاملًا. الإعداد نفسه يُكتب في Packet Tracer، لكنني لم أجرّبه هناك. وعلى الحاسوب في Packet Tracer استعمل IP Configuration، أو <code>ipconfig</code> كما هنا.</p>
+    <h3>خريطة الأوضاع</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>ترى</th><th>أنت في</th><th>للدخول</th><th>تكتب فيه</th></tr></thead><tbody>
+      <tr><td><b dir="ltr">R1&gt;</b></td><td>User</td><td>البداية</td><td><code>ping</code> <code>show</code></td></tr>
+      <tr><td><b dir="ltr">R1#</b></td><td>Privileged</td><td><code>enable</code></td><td><code>show running-config</code></td></tr>
+      <tr><td><b dir="ltr">R1(config)#</b></td><td>Global config</td><td><code>configure terminal</code></td><td><code>ip route</code> <code>vlan 10</code></td></tr>
+      <tr><td><b dir="ltr">R1(config-if)#</b></td><td>Interface</td><td><code>interface g0/0</code></td><td><code>ip address</code> <code>no shutdown</code></td></tr>
+      <tr><td><b dir="ltr">R1(config-router)#</b></td><td>RIP</td><td><code>router rip</code></td><td><code>network 192.168.10.0</code></td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>إذا فشل ping: افحص بهذا الترتيب</h2>
+    <ol class="rules"><li>هل عنوان الحاسوب وقناعه وبوابته صحيحة؟ (<code>ipconfig</code>)</li><li>هل الواجهات up/up؟ (<code>show ip interface brief</code>)</li><li>هل على الرابط التسلسلي clock rate في جهة DCE؟</li><li>هل المنفذ في الـ VLAN الصحيحة؟ (<code>show vlan brief</code>)</li><li>هل trunk يعمل؟ (<code>show interfaces trunk</code>)</li><li>هل يوجد مسار <b>ذهابًا</b>؟ (<code>show ip route</code>)</li><li>هل يوجد مسار <b>عودة</b>؟</li></ol>
+    <h2>الحلول نصًا</h2>
+    <p>حاول في المختبر أولًا. هذه للمراجعة أو للنسخ إلى Packet Tracer.</p>
+    <details class="sol"><summary>Lab 02 (2): ثلاثة أقسام</summary><div><div class="code" data-code="l2"></div></div></details>
+    <details class="sol"><summary>Lab 03 (1): VLANs</summary><div><div class="code" data-code="l31"></div></div></details>
+    <details class="sol"><summary>Lab 03 (2): trunk</summary><div><div class="code" data-code="l32"></div></div></details>
+    <details class="sol"><summary>Lab 03 (3): router-on-a-stick</summary><div><div class="code" data-code="l33"></div></div></details>
+    <details class="sol"><summary>Lab 04 (1): static routing</summary><div><div class="code" data-code="l41"></div></div></details>
+    <details class="sol"><summary>Lab 04 (2): RIPv1</summary><div><div class="code" data-code="l42"></div></div></details>
+  </section>
+  <section class="band quiz" data-quiz="8"></section>
+</main>
+
+<footer class="foot"><p>مبنية من دروس وLabs مادة Advanced Networks. الأمثلة بأرقام الشرائح، والشروح والمحاكاة إضافة للمراجعة.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../lang.js"></script>
+<script src="lib.js"></script>
+<script src="kit.js"></script>
+<script src="net.js"></script>
+<script src="ios.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

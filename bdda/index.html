@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قواعد البيانات المتقدمة بالمحاكاة</title>
+<meta name="description" content="شرح تفاعلي بالعربية لمقرر قواعد البيانات المتقدمة: SQL المتقدم، الدوال والإجراءات وtriggers في PostgreSQL، NoSQL وCAP، MongoDB، القواعد الموزعة والسحابة. فيه مختبر SQL ومختبر MongoDB بتصحيح فوري، ومحاكاة 3D، وأسئلة. Interactive advanced databases course in Arabic with a live SQL and MongoDB playground, simulations and quizzes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">BDDA بالمحاكاة</a><nav class="scroll" id="nav" aria-label="الدروس"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>كل استعلام غربال</h1>
+      <p>تدخل عشرون علامة من جداول TD2، ولا يمر منها إلا ما يحقق الشرط، ثم تتجمع حسب الطالب. حرّك الشرط وشاهد ما يحدث قبل أن تظهر النتيجة.</p>
+      <a class="start" href="#ch1">ابدأ بالدرس 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>سبعة دروس ومختبران</h2>
+    <p>في كل درس: الفكرة ببساطة، ثم محاكاة تجرّبها على جداول المقياس نفسها، ثم أسئلة بتصحيح فوري.</p>
+    <div id="toc"></div>
+    <div class="ask">
+      <div><b><a href="#sql-lab">مختبر SQL</a></b>كل أسئلة TP1 وTP2 (وهي TD2) على قاعدة حقيقية داخل الصفحة.</div>
+      <div><b><a href="#mongo-lab">مختبر MongoDB</a></b>كل أسئلة TP4 من الإدخال إلى التجميع، بتصحيح فوري.</div>
+      <div><b><a href="#tp3">TP3 محلول</a></b>الإجراءات الخمسة مصححة، وتعمل على جداول TP2.</div>
+      <div><b><a href="#project">المشروع المصغر</a></b>المكتبة بـ PostgreSQL كاملة، مع عرض تجريبي وأسئلة الدفاع.</div>
+      <div><b><a href="#td45">TD4 وTD5</a></b>Embed أم Reference؟ سبع حالات تقرر فيها بنفسك.</div>
+    </div>
+  </section>
+  <section class="band tint">
+    <h2>من SQL إلى MongoDB في جدول واحد</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>الفكرة</th><th>SQL</th><th>MongoDB</th></tr></thead><tbody>
+      <tr><td><b>من أين؟</b></td><td><code>FROM students</code></td><td><code>db.students</code></td></tr>
+      <tr><td><b>أي أسطر؟</b></td><td><code>WHERE age &gt; 22</code></td><td><code>find({ age: { $gt: 22 } })</code></td></tr>
+      <tr><td><b>أي أعمدة؟</b></td><td><code>SELECT name</code></td><td><code>find({…}, { name: 1 })</code></td></tr>
+      <tr><td><b>التجميع</b></td><td><code>GROUP BY dep</code></td><td><code>{ $group: { _id: "$dep" } }</code></td></tr>
+      <tr><td><b>شرط على المجموعات</b></td><td><code>HAVING AVG(g) &gt; 14</code></td><td><code>$match بعد $group</code></td></tr>
+      <tr><td><b>الربط</b></td><td><code>JOIN … ON</code></td><td>الدمج في الوثيقة، أو <code>$lookup</code></td></tr>
+      <tr><td><b>وحدة الذرية</b></td><td>المعاملة <code>BEGIN … COMMIT</code></td><td>الوثيقة الواحدة</td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>الدرس 1</p><h1>أساسيات قواعد البيانات</h1><p dir="ltr">Introduction to Databases</p></header>
+  <section class="band">
+    <h2>الجدول وعد، والقيد يحرسه</h2>
+    <p>العلاقة (relation) جدول، والسطر (tuple) حقيقة واحدة. <b>Schema</b> هو البنية، و<b>instance</b> هو المحتوى الآن. وما يجعل البيانات موثوقة ثلاث قواعد: المفتاح الأساسي فريد وغير NULL، والمفتاح الأجنبي يشير إلى سطر موجود، والقيم داخل مجالها.</p>
+    <p class="try">جرّب: حاول أن تكسر كل قاعدة، واقرأ رسالة PostgreSQL. هي الرسائل التي ستراها في TP.</p>
+    <div class="sim" data-sim="keys"></div>
+  </section>
+  <section class="band tint">
+    <h2>الجبر العلائقي: معنى الاستعلام</h2>
+    <p>SQL تقول ماذا تريد، والجبر يقول ما معناه بدقة. ثمانية عمليات فقط، وكل استعلام تركيب منها. في TD2 يُطلب منك الاثنان.</p>
+    <p class="try">جرّب: مرّ على العمليات كلها، ولاحظ أي أسطر تبقى من كل جدول.</p>
+    <div class="sim" data-sim="algebra"></div>
+  </section>
+  <section class="band">
+    <h2>أي قاعدة لأي مشكلة؟ (TD1)</h2>
+    <p>لا تبدأ بـ «ما القاعدة المشهورة؟»، بل: ما شكل البيانات؟ وكيف تُقرأ وتُكتب؟ وما الضمانات المطلوبة؟</p>
+    <p class="try">جرّب: الحالات الست في TD1. إذا أخطأت ستجد سؤالًا يوجهك.</p>
+    <div class="sim" data-sim="pick"></div>
+    <details><summary>جواب الامتحان بالإنجليزية: how to choose a DBMS</summary><div dir="ltr"><p>The choice follows the <b>dominant requirement</b>: strong transactions and structured relationships → relational; flexible and evolving structures → document; complex relationship traversal → graph; very high write rate with known access patterns → wide-column. Large files go to object storage, with their metadata in the database. Using several databases in one system is called <b>polyglot persistence</b>; each extra system adds synchronisation and operational cost.</p></div></details>
+  </section>
+  <section class="band tint">
+    <h2>ACID: ماذا لو انقطع الخادم الآن؟</h2>
+    <p>Sara تحوّل 5,000 دج إلى Amine. هذا تعديلان، ويجب أن يكونا عملية واحدة. كل حرف من ACID يمنع كارثة مختلفة.</p>
+    <p class="try">جرّب: أزل الحماية من كل خاصية، وانظر أين يذهب المال.</p>
+    <div class="sim" data-sim="acid"></div>
+    <div class="two"><div><h3>طريق الاستعلام</h3><p>Parse، ثم Validate، ثم Optimize، ثم Execute، ثم Return. والأمر <code>EXPLAIN</code> يريك الخطة التي اختارها optimizer: فهرس أم قراءة الجدول كله.</p></div><div><h3>المستويات الثلاثة</h3><p>External (ما يراه كل مستعمل)، وConceptual (المخطط الكامل)، وInternal (التخزين). إضافة فهرس لا تغيّر التطبيق: هذه <b>physical independence</b>.</p></div></div>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>الدرس 2</p><h1>SQL المتقدم</h1><p dir="ltr">Advanced SQL, part 1</p></header>
+  <section class="band">
+    <h2>الاستعلام لا يُنفَّذ بترتيب كتابته</h2>
+    <p>نكتب SELECT أولًا، لكنه يُنفَّذ خامسًا. حين تفهم الترتيب <code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</code> تختفي أغلب أخطاء SQL.</p>
+    <p class="try">جرّب: ارفع WHERE إلى 10 ثم انظر كيف تغيّر متوسط Algorithms من 12.33 إلى 14. ثم غيّر HAVING.</p>
+    <div class="sim" data-sim="order"></div>
+    <p class="warn"><b>الخطأ الأكثر شيوعًا:</b> <code>WHERE AVG(Grade) &gt; 14</code>. الجواب من PostgreSQL: <code>aggregate functions are not allowed in WHERE</code>. عند WHERE لم توجد أي مجموعة بعد.</p>
+  </section>
+  <section class="band tint">
+    <h2>JOIN: من يبقى ومن يختفي؟</h2>
+    <p>السؤال الذي يحدد نوع الربط: ماذا أفعل بالسطر الذي لا شريك له؟</p>
+    <p class="try">جرّب: LEFT مع «عدد الطلبة لكل قسم»، وقارن العمودين عند Biology. (أضفتُ الطالبة 111 بلا قسم لتظهر حالة RIGHT.)</p>
+    <div class="sim" data-sim="joins"></div>
+  </section>
+  <section class="band">
+    <h2>Window functions: رتّب دون أن تفقد الأسطر</h2>
+    <p>GROUP BY يضغط المجموعة في سطر واحد. أما <code>OVER (PARTITION BY …)</code> فيضيف قيمة إلى كل سطر، والأسطر كلها تبقى.</p>
+    <p class="try">جرّب: اكتب علاماتك، وضع <span dir="ltr">rnk ≤ 2</span>. كم طالبًا يخرج مع كل دالة؟</p>
+    <div class="sim" data-sim="win"></div>
+  </section>
+  <section class="band tint">
+    <h2>«في كل المقاييس»: NOT EXISTS مرتين</h2>
+    <p>SQL لا تعرف «لكل»، لكنها تعرف «لا يوجد». فنقول: طالب <b>لا يوجد</b> مقياس <b>لا يوجد</b> له فيه تسجيل. هذه هي القسمة العلائقية (relational division).</p>
+    <p class="try">جرّب: مرّ على الطلبة واحدًا واحدًا، ثم اختر Biology الذي لا يقدم أي مقياس.</p>
+    <div class="sim" data-sim="divi"></div>
+    <details><summary>جواب الامتحان بالإنجليزية: IN, EXISTS, JOIN</summary><div dir="ltr"><p><b>JOIN</b> when columns of both tables are needed; it may return an outer row several times. <b>EXISTS</b> when only the existence of a related row matters; it never multiplies rows. <b>IN</b> tests membership in a set of values. A <b>correlated subquery</b> refers to the current row of the outer query, so conceptually it is evaluated for each outer row.</p></div></details>
+  </section>
+  <section class="band" id="sql-lab">
+    <h2>مختبر SQL: TP1 وTP2 على قاعدة حقيقية</h2>
+    <p>ابدأ بـ TP1 إذا كنت تراجع من الصفر: 18 سؤالًا على الجامعة والمكتبة. ثم TP2 (وهو TD2) على جداول الملف <code>TD2_Practical_Tables.sql</code> نفسها. ورقة TP1 لا تعطي بيانات، فكتبتُ لها أسطرًا للتجربة. اكتب استعلامك، وستُقارَن نتيجته بنتيجة الحل الرسمي، مهما كانت طريقتك.</p>
+    <div class="sim" data-sim="sqllab"></div>
+    <p>المحرّك هنا SQLite، وهو قريب جدًا من PostgreSQL في هذه الأسئلة. لا يعرف ANY وALL ولا الدوال المخزنة.</p>
+    <p class="warn"><b>انتبه في الشرائح:</b> ثلاثة أمثلة صحيحة الكتابة لكنها تعطي <b>0 أسطر</b> على بيانات الدرس: INTERSECT بين C02 وC03، و«مسجل في كل المقاييس»، و«بلا أي تسجيل». لا تظن أنك أخطأت.</p>
+  </section>
+  <section class="band tint quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>الدرس 3</p><h1>الدوال والإجراءات وTriggers</h1><p dir="ltr">Functions, Procedures and Triggers in PL/pgSQL</p></header>
+  <section class="band">
+    <h2>شغّل البرنامج سطرًا سطرًا</h2>
+    <p>أسهل طريقة لفهم PL/pgSQL هي أن ترى المتغيرات تتغير. البرامج هنا هي برامج الدرس، وقد جرّبتها كلها على PostgreSQL 16.</p>
+    <p class="try">جرّب: credits_earned للطالب 5، ثم update_grade بعلامة 25، ثم register_student لطالب مسجل من قبل.</p>
+    <div class="sim" data-sim="plsql"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>المقارنة</th><th>Function</th><th>Procedure</th></tr></thead><tbody>
+      <tr><td><b>الاستدعاء</b></td><td><code>SELECT f(…)</code> أو داخل استعلام</td><td><code>CALL p(…)</code> فقط</td></tr>
+      <tr><td><b>النتيجة</b></td><td>قيمة أو جدول (RETURNS TABLE)</td><td>لا شيء، أو قيم عبر INOUT</td></tr>
+      <tr><td><b>COMMIT في الداخل</b></td><td>لا</td><td>نعم، إذا لم يكن CALL داخل BEGIN</td></tr>
+      <tr><td><b>الهدف</b></td><td>أن تحسب</td><td>أن تفعل: تغيّر البيانات</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>Trigger: لا أحد يستدعيه</h2>
+    <p>هو دالة يطلقها الحدث نفسه. <b>BEFORE</b> يرى NEW قبل الكتابة فيستطيع أن يرفض أو يعدّل، و<b>AFTER</b> يسجل ما حدث.</p>
+    <p class="try">جرّب: علامة 25 مع BEFORE مفعّل ثم معطّل. ثم «كل C01» وعُدّ أسطر التدقيق.</p>
+    <div class="sim" data-sim="trig"></div>
+    <p>الشريحة 50 تعطي الدالة فقط دون الجدول ودون <code>CREATE TRIGGER</code>. هذا هو المثال كاملًا:</p>
+    <div class="code" data-code="trigger"></div>
+  </section>
+  <section class="band">
+    <h2>لماذا لا يكفي IF؟</h2>
+    <p>سؤال TD3: ماذا يحدث إذا سجّلت معاملتان الطالب نفسه في المقياس نفسه في اللحظة نفسها؟</p>
+    <div class="sim" data-sim="race"></div>
+  </section>
+  <section class="band tint" id="td3">
+    <h2>أسئلة الشرح في TD3</h2>
+    <dl class="qa">
+      <dt>لماذا GetStudent دالة؟</dt><dd>لأنها تقرأ وتحسب ولا تغيّر شيئًا، ونتيجتها جدول يُستعمل في FROM.</dd>
+      <dt>ما دور LEFT JOIN في GetDepartment؟</dt><dd>يُبقي الطالب الذي لا تسجيل له. ومعه نستعمل COUNT(e.Grade) لا COUNT(*).</dd>
+      <dt>لماذا نحتاج قيدًا مع فحص التكرار؟</dt><dd>لأن معاملتين متزامنتين قد تجتازان الفحص معًا، والقيد وحده يرفض الثانية.</dd>
+      <dt>كيف يكون TransferStudent ذريًا؟</dt><dd>كل CALL داخل معاملة. إذا وقع استثناء أُلغي كل ما فعله، و<code>FOR UPDATE</code> يقفل سطر الطالب بين الفحص والتعديل.</dd>
+      <dt>كيف يعيد عدد الأسطر؟</dt><dd>بمعامل INOUT مع <code>GET DIAGNOSTICS p_updated = ROW_COUNT</code>.</dd>
+      <dt>NULL أم خطأ لطالب غير موجود؟</dt><dd>NULL إذا كان غياب القيمة عاديًا، وRAISE EXCEPTION إذا كان الاستدعاء نفسه خطأ.</dd>
+    </dl>
+    <h3>أخطاء في التصحيح الرسمي، تأكدتُ منها بالتشغيل</h3>
+    <ul class="fix">
+      <li><b>UpdateEnrollmentGrade قد يغيّر سطرين.</b> على جداول TD2 الطالب 101 مسجل في DB01 في سنتين، فغيّر الإجراء العلامتين معًا. المفتاح هناك يضم السنة والفصل، فيجب إضافتهما إلى WHERE.</li>
+      <li><b>RegisterStudent يفشل على جداول TD2:</b> <span dir="ltr">null value in column "academicyear"</span>. مخطط TD3 أبسط من مخطط TD2، فأنشئ جداوله قبل التجربة.</li>
+      <li><b>DepartmentID عدد في TD3 ونص في TD2</b> (مثل D01)، فالاستدعاء <span dir="ltr">GetDepartment(2)</span> لا يعمل على جداول TD2.</li>
+      <li><b>ثلاثة أسماء للدالة نفسها:</b> المطلوب GetDepartment، والمعرّفة GetDepartmentPerforman، والمستدعاة GetDepartmentPerformance.</li>
+      <li><b>الشريحة 31:</b> مكتوب أن <span dir="ltr">CALL update_grade(4, 'C01', 15)</span> ينجح. على البيانات الأصلية يعطي: Student 4 is not enrolled in C01. ينجح فقط بعد مثال التسجيل في الشريحة 29.</li>
+    </ul>
+  </section>
+  <section class="band" id="tp3">
+    <h2>TP3 محلول: يعمل على جداول TP2</h2>
+    <p>ورقة TP3 هي نفسها TD3. الحلول الرسمية كُتبت لمخطط أبسط، فلا تعمل كما هي على الجداول التي أنشأتها في TP2. هذه نسخ مصححة، شغّلتُها كلها على PostgreSQL 16 مع <code>TD2_Practical_Tables.sql</code>، والنتائج المكتوبة في التعليقات نتائج حقيقية.</p>
+    <details class="sol"><summary>1.1 <bdi dir="ltr">GetStudent</bdi></summary><div><p>الطالب 101 له 4 تسجيلات لكن 3 مقاييس، لأنه أعاد DB01. لذلك <code>COUNT(DISTINCT e.CourseID)</code>. والطالبة 104 بلا تسجيل تظهر بفضل LEFT JOIN، ومعدلها NULL.</p><div class="code" data-code="tp3a"></div></div></details>
+    <details class="sol"><summary>1.2 <bdi dir="ltr">UpdateEnrollmentGrade</bdi></summary><div><p>المفتاح الأساسي أربعة أعمدة، فيجب أن يكون كله في WHERE حتى نضمن سطرًا واحدًا. وبفضل DEFAULT يبقى الاستدعاء كما في الورقة.</p><div class="code" data-code="tp3b"></div></div></details>
+    <details class="sol"><summary>2.1 <bdi dir="ltr">GetDepartment</bdi></summary><div><p>استعلام واحد، إذن <code>LANGUAGE sql</code> تكفي. العلامة NULL لا تُحسب رسوبًا، لأن <code>NULL &lt; 10</code> ليست TRUE.</p><div class="code" data-code="tp3c"></div></div></details>
+    <details class="sol"><summary>2.2 <bdi dir="ltr">RegisterStudent</bdi></summary><div><p>لا نفحص التكرار بـ IF، بل نترك المفتاح الأساسي يرفض ثم نلتقط الخطأ. هكذا يبقى صحيحًا مع معاملتين في اللحظة نفسها.</p><div class="code" data-code="tp3d"></div></div></details>
+    <details class="sol"><summary>3 <bdi dir="ltr">TransferStudent</bdi></summary><div><p>قفل، ثم ثلاثة فحوص، ثم تعديل، ثم عدد الأسطر. أي استثناء يلغي كل شيء.</p><div class="code" data-code="tp3e"></div></div></details>
+  </section>
+  <section class="band tint" id="project">
+    <h2>المشروع المصغر: مكتبة بـ PostgreSQL</h2>
+    <p class="warn"><b>تأكد من الموعد:</b> الورقة تقول «<bdi dir="ltr">03-04 Jan <u>2026</u></bdi>»، والأرجح أن المقصود 2027. والمطلوب تسليمه: القاعدة، وعرض مباشر (live demo).</p>
+    <p>هذا المشروع كامل بكل المطلوب في الورقة، وقد شغّلتُه كله على PostgreSQL 16. لكن الورقة تشترط أن يستطيع <b>كل عضو</b> شرح أي سطر، فاقرأ الشرح، وغيّر الأسماء والبيانات، وأضف فكرتك قبل العرض.</p>
+    <div class="code" data-code="library" data-only="انسخ المشروع كاملًا (الجداول والبرامج)"></div>
+    <h3>1. الجداول والقيود</h3>
+    <p>أهم قرار: <b>الكتاب</b> (العنوان) غير <b>النسخة</b> (التي على الرف). والإعارة تربط عضوًا بنسخة لا بكتاب. أما «هل النسخة متاحة؟» فلا نخزّنه في عمود، بل نستنتجه: لا توجد إعارة مفتوحة لها.</p>
+    <div class="code" data-code="lib1"></div>
+    <p>السطر الأهم هو <code>one_open_loan</code>: فهرس فريد <b>جزئي</b> لا ينظر إلا إلى الإعارات المفتوحة. به لا تُعار نسخة مرتين حتى لو ضغط موظفان في اللحظة نفسها.</p>
+    <h3>2. التوفر والإعارة والإرجاع</h3>
+    <div class="code" data-code="lib2"></div>
+    <h3>3. التسجيل: كتاب وعضو ونسخ</h3>
+    <p>للكتاب عدة مؤلفين، فنمررهم مصفوفة <code>TEXT[]</code> ونمر عليها بـ FOREACH. والمؤلف الموجود لا يُكرر بفضل <code>ON CONFLICT DO NOTHING</code>. وإذا فشل أي سطر أُلغي الكتاب كله.</p>
+    <div class="code" data-code="lib3"></div>
+    <h3>4. التعديل والتمديد</h3>
+    <p><code>COALESCE(p_title, title)</code> تعني: إذا لم تُعطَ قيمة جديدة فاحتفظ بالقديمة. والتمديد مرفوض للإعارة المُرجعة أو المتأخرة.</p>
+    <div class="code" data-code="lib4"></div>
+    <h3>5. البحث والتقارير</h3>
+    <p>المعاملات الاختيارية في list_books: <code>p_category IS NULL OR …</code> تعني أن الشرط يختفي إذا لم يُستعمل، فدالة واحدة تكفي للبحث بالمؤلف أو الصنف أو السنة.</p>
+    <div class="code" data-code="lib5"></div>
+    <h3>6. العرض المباشر</h3>
+    <p>شغّله <b>أمرًا أمرًا</b>، لأن فيه أخطاء مقصودة تُظهر أن القيود تعمل.</p>
+    <div class="code" data-code="lib6"></div>
+    <details><summary>أسئلة قد تُطرح عليك أثناء العرض</summary><dl class="qa">
+      <dt>لماذا جدول copy منفصل عن book؟</dt><dd>للكتاب الواحد عدة نسخ، ونعير نسخة محددة. وإلا كررنا العنوان والصنف مع كل نسخة.</dd>
+      <dt>لماذا book_author؟</dt><dd>العلاقة N:M: كتاب بعدة مؤلفين، ومؤلف بعدة كتب.</dd>
+      <dt>لماذا لا يوجد عمود available؟</dt><dd>لأنه يُستنتج من loan. لو خزّناه لأمكن أن يخالف الحقيقة إذا نسينا تعديله.</dd>
+      <dt>ماذا لو أعار موظفان النسخة نفسها معًا؟</dt><dd>كلاهما قد يراها متاحة، لكن الفهرس الفريد يقبل إدخالًا واحدًا، والثاني يتلقى: Copy is already on loan.</dd>
+      <dt>لماذا FOR UPDATE في extend_loan؟</dt><dd>حتى لا تُرجع النسخة بين الفحص والتعديل.</dd>
+      <dt>أيها دوال وأيها إجراءات؟</dt><dd>ما يقرأ ويحسب دالة (is_available وoverdue_loans…)، وما يغيّر البيانات إجراء.</dd>
+      <dt>أين الفهارس، ولماذا؟</dt><dd>loan_member لتاريخ العضو، وcopy_book لنسخ الكتاب. المفاتيح الأجنبية لا تُفهرس تلقائيًا في PostgreSQL.</dd>
+      <dt>لماذا رقم الإعارة يقفز أحيانًا؟</dt><dd>لأن الإدخال المرفوض يستهلك رقمًا من IDENTITY. هذا طبيعي، فالرقم للتعريف لا للعدّ.</dd>
+    </dl></details>
+  </section>
+  <section class="band quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>الدرس 4</p><h1>NoSQL وCAP</h1><p dir="ltr">NoSQL Databases</p></header>
+  <section class="band">
+    <h2>لماذا ظهرت؟</h2>
+    <p>حوالي 2009 صارت بيانات Google وAmazon وFacebook أكبر وأسرع وأكثر تنوعًا من أن يحملها خادم واحد: <b>Volume وVelocity وVariety</b>. بدل خادم أكبر (scale-up) اختاروا خوادم أكثر (scale-out)، ودفعوا الثمن: مخطط مرن، وJOIN أقل، واتساق أضعف. والاسم يعني <b>Not Only SQL</b>، لا «ضد SQL».</p>
+    <h2>CAP: الشبكة مقطوعة، فماذا تختار؟</h2>
+    <p>حاسوب واحد في المخزون، ونسختان من قاعدة البيانات في Algiers وOran. ما دامت الشبكة سليمة لا توجد مشكلة. المعضلة تبدأ عند الانقطاع فقط.</p>
+    <p class="try">جرّب: اقطع الشبكة، واشترِ من الجهتين، ثم أصلحها. أعد ذلك مع CP ثم مع AP.</p>
+    <div class="sim" data-sim="cap"></div>
+    <p>السؤال الذي يحسم الاختيار: أثناء العطل، <b>هل الجواب الخاطئ أسوأ أم غياب الجواب؟</b> رصيد البنك CP، وعدّاد الإعجابات AP. والمتجر الجيد يعرض المخزون بـ AP ويتحقق منه عند الدفع بـ CP.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: CAP theorem, ACID vs BASE</summary><div dir="ltr"><p><b>CAP</b> (Brewer 2000, proven by Gilbert and Lynch 2002): a distributed system can guarantee only two of Consistency, Availability and Partition tolerance. Network partitions cannot be avoided, so P is mandatory and the real choice, <b>during a partition</b>, is between C and A.</p><p><b>ACID</b> gives priority to correctness: consistency is immediate and strict. <b>BASE</b> (Basically Available, Soft state, Eventually consistent) gives priority to availability: replicas may diverge briefly and converge when writes stop.</p></div></details>
+  </section>
+  <section class="band tint">
+    <h2>أربع عائلات، أربعة أسئلة</h2>
+    <p>كل عائلة خُلقت لسؤال واحد تجيب عنه أسرع من غيرها.</p>
+    <p class="try">جرّب: بدّل النموذج وانظر أي سؤال صار سهلًا وأيها صار مستحيلًا.</p>
+    <div class="sim" data-sim="models"></div>
+  </section>
+  <section class="band">
+    <h2>Graph: حين تكون القيمة في العلاقات</h2>
+    <p>المس المشهد لتدويره. البرتقالي هو الجواب، والأزرق ما مررنا به.</p>
+    <p class="try">جرّب: زد القفزات من 1 إلى 4، وقارن طول استعلام SQL مع استعلام Cypher.</p>
+    <div class="sim" data-sim="graph"></div>
+  </section>
+  <section class="band tint quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>الدرس 5</p><h1>MongoDB والوثائق</h1><p dir="ltr">Document-Oriented Databases with MongoDB</p></header>
+  <section class="band">
+    <h2>Pipeline: مراحل تمر عبرها الوثائق</h2>
+    <p>قبل أن تكتب، اسأل: <b>ماذا يمثل السطر الواحد في نتيجتي؟</b> إذا كان طالبًا فلا تستعمل <code>$unwind</code>، وإذا كان تسجيلًا (عنصرًا من المصفوفة) فاستعملها.</p>
+    <p class="try">جرّب: قارن «الخطأ الشائع» مع «الصحيح» في DB01، ثم الترتيب السيئ مع الترتيب الجيد.</p>
+    <div class="sim" data-sim="pipe"></div>
+  </section>
+  <section class="band tint" id="mongo-lab">
+    <h2>مختبر MongoDB: المتجر في TP4</h2>
+    <p>ستة زبائن وثمانية منتجات وستة طلبات، كما في ملف Guide. الأسئلة هنا بترتيب ورقة TP4 وأرقامها، وكل سؤال يبدأ من البيانات التي يحتاجها، فلا تخف من التجربة.</p>
+    <div class="sim" data-sim="mongolab"></div>
+    <p>هذا محرّك صغير كتبته لهذه الصفحة ويغطي أوامر المقياس فقط. قارنتُ نتائجه بحلول TP الرسمية فتطابقت.</p>
+    <p class="warn"><b>انتبه في TP:</b> ملف Guide يُدخل الزبون 6 والمنتجين 307 و308، ثم يطلب التمرين 1 إدخالهم من جديد، فتحصل على <code>E11000 duplicate key</code>. احذفهم أولًا أو تجاوز السؤال. وسؤال حذف <code>onSale</code>: الحل يقول modifiedCount: 5، لكن هذا الحقل غير موجود في بيانات Guide، فستحصل على 0. (في هذا المختبر هيّأتُ البيانات فلا تظهر المشكلتان.)</p>
+    <details><summary>أسئلة TP4 التي جوابها جملة</summary><dl class="qa"><dt>لماذا لا توجد مجموعة خاصة بالعناوين؟ (1.5)</dt><dd>العنوان لزبون واحد ويُعرض معه دائمًا، فقراءة واحدة تعطي الاثنين.</dd><dt>ماذا يحدث مع <code>$set</code> على حقل غير موجود؟ (3.3)</dt><dd>يُنشأ الحقل.</dd><dt>لماذا ننسخ السعر في الطلب؟ (4.3)</dt><dd>سعر المنتج يتغير، والطلب يحفظ ما دفعه الزبون فعلًا.</dd><dt>كيف أجد العنوان في Compass؟ (1.4)</dt><dd>قاعدة shop، ثم customers، ثم افتح وثيقة: الحقل address من نوع Object.</dd></dl></details>
+  </section>
+  <section class="band" id="td45">
+    <h2>Embed أم Reference؟ (TD4 وTD5)</h2>
+    <p>ادمج ما هو <b>محدود ويُقرأ مع أبيه</b>. واستعمل مرجعًا لما يكبر بلا حد، أو يُعدَّل وحده، أو يشترك فيه كثيرون. وإذا كنت تعرض اسمًا من وثيقة أخرى في كل قراءة، فانسخ ذلك الاسم مع المرجع.</p>
+    <p class="try">جرّب: 21 قرارًا من الحالات السبع. اقرأ العدد قبل أن تقرر.</p>
+    <div class="sim" data-sim="embed"></div>
+  </section>
+  <section class="band tint">
+    <h2>متى تنفجر الوثيقة؟</h2>
+    <p>حد الوثيقة 16 MB، لكن الأداء يسوء قبل ذلك بكثير. احسب قبل أن تدمج.</p>
+    <p class="try">جرّب: قراءات الحساس تعطي حوالي 6.5 MB بعد 90 يومًا، كما في حل TD5.</p>
+    <div class="sim" data-sim="size"></div>
+  </section>
+  <section class="band">
+    <h2>زبونان ومقعد واحد: 12A</h2>
+    <p>في MongoDB العملية على <b>وثيقة واحدة</b> ذرية. النمذجة الجيدة تضع ما يتغير معًا في الوثيقة نفسها، فتستغني غالبًا عن المعاملات.</p>
+    <div class="sim" data-sim="seat"></div>
+    <details><summary>أسئلة إضافية من TD4 وTD5 بأجوبتها المختصرة</summary><dl class="qa">
+      <dt>أين يُخزَّن السعر المدفوع؟</dt><dd>في سطر الطلب (lines.unitPrice). سعر المنتج يتغير، والمدفوع حقيقة تاريخية.</dd>
+      <dt>كم يكلف تغيير اسم الكاتب إذا نسخناه في المقالات؟</dt><dd>تعديل الكاتب ثم updateMany على حوالي 150 مقالًا. مقبول لأنه نادر، والقراءة كثيرة جدًا.</dd>
+      <dt>لماذا لا تحتاج Prescription إلى _id؟</dt><dd>لأن _id إجباري للوثائق العليا فقط، والوصفة لا تُقرأ إلا مع الفحص.</dd>
+      <dt>موظفون ومديرون ومهندسون: كم مجموعة؟</dt><dd>واحدة مع الحقل type. لا سؤال يفرّق بينهم. وطالب الدكتوراه الذي يدرّس يحتاج مصفوفة roles لا قيمة واحدة.</dd>
+      <dt>لماذا لا نحسب المقاعد الفارغة عند كل بحث؟</dt><dd>نخزن freeSeats في الرحلة، ونعدّله بـ $inc في نفس updateOne الذي يحجز المقعد.</dd>
+      <dt>كيف نحذف القراءات بعد 90 يومًا؟</dt><dd>فهرس TTL: <code>createIndex({ timestamp: 1 }, { expireAfterSeconds: 7776000 })</code>.</dd>
+      <dt>لماذا لا تكرر $merge المجاميع الساعية؟</dt><dd>لأن _id هو { sensorId, hour }، فإعادة التشغيل تستبدل الوثيقة ولا تضيف أخرى.</dd>
+    </dl></details>
+    <h3>مشكلتان في الشرائح</h3>
+    <ul class="fix">
+      <li><b>RegisterStudent (الشريحة 79) يرفضه الـ validator نفسه.</b> الشريحة 65 تجعل academicYear وsemester إجباريين في كل تسجيل، والأمر <code>$push</code> لا يضعهما. أضفهما.</li>
+      <li><b>TransferStudent (الشريحة 80)</b> يزيد nbStudents في القسم الجديد ولا ينقصه من القديم، فيصير العدد خاطئًا. أضف <code>$inc: { nbStudents: -1 }</code> للقسم القديم في المعاملة نفسها.</li>
+    </ul>
+  </section>
+  <section class="band tint quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>الدرس 6</p><h1>القواعد الموزعة</h1><p dir="ltr">Distributed Databases</p></header>
+  <section class="band">
+    <h2>قسّم الجدول دون أن يضيع سطر</h2>
+    <p>قاعدة موزعة تعني مخططًا منطقيًا <b>واحدًا</b> وبيانات في عدة مواقع. والتجزئة الصحيحة تحقق ثلاث قواعد: الاكتمال، وإمكان إعادة البناء، وعدم التداخل.</p>
+    <p class="try">جرّب: أضف طالبة من قسم Physics، وانظر أين تذهب. ثم احذف المفتاح من الجزء العمودي.</p>
+    <div class="sim" data-sim="frag"></div>
+    <p>COURSE صغير ويُقرأ في كل مكان ونادرًا ما يتغير، فننسخه كاملًا في كل موقع. وما يُعدَّل كثيرًا لا نكرره، لأن كل كتابة ستتضاعف.</p>
+  </section>
+  <section class="band tint">
+    <h2>Shard key: قرار يصعب التراجع عنه</h2>
+    <p>480 تسجيلًا على عدة خوادم. المفتاح الجيد: قيمه كثيرة، ويوزّع الكتابات، وتستعمله أكثر الاستعلامات تكرارًا.</p>
+    <p class="try">جرّب: المفاتيح الأربعة، وراقب البرتقالي (كتابات هذه السنة).</p>
+    <div class="sim" data-sim="shard"></div>
+  </section>
+  <section class="band">
+    <h2>أضف خادمًا دون نقل كل شيء</h2>
+    <p>مع <code>hash(key) mod n</code> تغيير n يغيّر مكان أغلب المفاتيح. الحلقة تحل المشكلة: الخادم الجديد يأخذ قطعته فقط.</p>
+    <p class="try">جرّب: أضف خادمًا بالطريقتين وقارن النسبة. الكرات البارزة هي المفاتيح التي انتقلت.</p>
+    <div class="sim" data-sim="ring"></div>
+  </section>
+  <section class="band tint">
+    <h2>النسخ: هل ينتظر COMMIT؟</h2>
+    <p>هذا هو السؤال المركزي في replication. متزامن: ينتظر النسخة. غير متزامن: لا ينتظر.</p>
+    <p class="try">جرّب: السيناريوهات الستة، وخاصة «يموت primary» مع كل نوع.</p>
+    <div class="sim" data-sim="repl"></div>
+  </section>
+  <section class="band">
+    <h2>Quorum: اسأل ما يكفي، لا الجميع</h2>
+    <p>إذا كان <span dir="ltr"><b>R + W &gt; N</b></span> فمجموعة القراءة ومجموعة الكتابة تشتركان حتمًا في نسخة واحدة على الأقل، وهي التي تحمل آخر قيمة.</p>
+    <p class="try">جرّب: W = 1 وR = 1 وأعد القراءة عدة مرات. ثم W = 2 وR = 2، وعطّل نسخة.</p>
+    <div class="sim" data-sim="quorum"></div>
+  </section>
+  <section class="band tint">
+    <h2>2PC: الكل أو لا أحد، عبر الشبكة</h2>
+    <p>نقل Lina من Networks إلى Computer Science حذف في موقع وإضافة في آخر. لا موقع يستطيع أن يقرر وحده، فيسأل المنسّق أولًا ثم يقرر.</p>
+    <p class="try">جرّب: «المنسّق يموت بعد التصويت». لماذا لا يستطيع الموقعان فعل شيء؟</p>
+    <div class="sim" data-sim="tpc"></div>
+    <details><summary>جواب الامتحان بالإنجليزية: PACELC and 2PC blocking</summary><div dir="ltr"><p><b>PACELC</b>: if there is a Partition, choose Availability or Consistency; Else (normal operation), choose Latency or Consistency. A synchronous PostgreSQL standby is PC/EC; Cassandra with default settings is PA/EL.</p><p><b>2PC is a blocking protocol</b>: after voting YES a participant has promised to commit. If the coordinator fails before sending its decision, the participant is <b>in doubt</b>: it can neither commit nor roll back alone, and it keeps its locks until the coordinator recovers and reads its log.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>الدرس 7</p><h1>قواعد البيانات في السحابة</h1><p dir="ltr">Databases in the Cloud</p></header>
+  <section class="band">
+    <h2>ماذا تستأجر، وماذا يبقى عليك؟</h2>
+    <p>السحابة تنقل العمل وجزءًا من الخطر إلى المزوّد، ولا تلغيهما. وخمس خصائص تعرّفها حسب NIST: خدمة ذاتية عند الطلب، ووصول عبر الشبكة، وموارد مشتركة، ومرونة سريعة، ودفع حسب الاستعمال.</p>
+    <p class="try">جرّب: انتقل من On-premises إلى SaaS وتابع الطبقات البرتقالية (مسؤوليتك).</p>
+    <div class="sim" data-sim="layers"></div>
+  </section>
+  <section class="band tint">
+    <h2>10:42، DELETE بلا WHERE</h2>
+    <p>النسخة اليومية وحدها لا تكفي. <b>Point-in-time recovery</b> تعيد آخر snapshot ثم تعيد تنفيذ السجل حتى الثانية التي تختارها.</p>
+    <p class="try">جرّب: حرّك الوقت حتى تجد آخر لحظة سليمة، ثم جرّب دون سجل.</p>
+    <div class="sim" data-sim="pitr"></div>
+    <div class="two"><div><h3>Standby</h3><p>نسخة <b>متزامنة</b> في منطقة ثانية، لا تخدم القراءة، وتحل محل primary عند العطل دون ضياع بيانات.</p></div><div><h3>Read replica</h3><p>نسخة <b>غير متزامنة</b> للقراءة فقط، ممتازة ليوم النتائج. لكنها قد تعرض علامة قديمة لثوانٍ بعد التصحيح.</p></div></div>
+  </section>
+  <section class="band">
+    <h2>من يستطيع أن يقرأ ماذا؟</h2>
+    <p>ثلاث حماية داخل القاعدة: دور محدود لكل تطبيق، وRow-level security، وتعديل عبر إجراء فقط.</p>
+    <p class="try">جرّب: كل دور مع كل أمر. الرسائل هي رسائل PostgreSQL الحقيقية.</p>
+    <div class="sim" data-sim="rls"></div>
+    <p class="warn"><b>ثغرة بين الشريحتين 29 و30:</b> بعد <code>ENABLE ROW LEVEL SECURITY</code> لا يرى app_reader (ولا teacher_app في الحل 4) أي سطر من enrollment، لأن السياسة الوحيدة لـ student_portal. جرّبتها: 0 أسطر بلا خطأ. الحل: <code>CREATE POLICY staff_read ON enrollment FOR SELECT TO app_reader, teacher_app USING (true);</code></p>
+  </section>
+  <section class="band tint">
+    <h2>دقّق هذا الإعداد</h2>
+    <p>تمرين 5 في الدرس: إعداد سيئ، وستة أشياء قد تحدث غدًا.</p>
+    <div class="sim" data-sim="audit"></div>
+    <details><summary>جواب الامتحان بالإنجليزية: shared responsibility</summary><div dir="ltr"><p>The provider is responsible for security <b>of</b> the cloud: buildings, hardware, network, virtualisation and, in PaaS, the operating system and the DBMS. The customer is responsible for security <b>in</b> the cloud: data, accounts, access rights, network rules and configuration. In every service model, the data and who may access it remain the customer's responsibility.</p></div></details>
+    <p>القانون أيضًا جزء من الأمن: العلامات بيانات شخصية، وفي الجزائر يحميها القانون 18-07 (وسلطته ANPDP). اختيار المنطقة قرار المؤسسة، لا قرار مدير القاعدة وحده.</p>
+  </section>
+  <section class="band quiz" data-quiz="7"></section>
+</main>
+
+<footer class="foot"><p>مبنية من دروس BDDA وTD وTP للسنة 2026-2027. البرامج جُرّبت على PostgreSQL 16، والشروح والمحاكاة إضافة للمراجعة.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../lang.js"></script>
+<script src="lib.js"></script>
+<script src="kit.js"></script>
+<script src="db.js"></script>
+<script src="code.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

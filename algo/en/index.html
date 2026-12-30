@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Algorithms through simulation</title>
+<meta name="description" content="An interactive walkthrough of the advanced algorithms and complexity course: Big O and the Master theorem, AVL and Red-Black trees and Hash tables, KMP, Boyer-Moore, Huffman and LZW, dynamic programming and Greedy, and NP-complete. Step-by-step simulations, 3D scenes, auto-corrected exercises and Python code. Interactive algorithms and complexity course in English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="algo.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">Algorithms through simulation</a><nav class="scroll" id="nav" aria-label="Chapters"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>Does your algorithm hold up when n grows?</h1>
+      <p>Each row of towers is an algorithm, and a tower’s height is its number of operations. At first they look equal. Grow n and watch which ones get out of control.</p>
+      <a class="start" href="#ch1">Start with chapter 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>The course in five chapters</h2>
+    <p>Each chapter has: the idea in plain words, then the algorithm running step by step in front of you on the lecture and TD examples or on your own input, then Python code for the TP, then exercises with instant correction.</p>
+    <div id="toc"></div>
+  </section>
+  <section class="band tint">
+    <h2>Which paradigm fits your problem?</h2>
+    <div class="map">
+      <div><h3>Independent subproblems</h3><p><b>Divide and Conquer</b></p><p>Split, solve each part, combine: Merge sort and Strassen. Their cost is analyzed with the <a href="#rectree">Master theorem</a>.</p></div>
+      <div><h3>Repeated subproblems</h3><p><b>Dynamic programming</b></p><p>Compute each subproblem once and write it in a table: <a href="#dp">Fibonacci, Rod cutting and Knapsack</a>.</p></div>
+      <div><h3>The best choice right now is enough</h3><p><b>Greedy</b></p><p>Pick the local best and never go back: <a href="#greedy">Activity selection, Huffman and Dijkstra</a>. First prove that it is correct.</p></div>
+    </div>
+    <p>And if none of them works, the problem may be <a href="#ch5">NP-hard</a>.</p>
+  </section>
+  <section class="band">
+    <h2>Quick review: cost of operations</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Structure</th><th>Search</th><th>Insert</th><th>Delete</th><th>Note</th></tr></thead><tbody>
+      <tr><td><b>Unbalanced BST</b></td><td><bdi>O(n)</bdi></td><td><bdi>O(n)</bdi></td><td><bdi>O(n)</bdi></td><td>Worst case: sorted keys</td></tr>
+      <tr><td><b>AVL</b></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td>Strict balance, faster search</td></tr>
+      <tr><td><b>Red-Black</b></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td>Fewer rotations, faster updates</td></tr>
+      <tr><td><b>Hash table</b></td><td><bdi>O(1)</bdi></td><td><bdi>O(1)</bdi></td><td><bdi>O(1)</bdi></td><td>On average; the worst is <bdi>O(n)</bdi></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>Chapter 1</p><h1>Complexity: how do we measure an algorithm?</h1><p dir="ltr">Complexity</p></header>
+  <section class="band">
+    <h2>We measure growth, not seconds</h2>
+    <p>One delivery company needs two minutes per parcel; another is just like it but also wastes 15 minutes on loading. With 5 parcels the difference looks big (10 versus 25). With 10000 parcels (20000 versus 20015) it vanishes. That is why we write <span class="m">f(n)=2n+15</span> and only care about 2n.</p>
+    <p class="try">Try it: move n from 10 to a billion, and notice when each row becomes impossible.</p>
+    <div class="sim" data-sim="time"></div>
+    <div class="m">1&lt;\log n&lt;\sqrt n&lt;n&lt;n\log n&lt;n^2&lt;n^3&lt;\dots&lt;2^n&lt;n!&lt;n^n</div>
+    <p>This is Priori analysis: done on paper, independent of the language and the machine. Posteriori testing instead measures a real program in seconds and bytes. We also count memory <bdi>S(n)</bdi> the same way.</p>
+  </section>
+  <section class="band tint">
+    <h2>O is a ceiling, Ω is a floor, and Θ is a corridor</h2>
+    <p>We say <span class="m">f(n)=O(g(n))</span> if we can find two constants c and n₀ such that f stays below <span class="m">c\cdot g(n)</span> from n₀ onward. Ω is the reverse, and Θ means both together.</p>
+    <div class="eqs"><div class="m">O:\ 0\le f(n)\le c\,g(n)</div><div class="m">\Omega:\ 0\le c\,g(n)\le f(n)</div><div class="m">\Theta:\ c_1g(n)\le f(n)\le c_2g(n)</div><div class="m">\forall n\ge n_0</div></div>
+    <p class="try">Try it: the lecture example <bdi>2n + 15 ≤ 3n</bdi> gives n₀ = 15. Then choose g = n² (true but loose), then g = log n (impossible).</p>
+    <div class="sim" data-sim="growth"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Property</th><th>Formula</th></tr></thead><tbody><tr><td><b>General</b></td><td><bdi>f = O(g) ⟹ a·f = O(g)</bdi></td></tr><tr><td><b>Reflexive</b></td><td><bdi>f = O(f)</bdi></td></tr><tr><td><b>Transitive</b></td><td><bdi>f = O(g), g = O(h) ⟹ f = O(h)</bdi></td></tr><tr><td><b>Symmetric</b></td><td><bdi>f = Θ(g) ⟺ g = Θ(f)</bdi>, for Θ only</td></tr><tr><td><b>Transpose</b></td><td><bdi>f = O(g) ⟺ g = Ω(f)</bdi></td></tr><tr><td><b>Sum and product</b></td><td><bdi>O(g) + O(e) = O(max(g, e))</bdi> and <bdi>O(g) · O(e) = O(g·e)</bdi></td></tr></tbody></table></div>
+    <details><summary>Model exam answer: Big O, Ω, Θ</summary><div dir="ltr"><p><b>Big O</b> (upper bound): f(n) = O(g(n)) if there exist positive constants c and n₀ such that 0 ≤ f(n) ≤ c·g(n) for every n ≥ n₀.</p><p><b>Ω</b> (lower bound): 0 ≤ c·g(n) ≤ f(n). <b>Θ</b> (tight bound): f(n) = Θ(g(n)) if and only if f(n) = O(g(n)) and f(n) = Ω(g(n)).</p></div></details>
+  </section>
+  <section class="band">
+    <h2>Counting operations in loops</h2>
+    <p>We give each statement one unit of time and count how many times it runs (Frequency count). Nested loops multiply, consecutive loops add up and we keep the largest, and a variable that doubles gives log.</p>
+    <p class="try">Try it: each dot is one execution of <code>op()</code>. Compare the square with the triangle: half as many, same order.</p>
+    <div class="sim" data-sim="loops"></div>
+  </section>
+  <section class="band tint">
+    <h2>Best case, worst case and average case</h2>
+    <p>Two inputs of the same size can cost very different amounts of work. Insertion sort on a sorted array makes a single pass, <bdi>Θ(n)</bdi>; on a reversed one it shifts each element past all the previous ones: <span class="m">1+2+\dots+(n-1)=\frac{n(n-1)}2=\Theta(n^2)</span>.</p>
+    <p class="try">Try it: run the reversed input, then the sorted one. In the bottom chart each gray dot is a random input, and all of them lie between the two curves.</p>
+    <div class="sim" data-sim="isort"></div>
+    <p>We focus on the worst case because it is a <b>guarantee</b>, because it happens often (searching for something that is not there), and because the average is usually not much better.</p>
+    <p class="try">Try it: linear search versus binary search on the lecture array.</p>
+    <div class="sim" data-sim="search"></div>
+    <p class="warn">The notations and the cases are two separate things. We can write O, Ω or Θ for any case. In one place the slides call Θ an “average bound”, but what is meant is a <b>tight bound</b>: it has nothing to do with the Average case.</p>
+  </section>
+  <section class="band">
+    <h2>Recurrence relations: three ways to solve them</h2>
+    <p>An algorithm that calls itself gives an equation that refers to itself. Merge sort, for example: <span class="m">T(n)=2T(n/2)+\Theta(n)</span>, two halves and then a merge. This recurrence is not yet the final complexity; it has to be solved.</p>
+    <h3>1. Substitution</h3>
+    <p class="try">Try it: keep substituting until the pattern appears. These are the recurrences of exercise 9 in TD1.</p>
+    <div class="sim" data-sim="subst"></div>
+    <h3 id="rectree">2 and 3. Recursion tree and Master theorem</h3>
+    <p>Each layer in the scene is one level of the tree, and its width is its total cost. Ask: where is the work concentrated? In the leaves, at the root, or spread evenly? These are the three cases.</p>
+    <div class="m">T(n)=a\,T(n/b)+\Theta(n^k\log^p n),\qquad a\ge1,\ b>1</div>
+    <p class="try">Try the ready-made examples, then move a and watch the work shift from the root to the leaves.</p>
+    <div class="sim" data-sim="rectree"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Condition</th><th>Result</th></tr></thead><tbody><tr><td><b>1</b></td><td><bdi>log_b a &gt; k</bdi></td><td><span class="m">\Theta(n^{\log_b a})</span></td></tr><tr><td><b>2</b></td><td><bdi>log_b a = k</bdi></td><td><bdi>p &gt; −1</bdi>: <span class="m">\Theta(n^k\log^{p+1}n)</span><br><bdi>p = −1</bdi>: <span class="m">\Theta(n^k\log\log n)</span><br><bdi>p &lt; −1</bdi>: <span class="m">\Theta(n^k)</span></td></tr><tr><td><b>3</b></td><td><bdi>log_b a &lt; k</bdi></td><td><bdi>p ≥ 0</bdi>: <span class="m">\Theta(n^k\log^p n)</span><br><bdi>p &lt; 0</bdi>: <span class="m">O(n^k)</span></td></tr></tbody></table></div>
+    <p>In TD1 exercise 11 the theorem does not apply to four recurrences: <bdi>½T(n/2) + 1</bdi> because a is less than 1, <bdi>2ⁿT(n/2) + 1</bdi> because a is not constant, and <bdi>2T(n/4) − n² log n</bdi> and <bdi>2T(n/2) − n/log n</bdi> because f is negative.</p>
+  </section>
+  <section class="band tint">
+    <h2>Watch out in the TD1 solutions</h2>
+    <p>I recalculated the answers, and these do not match the written solution. Check them with the course instructor:</p>
+    <ul class="fix"><li><b>Exercise 1:</b> <bdi>n! + 2ⁿ</bdi> is <bdi>O(n!)</bdi>, not <bdi>O(2ⁿ)</bdi>, because n! grows faster.</li><li><b>Exercise 1:</b> <bdi>4ⁿ + 2^(2n)</bdi> is <bdi>O(4ⁿ)</bdi>, not <bdi>O(2ⁿ)</bdi>. Exercise 5 of the same sheet proves that <bdi>2^(2n) ≠ O(2ⁿ)</bdi>.</li><li><b>Exercise 1:</b> <bdi>n² log₃ n + n³ / log₂ n</bdi>: the answer <bdi>O(n³)</bdi> is correct as an upper bound, but the tightest one, which is what is asked, is <bdi>O(n³ / log n)</bdi>.</li><li><b>Exercise 4 (h):</b> <span class="m">\sum_{i=1}^{n-1}\frac1{i(i+1)}=1-\frac1n</span>, which is always less than 1, so it is <bdi>O(1)</bdi>, not <bdi>O(n)</bdi>.</li></ul>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>Chapter 2</p><h1>Advanced data structures</h1><p dir="ltr">Advanced data structures</p></header>
+  <section class="band">
+    <h2>The tree and how to traverse it</h2>
+    <p>The root is at level 0. <b>Depth</b> is the distance to the root, and <b>Height</b> is the distance to the farthest leaf (a leaf has height 0). A binary tree of height h has at most <bdi>2^(h+1) − 1</bdi> nodes and at least <bdi>h + 1</bdi>, and it has <bdi>n − 1</bdi> edges.</p>
+    <p class="try">Try it: the lecture tree with the four traversals. The number next to a node is its visit order.</p>
+    <div class="sim" data-sim="trav"></div>
+    <p><b>Full</b>: every node has 0 or 2 children. <b>Complete</b>: every level is full except the last, which is filled from the left. <b>Perfect</b>: all leaves are on the same level. <b>Skewed</b>: a chain with one child per node, of height <bdi>n − 1</bdi>.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="avl">AVL: balance after every operation</h2>
+    <p>If you insert sorted keys into a BST you get a chain, and searching it is <bdi>O(n)</bdi>. An AVL tree watches <bdi>BF = h(left) − h(right)</bdi> and keeps it in <bdi>{−1, 0, 1}</bdi>. When it reaches ±2, the tree performs a rotation.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>When</th><th>Fix</th></tr></thead><tbody><tr><td><b>LL</b></td><td>The node is left-heavy and so is its left child</td><td>One right rotation</td></tr><tr><td><b>RR</b></td><td>Right-heavy and so is its right child</td><td>One left rotation</td></tr><tr><td><b>LR</b></td><td>Left-heavy and its left child is right-heavy</td><td>Left around the child, then right</td></tr><tr><td><b>RL</b></td><td>Right-heavy and its right child is left-heavy</td><td>Right around the child, then left</td></tr></tbody></table></div>
+    <p class="try">Try it: the “Test” sequence step by step. Guess the case before you press “Next”. Then type your own keys, or delete a key.</p>
+    <div class="sim" data-sim="avl"></div>
+    <p><b>Deletion:</b> a leaf or a node with one child is removed directly. A node with two children takes the value of its successor (the smallest key on the right) or its predecessor, then we climb back to the root and fix.</p>
+    <p><b>Minimum number of nodes for height h:</b> <span class="m">N(h)=1+N(h-1)+N(h-2)</span> with <bdi>N(0) = 1, N(1) = 2</bdi>, giving the sequence <bdi>1, 2, 4, 7, 12, 20…</bdi>, which grows exponentially, and that is why the height is <bdi>O(log n)</bdi>.</p>
+    <details class="code"><summary>Python code: a complete AVL tree (TP1)</summary><div data-code="avl"></div></details>
+  </section>
+  <section class="band">
+    <h2 id="rb">Red-Black: flexible balance with colors</h2>
+    <ol class="rules"><li>Every node is red or black.</li><li>The root is black.</li><li>Every NIL is black.</li><li>A red node cannot have a red child.</li><li>All paths from a node to NIL contain the same number of black nodes.</li></ol>
+    <p>Result: the longest path is at most twice the shortest, and the height is <bdi>h ≤ 2 log₂(n + 1)</bdi>. We insert the node as <b>red</b>, then ask three questions: is the parent red? What color is the uncle? Is the shape straight or zig-zag?</p>
+    <div class="ask"><div><b>Black parent</b>Stop, no problem.</div><div><b>Red uncle</b>Color the parent and uncle black and the grandparent red, then move up to the grandparent.</div><div><b>Black uncle, zig-zag</b>Rotate around the parent so the shape becomes straight.</div><div><b>Black uncle, straight</b>Swap the colors of the parent and grandparent, then rotate around the grandparent.</div></div>
+    <p class="try">Try it: the lecture example from 1 to 9, then TD2 exercise 10. Then delete a key and read the case number.</p>
+    <div class="sim" data-sim="rb"></div>
+    <h3>Deletion: the four fix-up cases</h3>
+    <p>Deleting a red node breaks nothing. Deleting a black one leaves a path short, so we fix it according to the sibling w of the replacement node x:</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Condition</th><th>Action</th></tr></thead><tbody><tr><td><b>0</b></td><td>x is red</td><td>Color it black and you are done</td></tr><tr><td><b>1</b></td><td>Sibling w is red</td><td>w black and parent red, rotate around the parent, then check again</td></tr><tr><td><b>2</b></td><td>w is black and both its children are black</td><td>w red, then move to the parent</td></tr><tr><td><b>3</b></td><td>w is black, its near child is red and the far one is black</td><td>Recolor and rotate around w, then case 4</td></tr><tr><td><b>4</b></td><td>w is black and its far child is red</td><td>w takes the parent’s color, the parent and far child become black, rotate around the parent, done</td></tr></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Comparison</th><th>Red-Black</th><th>AVL</th></tr></thead><tbody><tr><td><b>Balance</b></td><td>Flexible: longest path ≤ twice the shortest</td><td>Strict: difference ≤ 1</td></tr><tr><td><b>Search</b></td><td>Slightly slower</td><td>Faster</td></tr><tr><td><b>Insert and delete</b></td><td>Faster: at most two rotations to insert and 3 to delete</td><td>Slower: a deletion can need <bdi>O(log n)</bdi> rotations</td></tr><tr><td><b>Storage</b></td><td>One bit for the color</td><td>An integer for the height or BF</td></tr></tbody></table></div>
+    <details class="code"><summary>Python code: Red-Black insertion and checking the properties (TP1)</summary><div data-code="rb"></div></details>
+  </section>
+  <section class="band tint">
+    <h2 id="hash">Hash table: go straight to the slot</h2>
+    <p>A hash function turns a key into a slot number: <bdi>h(k) = k mod M</bdi>. M should preferably be prime so the keys spread out. For strings we use all the characters with their positions (a polynomial in base 37), because just adding the ASCII codes never exceeds 1016 for an 8-letter word. When two keys land in the same slot, a <b>collision</b> happens:</p>
+    <div class="map"><div><h3>Separate chaining</h3><p>Each slot is a list. Unsuccessful search: about λ elements; successful: <bdi>1 + λ/2</bdi>. We keep <bdi>λ ≈ 1</bdi>.</p></div><div><h3>Linear and Quadratic</h3><p>We try <bdi>h + i</bdi> or <bdi>h + i²</bdi>. The first builds contiguous blocks (Primary clustering). The second guarantees a free place only if M is prime and the table is less than half full.</p></div><div><h3>Double hashing</h3><p>We jump by <bdi>h₂(k) = R − (k mod R)</bdi>. It never gives 0, and it needs a prime M, otherwise it goes around in a loop.</p></div></div>
+    <p class="try">Try it: TD2 exercise 12 with the four methods. With Double, 1989 will fail: follow its jumps around the ring.</p>
+    <div class="sim" data-sim="hash"></div>
+    <p class="try">Try it: fill the table gradually. The lines come from the theoretical formulas, and the points are real measurements on a table of size 4001 (TD2 exercise 18).</p>
+    <div class="sim" data-sim="load"></div>
+    <p><b>Rehashing:</b> when the table fills up or an insert fails, we create a table about twice the size and reinsert all the keys with the new h. It costs <bdi>O(N)</bdi> but is rare, so the average insert stays cheap.</p>
+    <details class="code"><summary>Python code: the three methods and counting probes (TD2 exercise 19)</summary><div data-code="hash"></div></details>
+  </section>
+  <section class="band">
+    <h2>Watch out in the TD2 solutions</h2>
+    <p>These points do not match a recalculation. Check them with the course instructor:</p>
+    <ul class="fix"><li><b>Naming rotations:</b> the lecture table names the <b>case</b> (LL is fixed by a right rotation), while some drawings and solutions name the <b>rotation</b> and write RR for the same thing. In the exam write both: “LL case, single right rotation at node X”.</li><li><b>Exercise 10 (1):</b> the final tree drawn there is missing node 16. It belongs as the red left child of 18.</li><li><b>Exercise 11 (4):</b> to merge T1 and T2 we take as root the <b>largest</b> key in T1 or the <b>smallest</b> key in T2. The solution says the opposite, which breaks the BST order.</li><li><b>Exercise 12 (d):</b> <bdi>h₂(4344) = 7 − 4 = 3</bdi>, so 4344 goes in slot <b>7</b>, and 9679 in slot <b>5</b>. The written table was copied from Linear. It is true, however, that 1989 fails.</li><li><b>Exercise 13:</b> after Rehashing to size 20, key 9679 is missing from three tables. It belongs in slot 0 with Linear and Quadratic, and slot 1 with Double.</li></ul>
+  </section>
+  <section class="band tint quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>Chapter 3</p><h1>String algorithms and compression</h1><p dir="ltr">String algorithms and data compression</p></header>
+  <section class="band">
+    <h2>Finding a word in a text: four ideas</h2>
+    <p>A text of length N and a pattern of length M, usually with <bdi>M ≪ N</bdi>.</p>
+    <div class="ask"><div><b>Brute force</b>Try every position. Worst case <bdi>O(NM)</bdi>, usually fast.</div><div><b>KMP</b>Never goes backwards in the text. <bdi>O(N + M)</bdi> guaranteed.</div><div><b>Boyer–Moore</b>Compare from the right and jump past the foreign character. Excellent in practice.</div><div><b>Rabin–Karp</b>Compare hash numbers first. <bdi>O(N + M)</bdi> expected.</div></div>
+    <p class="try">Try it: “Test” with KMP: when it fails at the letter S, i stays put and only j moves back. Then “Worst case”, and compare the four bars.</p>
+    <div class="sim" data-sim="match"></div>
+    <h3>The LPS table: what is still valid after a mismatch?</h3>
+    <p>For every prefix of the pattern we look for the longest <b>Border</b>: a part that is both a prefix and a suffix (excluding the whole word). On a mismatch at position j we continue from <bdi>LPS[j − 1]</bdi>.</p>
+    <p class="try">Try it: the lecture and TD patterns, or type your name.</p>
+    <div class="sim" data-sim="lps"></div>
+    <p><b>Boyer–Moore, the Bad character rule:</b> the shift is <bdi>max(1, j − last(c))</bdi>, where c is the text character that caused the mismatch, and last is its last position in the pattern, or −1 if it does not appear. The <b>Good suffix</b> rule uses the ending that did match: we shift until it lines up with an earlier occurrence of it in the pattern.</p>
+    <details><summary>Model exam answer: Why does KMP not move back?</summary><p dir="ltr">When a mismatch occurs after j characters have matched, those characters of the text are already known: they equal P[0..j−1]. The LPS table gives the longest proper prefix of P that is also a suffix of this matched part, so the search continues with j = LPS[j−1] while the text pointer i stays in place. Preprocessing takes O(M) and searching O(N), so the total is O(N + M) in the worst case.</p></details>
+    <details class="code"><summary>Python code: LPS, KMP and Boyer–Moore with comparison counting (TP3)</summary><div data-code="strings"></div></details>
+  </section>
+  <section class="band tint">
+    <h2>Lossless compression</h2>
+    <p>We exploit repetition to write information in fewer bits, and get it all back: <bdi>Expand(Compress(B)) = B</bdi>. The ratio = compressed size ÷ original size, so smaller is better.</p>
+    <h3>RLE: write the count instead of repeating</h3>
+    <p class="try">Try it: tap the bits to flip them, then “Alternating” to see compression turn into expansion.</p>
+    <div class="sim" data-sim="rle"></div>
+  </section>
+  <section class="band">
+    <h2 id="huff">Huffman: the most frequent gets the shortest</h2>
+    <p>Put the characters in a queue ordered by frequency. Merge the two smallest, put their sum back in the queue, and repeat until one tree remains. Left is 0 and right is 1. Every character is a leaf, so no code is a prefix of another (<b>Prefix-free</b>), which is why we can decode without separators.</p>
+    <p class="try">Try it: the lecture message gives 45 bits instead of 160. Then type your own message.</p>
+    <div class="sim" data-sim="huff"></div>
+    <p>Your codes may differ from the professor’s solution if frequencies tie or 0 and 1 are swapped, and both are correct: <b>the total size does not change</b>. Building it with a priority queue costs <bdi>O(k log k)</bdi> for k distinct characters.</p>
+    <details class="code"><summary>Python code: building the tree, encoding and decoding (TP3)</summary><div data-code="huffman"></div></details>
+  </section>
+  <section class="band tint">
+    <h2>LZW: a dictionary built while reading</h2>
+    <p>The opposite of Huffman: fixed-length codes for variable-length strings. We take the longest string w that is in the dictionary, write its code, and add w plus the next character. We do not send the dictionary, because the decompressor rebuilds it.</p>
+    <p class="try">Try it: tralalalalere as in the lecture. Then “Decompress” and the second example, where code 7 arrives before it is in the dictionary.</p>
+    <div class="sim" data-sim="lzw"></div>
+    <p>The special case: if a code arrives that does not exist yet, the output is <bdi>D[x] + D[x][0]</bdi>, that is, the previous string plus its first character.</p>
+  </section>
+  <section class="band">
+    <h2>Watch out in the lecture, the TD3 and TD4 solutions and the test</h2>
+    <ul class="fix"><li><b>Test, question 3:</b> <bdi>13 − 9 = 4</bdi> comparisons saved, not 5.</li><li><b>TD4, the four codes exercise:</b> it says Code 3 is Prefix-free but not uniquely decodable. That is a contradiction: every Prefix-free code is <b>uniquely decodable</b>. The truth is that Code 3 and Code 4 are both so. However, the string <bdi>1000000000000</bdi> does not belong to Code 3; it decodes with Code 4: <bdi>ADDDD</bdi>.</li><li><b>RLE complexity:</b> <bdi>O(N log N)</bdi> is written next to “single linear pass”. A single pass means <bdi>O(N)</bdi>.</li><li><b>RLE of a run of 20 zeros with 4 bits:</b> the slides write 15, 5. In alternating binary encoding we write <bdi>15, 0, 5</bdi>, otherwise the receiver reads the 5 as ones.</li></ul>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>Chapter 4</p><h1>Algorithm design paradigms</h1><p dir="ltr">Design paradigms</p></header>
+  <section class="band">
+    <h2>Divide and Conquer: matrix multiplication with Strassen</h2>
+    <p>Split the problem into independent parts of the same kind, solve them, then combine. To multiply two matrices we split each into 4 quarters, which needs 8 multiplications: <span class="m">T(n)=8T(n/2)+n^2=\Theta(n^3)</span>, so we have gained nothing. Strassen found a way with only <b>7</b>, at the price of extra additions and subtractions: <span class="m">T(n)=7T(n/2)+n^2=\Theta(n^{\log_2 7})\approx\Theta(n^{2.81})</span>.</p>
+    <p class="try">Try it: increase the splitting and compare the two methods. The missing cube repeats inside every part, and that is the gain.</p>
+    <div class="sim" data-sim="strassen"></div>
+    <div class="eqs"><div class="m">P=(A_{11}+A_{22})(B_{11}+B_{22})</div><div class="m">Q=(A_{21}+A_{22})B_{11}</div><div class="m">R=A_{11}(B_{12}-B_{22})</div><div class="m">S=A_{22}(B_{21}-B_{11})</div><div class="m">T=(A_{11}+A_{12})B_{22}</div><div class="m">U=(A_{21}-A_{11})(B_{11}+B_{12})</div><div class="m">V=(A_{12}-A_{22})(B_{21}+B_{22})</div></div>
+    <p class="warn">In the slides, V is written with a + sign in the first bracket. The correct form is <bdi>A₁₂ − A₂₂</bdi>, and only with it does C₁₁ come out right.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="dp">Dynamic programming: never compute the same thing twice</h2>
+    <p>Here the subproblems <b>overlap</b>. We solve each one once and store it. <b>Memoization</b> goes top-down (Recursion with a memory), and <b>Tabulation</b> goes bottom-up (a loop that fills a table). The four steps: the structure of an optimal solution, then the recurrence, then computing the values, then recovering the solution itself.</p>
+    <p class="try">Try it: <bdi>fib(5)</bdi> needs 15 calls. Orange is repeated work. Turn on Memoization.</p>
+    <div class="sim" data-sim="fib"></div>
+    <h3>Rod cutting</h3>
+    <p>A rod of length n, with a price for each length. How do we cut it to earn the most? There are <bdi>2^(n−1)</bdi> ways to cut, while the table costs <bdi>Θ(n²)</bdi>.</p>
+    <div class="m">r(j)=\max_{1\le i\le j}\{\,p_i+r(j-i)\,\}</div>
+    <p class="try">Try it: for length 4 the best price is 10, with two pieces 2 + 2. Increase the length to 9.</p>
+    <div class="sim" data-sim="rod"></div>
+    <h3><bdi>0/1 Knapsack</bdi></h3>
+    <p>We take each item whole or leave it. Each cell asks one question: which is better, with it or without it?</p>
+    <div class="m">K(i,w)=\begin{cases}K(i-1,w)&amp;wt_i>w\\\max\{K(i-1,w),\ val_i+K(i-1,w-wt_i)\}&amp;\text{otherwise}\end{cases}</div>
+    <p class="try">Try it: play the filling. Orange is the current cell and yellow the two cells it compares. At the end, the path that recovers the items appears.</p>
+    <div class="sim" data-sim="knap"></div>
+    <details class="code"><summary>Python code: the value and the chosen items (TD5 exercise 3)</summary><div data-code="knapsack"></div></details>
+  </section>
+  <section class="band">
+    <h2 id="greedy">Greedy: the best now, with no going back</h2>
+    <p>At each step we take the best visible choice, and add it if it is <b>feasible</b> (respects the constraints). Fast and simple, but not always correct: the selection criterion must be the right one.</p>
+    <h3>Fractional Knapsack</h3>
+    <p class="try">Try it: the three criteria on the lecture example with capacity 15. Only one gives 55.33.</p>
+    <div class="sim" data-sim="frac"></div>
+    <h3>Activity selection</h3>
+    <p>One room, and activities with a start and an end. We choose the one that <b>finishes earliest</b> because it leaves the most time for the others.</p>
+    <p class="try">Try it: earliest start gives fewer than 4 activities. Why?</p>
+    <div class="sim" data-sim="act"></div>
+    <h3>When does Greedy fail? The coin change problem</h3>
+    <div class="m">dp[a]=1+\min_{c\le a}dp[a-c],\qquad dp[0]=0</div>
+    <p class="try">Try it: coins 1, 3, 4 and amount 6.</p>
+    <div class="sim" data-sim="coin"></div>
+    <details class="code"><summary>Python code: minimum number of coins (TD5 exercise 4)</summary><div data-code="coins"></div></details>
+    <h3>Shortest path with both paradigms</h3>
+    <p class="try">Try it: TD5 exercise 1 with Dijkstra, and exercise 2 with Bellman–Ford, on a graph of my choosing. Same result, different logic.</p>
+    <div class="sim" data-sim="sp"></div>
+    <details class="code"><summary>Python code: Dijkstra and Bellman–Ford</summary><div data-code="dijkstra"></div></details>
+    <div class="scroll"><table class="stack"><thead><tr><th></th><th>Divide and Conquer</th><th>Dynamic programming</th><th>Greedy</th></tr></thead><tbody><tr><td><b>Subproblems</b></td><td>Independent</td><td>Overlapping</td><td>One subproblem remains after each choice</td></tr><tr><td><b>Decision</b></td><td>No decision, we combine solutions</td><td>We compare all choices</td><td>One choice, no going back</td></tr><tr><td><b>Optimality guarantee</b></td><td>Not applicable</td><td>Yes</td><td>Only if the criterion is proven</td></tr><tr><td><b>Examples</b></td><td>Merge sort, Strassen</td><td>Rod cutting, <bdi>0/1 Knapsack</bdi></td><td>Activity selection, Huffman, Dijkstra</td></tr></tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>Probabilistic algorithms</h2>
+    <p><b>The hiring problem:</b> you interview n candidates and hire each one who is better than the current one. Interviewing is cheap <span class="m">c_i</span> and hiring is expensive <span class="m">c_h</span>. Best case: once. Worst case: n times. On average, with a random order, only about ln n.</p>
+    <p><b>Indicator random variable:</b> a variable equal to 1 if the event happens and 0 if not, and its expectation equals the probability of the event. Since expectation is linear, we add them up:</p>
+    <div class="m">E[X]=\sum_{i=1}^{n}E[X_i]=\sum_{i=1}^{n}\Pr\{i\text{ is hired}\}=\sum_{i=1}^{n}\frac1i=\ln n+O(1)</div>
+    <p class="try">Try it: 1000 trials for each problem. The hats are TD5 exercise 6 and the dice exercise 5. Then order the candidates from worst to best.</p>
+    <div class="sim" data-sim="hire"></div>
+    <p><b>Probabilistic analysis</b> assumes the input is random. A <b>Randomized algorithm</b> does not trust the input: it shuffles it itself, so no input is always bad. Example, Quicksort: usually <bdi>O(n log n)</bdi>, and <bdi>O(n²)</bdi> on a sorted array if we do not choose the pivot at random.</p>
+    <h3>Watch out in the lecture and the solutions file</h3>
+    <ul class="fix"><li><b>Coin change code with Memoization (exo 4):</b> it uses −1 for two meanings: “not computed yet” and “impossible”. So an impossible amount is recomputed every time and the benefit of the memory is lost. Use another value for impossible, such as <code>inf</code>.</li><li><b>“There is only one optimal solution”:</b> the optimal value is unique, but several solutions may reach it. The Dynamic programming section of the same lecture says so: “an optimal solution”, not “the optimal solution”.</li></ul>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>Chapter 5</p><h1>Problem classes: P and NP</h1><p dir="ltr">Problem classes</p></header>
+  <section class="band">
+    <h2>Three forms of the same question</h2>
+    <div class="map"><div><h3>Decision</h3><p>Is there a path from s to t of length at most B? The answer is yes or no.</p></div><div><h3>Search</h3><p>Give me a path of length at most B, if one exists.</p></div><div><h3>Optimization</h3><p>Give me the shortest path.</p></div></div>
+    <p>The decision form is no harder than the search form. Search and optimization are almost equivalent: with a binary search on B we get from one to the other.</p>
+  </section>
+  <section class="band tint">
+    <h2>Finding a solution is hard, checking it is easy</h2>
+    <p>A <b>deterministic</b> algorithm has one possible step at each moment. A <b>nondeterministic</b> one guesses the answer with <code>choice()</code> and then verifies it: Guess and verify. No computer can guess like that, but it is a way to define a class of problems.</p>
+    <p class="try">Try it: visit all twenty vertices exactly once and return to the start. You will run into dead ends, yet checking a ready-made path takes only 20 steps.</p>
+    <div class="sim" data-sim="ham"></div>
+    <p><b>P</b>: problems we solve with a deterministic algorithm in polynomial time. <b>NP</b>: problems whose solutions we can verify in polynomial time (or solve with a nondeterministic algorithm in polynomial time). Hence <bdi>P ⊆ NP</bdi>. Warning: NP does not mean “non-polynomial”; it means Nondeterministic Polynomial.</p>
+  </section>
+  <section class="band">
+    <h2>SAT: the mother of all problems</h2>
+    <p>A logical formula made of clauses joined by AND. Are there values for the variables that make it true? With n variables there are <bdi>2ⁿ</bdi> assignments. With three variables they are the vertices of a cube.</p>
+    <p class="try">Try it: the lecture example is satisfied by 6 out of 8. Tap a variable inside a clause to negate or remove it, and try to make the formula unsatisfiable.</p>
+    <div class="sim" data-sim="sat"></div>
+    <h3>Reduction: linking problems to each other</h3>
+    <p><bdi>SAT ∝ Knapsack</bdi> means: we can turn any SAT instance into a Knapsack instance in polynomial time. So if we could solve Knapsack fast, we could solve SAT fast. Therefore Knapsack is <b>at least as hard</b> as SAT. The relation is transitive: if <bdi>SAT ∝ L₁</bdi> and <bdi>L₁ ∝ L₂</bdi>, then L₂ is also NP-hard.</p>
+    <p class="warn">Watch the direction, it is the most common mistake: to prove that your problem X is hard, turn a problem <b>known to be hard</b> into X, not the other way round.</p>
+  </section>
+  <section class="band tint">
+    <h2>Map of the classes</h2>
+    <p class="try">Try it: tap each problem to learn why it is there, then assume that P = NP.</p>
+    <div class="sim" data-sim="pnp"></div>
+    <div class="ask"><div><b>NP-hard</b>Every problem in NP reduces to it.</div><div><b>NP-complete</b>NP-hard <b class="in">and</b> belongs to NP.</div><div><b>Cook</b>SAT is in P if and only if <bdi>P = NP</bdi>.</div></div>
+    <p>Does <bdi>0/1 Knapsack</bdi> contradict its DP solution in <bdi>O(n·W)</bdi>? No. W is a number written with only log W bits, so the time is exponential in the input size. We call this <b>pseudo-polynomial</b>.</p>
+    <details><summary>Model exam answer: P, NP, NP-hard, NP-complete</summary><div dir="ltr"><p><b>P</b>: decision problems solvable by a deterministic algorithm in polynomial time. <b>NP</b>: decision problems solvable by a nondeterministic algorithm in polynomial time; equivalently, a proposed solution can be verified in polynomial time.</p><p><b>NP-hard</b>: every problem in NP reduces to it in polynomial time. <b>NP-complete</b>: NP-hard and also in NP. To prove X is NP-complete: show X ∈ NP, then reduce a known NP-complete problem (e.g. SAT) to X in polynomial time.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<footer class="foot"><p>All the algorithms run directly in your browser. The Python code was run and tested before being put here.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lang.js"></script>
+<script src="lib.js"></script>
+<script src="steps.js"></script>
+<script src="kit.js"></script>
+<script src="../code.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

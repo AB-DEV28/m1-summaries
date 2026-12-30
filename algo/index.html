@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الخوارزميات بالمحاكاة</title>
+<meta name="description" content="شرح تفاعلي بالعربية لمقرر الخوارزميات المتقدمة والتعقيد: Big O وMaster theorem، أشجار AVL وRed-Black وجداول Hash، KMP وBoyer-Moore وHuffman وLZW، البرمجة الديناميكية وGreedy، وNP-complete. محاكاة خطوة بخطوة ومشاهد 3D وتمارين مصححة وأكواد Python. Interactive algorithms and complexity course in Arabic.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="algo.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">الخوارزميات بالمحاكاة</a><nav class="scroll" id="nav" aria-label="الفصول"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>هل تصمد خوارزميتك حين يكبر n؟</h1>
+      <p>كل صف من الأبراج خوارزمية، وارتفاع البرج هو عدد عملياتها. في البداية تبدو متساوية. كبّر n وراقب من يخرج عن السيطرة.</p>
+      <a class="start" href="#ch1">ابدأ بالفصل 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>المقرر في خمسة فصول</h2>
+    <p>في كل فصل: الفكرة ببساطة، ثم الخوارزمية تعمل أمامك خطوة بخطوة على أمثلة الدرس والـ TD أو على مدخلاتك، ثم كود Python للـ TP، ثم تمارين بتصحيح فوري.</p>
+    <div id="toc"></div>
+  </section>
+  <section class="band tint">
+    <h2>أي أسلوب تختار لمسألتك؟</h2>
+    <div class="map">
+      <div><h3>أجزاء مستقلة عن بعضها</h3><p><b>Divide and Conquer</b></p><p>قسّم، حل كل جزء، اجمع: Merge sort وStrassen. تحلل تكلفتها بـ <a href="#rectree">Master theorem</a>.</p></div>
+      <div><h3>أجزاء تتكرر</h3><p><b>Dynamic programming</b></p><p>احسب كل جزء مرة واحدة واكتبه في جدول: <a href="#dp">Fibonacci وRod cutting وKnapsack</a>.</p></div>
+      <div><h3>أفضل خيار الآن يكفي</h3><p><b>Greedy</b></p><p>اختر الأفضل محليًا ولا تتراجع: <a href="#greedy">Activity selection وHuffman وDijkstra</a>. أثبت أولًا أنه يصح.</p></div>
+    </div>
+    <p>وإذا لم ينفع أي منها، فقد تكون المسألة <a href="#ch5">NP-hard</a>.</p>
+  </section>
+  <section class="band">
+    <h2>مراجعة سريعة: تكلفة العمليات</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>البنية</th><th>بحث</th><th>إدراج</th><th>حذف</th><th>ملاحظة</th></tr></thead><tbody>
+      <tr><td><b>BST غير متوازنة</b></td><td><bdi>O(n)</bdi></td><td><bdi>O(n)</bdi></td><td><bdi>O(n)</bdi></td><td>أسوأ حالة: مفاتيح مرتبة</td></tr>
+      <tr><td><b>AVL</b></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td>توازن صارم، بحث أسرع</td></tr>
+      <tr><td><b>Red-Black</b></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td><bdi>O(log n)</bdi></td><td>دورانات أقل، تعديل أسرع</td></tr>
+      <tr><td><b>Hash table</b></td><td><bdi>O(1)</bdi></td><td><bdi>O(1)</bdi></td><td><bdi>O(1)</bdi></td><td>في المتوسط، والأسوأ <bdi>O(n)</bdi></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>الفصل 1</p><h1>التعقيد: كيف نقيس خوارزمية؟</h1><p dir="ltr">Complexity</p></header>
+  <section class="band">
+    <h2>نقيس النمو، لا الثواني</h2>
+    <p>شركة توصيل تحتاج دقيقتين لكل طرد، وأخرى مثلها لكنها تضيع 15 دقيقة في التحميل. مع 5 طرود يبدو الفرق كبيرًا (10 مقابل 25). ومع 10000 طرد (20000 مقابل 20015) يختفي. لهذا نكتب <span class="m">f(n)=2n+15</span> ونهتم بـ 2n فقط.</p>
+    <p class="try">جرّب: انقل n من 10 إلى مليار، ولاحظ متى يصبح كل صف مستحيلًا.</p>
+    <div class="sim" data-sim="time"></div>
+    <div class="m">1&lt;\log n&lt;\sqrt n&lt;n&lt;n\log n&lt;n^2&lt;n^3&lt;\dots&lt;2^n&lt;n!&lt;n^n</div>
+    <p>هذا تحليل قبلي (Priori analysis): على الورق، مستقل عن اللغة والجهاز. أما الاختبار البعدي (Posteriori testing) فيقيس برنامجًا فعليًا بالثواني والبايتات. ونحسب أيضًا الذاكرة <bdi>S(n)</bdi> بالطريقة نفسها.</p>
+  </section>
+  <section class="band tint">
+    <h2>O سقف، وΩ أرضية، وΘ ممر</h2>
+    <p>نقول <span class="m">f(n)=O(g(n))</span> إذا وجدنا ثابتين c وn₀ بحيث يبقى f تحت <span class="m">c\cdot g(n)</span> ابتداءً من n₀. وΩ العكس، وΘ تعني الاثنين معًا.</p>
+    <div class="eqs"><div class="m">O:\ 0\le f(n)\le c\,g(n)</div><div class="m">\Omega:\ 0\le c\,g(n)\le f(n)</div><div class="m">\Theta:\ c_1g(n)\le f(n)\le c_2g(n)</div><div class="m">\forall n\ge n_0</div></div>
+    <p class="try">جرّب: مثال الدرس <bdi>2n + 15 ≤ 3n</bdi> يعطي n₀ = 15. ثم اختر g = n² (صحيح لكنه واسع)، ثم g = log n (مستحيل).</p>
+    <div class="sim" data-sim="growth"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>الخاصية</th><th>الصيغة</th></tr></thead><tbody><tr><td><b>General</b></td><td><bdi>f = O(g) ⟹ a·f = O(g)</bdi></td></tr><tr><td><b>Reflexive</b></td><td><bdi>f = O(f)</bdi></td></tr><tr><td><b>Transitive</b></td><td><bdi>f = O(g), g = O(h) ⟹ f = O(h)</bdi></td></tr><tr><td><b>Symmetric</b></td><td><bdi>f = Θ(g) ⟺ g = Θ(f)</bdi>، لـ Θ فقط</td></tr><tr><td><b>Transpose</b></td><td><bdi>f = O(g) ⟺ g = Ω(f)</bdi></td></tr><tr><td><b>الجمع والضرب</b></td><td><bdi>O(g) + O(e) = O(max(g, e))</bdi> و<bdi>O(g) · O(e) = O(g·e)</bdi></td></tr></tbody></table></div>
+    <details><summary>جواب الامتحان بالإنجليزية: Big O, Ω, Θ</summary><div dir="ltr"><p><b>Big O</b> (upper bound): f(n) = O(g(n)) if there exist positive constants c and n₀ such that 0 ≤ f(n) ≤ c·g(n) for every n ≥ n₀.</p><p><b>Ω</b> (lower bound): 0 ≤ c·g(n) ≤ f(n). <b>Θ</b> (tight bound): f(n) = Θ(g(n)) if and only if f(n) = O(g(n)) and f(n) = Ω(g(n)).</p></div></details>
+  </section>
+  <section class="band">
+    <h2>عدّ العمليات في الحلقات</h2>
+    <p>نعطي كل تعليمة وحدة زمن ونعدّ كم مرة تُنفّذ (Frequency count). الحلقات المتداخلة تُضرب، والمتتالية تُجمع ونأخذ الأكبر، والمتغير الذي يتضاعف يعطي log.</p>
+    <p class="try">جرّب: كل نقطة تنفيذ واحد لـ <code>op()</code>. قارن المربع بالمثلث: نصف العدد والرتبة نفسها.</p>
+    <div class="sim" data-sim="loops"></div>
+  </section>
+  <section class="band tint">
+    <h2>أفضل حالة وأسوأ حالة ومتوسطها</h2>
+    <p>مدخلان بالحجم نفسه قد يكلفان عملًا مختلفًا جدًا. Insertion sort على مصفوفة مرتبة يمر مرة واحدة <bdi>Θ(n)</bdi>، وعلى معكوسة يزيح كل عنصر أمام الجميع: <span class="m">1+2+\dots+(n-1)=\frac{n(n-1)}2=\Theta(n^2)</span>.</p>
+    <p class="try">جرّب: شغّل المعكوس ثم المرتّب. في الرسم الأسفل كل نقطة رمادية مدخل عشوائي، وكلها محصورة بين المنحنيين.</p>
+    <div class="sim" data-sim="isort"></div>
+    <p>نركز على الأسوأ لأنه <b>ضمان</b>، ولأنه يحدث كثيرًا (البحث عن شيء غير موجود)، ولأن المتوسط غالبًا ليس أفضل منه بكثير.</p>
+    <p class="try">جرّب: البحث الخطي مقابل الثنائي على مصفوفة الدرس.</p>
+    <div class="sim" data-sim="search"></div>
+    <p class="warn">الرموز والحالات شيئان منفصلان. يمكن أن نكتب O أو Ω أو Θ لأي حالة. تصف الشرائح Θ في أحد المواضع بأنها «average bound»، والمقصود <b>tight bound</b>: لا علاقة لها بـ Average case.</p>
+  </section>
+  <section class="band">
+    <h2>العلاقات التراجعية: ثلاث طرق للحل</h2>
+    <p>الخوارزمية التي تستدعي نفسها تعطي معادلة تستدعي نفسها. Merge sort مثلًا: <span class="m">T(n)=2T(n/2)+\Theta(n)</span>، نصفان ثم دمج. هذه العلاقة ليست التعقيد النهائي بعد، بل يجب حلها.</p>
+    <h3>1. التعويض (Substitution)</h3>
+    <p class="try">جرّب: عوّض حتى يظهر النمط. هذه علاقات تمرين 9 من TD1.</p>
+    <div class="sim" data-sim="subst"></div>
+    <h3 id="rectree">2 و3. شجرة الاستدعاء وMaster theorem</h3>
+    <p>كل طبقة في المشهد مستوى من الشجرة، وعرضها هو تكلفته الكلية. اسأل: أين يتركز العمل؟ في الأوراق، أم في الجذر، أم موزع بالتساوي؟ هذه هي الحالات الثلاث.</p>
+    <div class="m">T(n)=a\,T(n/b)+\Theta(n^k\log^p n),\qquad a\ge1,\ b>1</div>
+    <p class="try">جرّب الأمثلة الجاهزة، ثم حرّك a وراقب كيف ينتقل العمل من الجذر إلى الأوراق.</p>
+    <div class="sim" data-sim="rectree"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>الحالة</th><th>الشرط</th><th>النتيجة</th></tr></thead><tbody><tr><td><b>1</b></td><td><bdi>log_b a &gt; k</bdi></td><td><span class="m">\Theta(n^{\log_b a})</span></td></tr><tr><td><b>2</b></td><td><bdi>log_b a = k</bdi></td><td><bdi>p &gt; −1</bdi>: <span class="m">\Theta(n^k\log^{p+1}n)</span><br><bdi>p = −1</bdi>: <span class="m">\Theta(n^k\log\log n)</span><br><bdi>p &lt; −1</bdi>: <span class="m">\Theta(n^k)</span></td></tr><tr><td><b>3</b></td><td><bdi>log_b a &lt; k</bdi></td><td><bdi>p ≥ 0</bdi>: <span class="m">\Theta(n^k\log^p n)</span><br><bdi>p &lt; 0</bdi>: <span class="m">O(n^k)</span></td></tr></tbody></table></div>
+    <p>في TD1 تمرين 11 لا تنطبق النظرية على أربع علاقات: <bdi>½T(n/2) + 1</bdi> لأن a أصغر من 1، و<bdi>2ⁿT(n/2) + 1</bdi> لأن a ليس ثابتًا، و<bdi>2T(n/4) − n² log n</bdi> و<bdi>2T(n/2) − n/log n</bdi> لأن f سالبة.</p>
+  </section>
+  <section class="band tint">
+    <h2>انتبه في حل TD1</h2>
+    <p>أعدت حساب الأجوبة، وهذه لا تتطابق مع الحل المكتوب. تحقق منها مع مسؤول المقياس:</p>
+    <ul class="fix"><li><b>تمرين 1:</b> <bdi>n! + 2ⁿ</bdi> هو <bdi>O(n!)</bdi> وليس <bdi>O(2ⁿ)</bdi>، لأن n! أسرع نموًا.</li><li><b>تمرين 1:</b> <bdi>4ⁿ + 2^(2n)</bdi> هو <bdi>O(4ⁿ)</bdi> وليس <bdi>O(2ⁿ)</bdi>. تمرين 5 في السلسلة نفسها يثبت أن <bdi>2^(2n) ≠ O(2ⁿ)</bdi>.</li><li><b>تمرين 1:</b> <bdi>n² log₃ n + n³ / log₂ n</bdi>: الجواب <bdi>O(n³)</bdi> صحيح كسقف، لكن الأضيق المطلوب هو <bdi>O(n³ / log n)</bdi>.</li><li><b>تمرين 4 (h):</b> <span class="m">\sum_{i=1}^{n-1}\frac1{i(i+1)}=1-\frac1n</span>، أي أقل من 1 دائمًا، فهو <bdi>O(1)</bdi> وليس <bdi>O(n)</bdi>.</li></ul>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>الفصل 2</p><h1>بنى البيانات المتقدمة</h1><p dir="ltr">Advanced data structures</p></header>
+  <section class="band">
+    <h2>الشجرة وطرق زيارتها</h2>
+    <p>الجذر في المستوى 0. <b>Depth</b> المسافة إلى الجذر، و<b>Height</b> المسافة إلى أبعد ورقة (الورقة ارتفاعها 0). شجرة ثنائية ارتفاعها h فيها على الأكثر <bdi>2^(h+1) − 1</bdi> عقدة، وعلى الأقل <bdi>h + 1</bdi>، وعدد أقواسها <bdi>n − 1</bdi>.</p>
+    <p class="try">جرّب: شجرة الدرس بالطرق الأربع. الرقم بجانب العقدة هو ترتيب زيارتها.</p>
+    <div class="sim" data-sim="trav"></div>
+    <p><b>Full</b>: لكل عقدة 0 أو 2 من الأبناء. <b>Complete</b>: كل المستويات ممتلئة إلا الأخير، ويُملأ من اليسار. <b>Perfect</b>: كل الأوراق في مستوى واحد. <b>Skewed</b>: سلسلة بابن واحد، وارتفاعها <bdi>n − 1</bdi>.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="avl">AVL: توازن بعد كل عملية</h2>
+    <p>إذا أدرجت مفاتيح مرتبة في BST حصلت على سلسلة، والبحث فيها <bdi>O(n)</bdi>. شجرة AVL تراقب <bdi>BF = h(left) − h(right)</bdi> وتبقيه في <bdi>{−1, 0, 1}</bdi>. إذا بلغ ±2 نفّذت دورانًا.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>الحالة</th><th>متى</th><th>الإصلاح</th></tr></thead><tbody><tr><td><b>LL</b></td><td>العقدة ثقيلة يسارًا وابنها الأيسر كذلك</td><td>دوران يمين واحد</td></tr><tr><td><b>RR</b></td><td>ثقيلة يمينًا وابنها الأيمن كذلك</td><td>دوران يسار واحد</td></tr><tr><td><b>LR</b></td><td>ثقيلة يسارًا وابنها الأيسر ثقيل يمينًا</td><td>يسار حول الابن، ثم يمين</td></tr><tr><td><b>RL</b></td><td>ثقيلة يمينًا وابنها الأيمن ثقيل يسارًا</td><td>يمين حول الابن، ثم يسار</td></tr></tbody></table></div>
+    <p class="try">جرّب: «الفرض» خطوة بخطوة. توقّع الحالة قبل أن تضغط «التالي». ثم اكتب مفاتيحك، أو احذف مفتاحًا.</p>
+    <div class="sim" data-sim="avl"></div>
+    <p><b>الحذف:</b> ورقة أو عقدة بابن واحد تُحذف مباشرة. وعقدة بابنين تأخذ قيمة خلفها (أصغر مفتاح في اليمين) أو سلفها، ثم نصعد إلى الجذر ونصلح.</p>
+    <p><b>أقل عدد عقد لارتفاع h:</b> <span class="m">N(h)=1+N(h-1)+N(h-2)</span> مع <bdi>N(0) = 1, N(1) = 2</bdi>، فتكون السلسلة <bdi>1, 2, 4, 7, 12, 20…</bdi> وتنمو أسيًّا، ولهذا الارتفاع <bdi>O(log n)</bdi>.</p>
+    <details class="code"><summary>كود Python: شجرة AVL كاملة (TP1)</summary><div data-code="avl"></div></details>
+  </section>
+  <section class="band">
+    <h2 id="rb">Red-Black: توازن مرن بالألوان</h2>
+    <ol class="rules"><li>كل عقدة حمراء أو سوداء.</li><li>الجذر أسود.</li><li>كل NIL أسود.</li><li>الأحمر لا يكون ابنه أحمر.</li><li>كل المسارات من عقدة إلى NIL فيها العدد نفسه من العقد السوداء.</li></ol>
+    <p>النتيجة: أطول مسار لا يتجاوز ضعف الأقصر، والارتفاع <bdi>h ≤ 2 log₂(n + 1)</bdi>. ندرج العقدة <b>حمراء</b> ثم نسأل ثلاثة أسئلة: هل الأب أحمر؟ ما لون العم؟ هل الشكل مستقيم أم متعرج؟</p>
+    <div class="ask"><div><b>الأب أسود</b>توقف، لا مشكلة.</div><div><b>العم أحمر</b>لوّن الأب والعم بالأسود والجد بالأحمر، واصعد إلى الجد.</div><div><b>العم أسود، متعرج</b>دوران حول الأب فيصبح مستقيمًا.</div><div><b>العم أسود، مستقيم</b>بدّل لوني الأب والجد، ودوران حول الجد.</div></div>
+    <p class="try">جرّب: مثال الدرس من 1 إلى 9، ثم TD2 تمرين 10. ثم احذف مفتاحًا واقرأ رقم الحالة.</p>
+    <div class="sim" data-sim="rb"></div>
+    <h3>الحذف: حالات الإصلاح الأربع</h3>
+    <p>حذف عقدة حمراء لا يكسر شيئًا. أما السوداء فتنقص مسارًا، فنصلح حسب الأخ w للعقدة البديلة x:</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>الحالة</th><th>الشرط</th><th>العمل</th></tr></thead><tbody><tr><td><b>0</b></td><td>x أحمر</td><td>لوّنه أسود وانتهى</td></tr><tr><td><b>1</b></td><td>الأخ w أحمر</td><td>w أسود والأب أحمر، دوران حول الأب، ثم أعد الفحص</td></tr><tr><td><b>2</b></td><td>w أسود وابناه أسودان</td><td>w أحمر، ثم انتقل إلى الأب</td></tr><tr><td><b>3</b></td><td>w أسود وابنه القريب أحمر والبعيد أسود</td><td>تلوين ودوران حول w، ثم الحالة 4</td></tr><tr><td><b>4</b></td><td>w أسود وابنه البعيد أحمر</td><td>w يأخذ لون الأب، والأب والابن البعيد أسودان، دوران حول الأب، وانتهى</td></tr></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>المقارنة</th><th>Red-Black</th><th>AVL</th></tr></thead><tbody><tr><td><b>التوازن</b></td><td>مرن: أطول مسار ≤ ضعف الأقصر</td><td>صارم: الفرق ≤ 1</td></tr><tr><td><b>البحث</b></td><td>أبطأ قليلًا</td><td>أسرع</td></tr><tr><td><b>الإدراج والحذف</b></td><td>أسرع: دورانان على الأكثر للإدراج و3 للحذف</td><td>أبطأ: قد يبلغ الحذف <bdi>O(log n)</bdi> دوران</td></tr><tr><td><b>التخزين</b></td><td>بت واحد للون</td><td>عدد صحيح للارتفاع أو BF</td></tr></tbody></table></div>
+    <details class="code"><summary>كود Python: إدراج Red-Black والتحقق من الخصائص (TP1)</summary><div data-code="rb"></div></details>
+  </section>
+  <section class="band tint">
+    <h2 id="hash">Hash table: اذهب مباشرة إلى الخانة</h2>
+    <p>دالة hash تحوّل المفتاح إلى رقم خانة: <bdi>h(k) = k mod M</bdi>. يُفضّل أن يكون M عددًا أوليًا حتى تتوزع المفاتيح. وللنصوص نستعمل كل الحروف مع مواقعها (كثير حدود بالأساس 37)، لأن جمع أكواد ASCII وحده لا يتجاوز 1016 لكلمة من 8 حروف. وحين يقع مفتاحان في خانة واحدة يحدث <b>تصادم</b>:</p>
+    <div class="map"><div><h3>Separate chaining</h3><p>كل خانة قائمة. بحث فاشل: نحو λ عنصر، وناجح: <bdi>1 + λ/2</bdi>. نبقي <bdi>λ ≈ 1</bdi>.</p></div><div><h3>Linear وQuadratic</h3><p>نجرب <bdi>h + i</bdi> أو <bdi>h + i²</bdi>. الأول يصنع كتلًا متلاصقة (Primary clustering). الثاني يضمن مكانًا فقط إذا كان M أوليًا والجدول أقل من نصف ممتلئ.</p></div><div><h3>Double hashing</h3><p>نقفز بمقدار <bdi>h₂(k) = R − (k mod R)</bdi>. لا يعطي 0 أبدًا، ويحتاج إلى M أولي وإلا دار في حلقة.</p></div></div>
+    <p class="try">جرّب: TD2 تمرين 12 بالطرق الأربع. مع Double سيفشل 1989: تتبّع قفزاته حول الحلقة.</p>
+    <div class="sim" data-sim="hash"></div>
+    <p class="try">جرّب: املأ الجدول تدريجيًا. الخطوط من الصيغ النظرية، والنقاط قياس حقيقي لجدول حجمه 4001 (TD2 تمرين 18).</p>
+    <div class="sim" data-sim="load"></div>
+    <p><b>Rehashing:</b> حين يمتلئ الجدول أو يفشل إدراج، ننشئ جدولًا بضعف الحجم تقريبًا ونعيد إدراج كل المفاتيح بـ h الجديدة. يكلف <bdi>O(N)</bdi> لكنه نادر، فيبقى متوسط الإدراج صغيرًا.</p>
+    <details class="code"><summary>كود Python: الطرق الثلاث وعدّ المحاولات (TD2 تمرين 19)</summary><div data-code="hash"></div></details>
+  </section>
+  <section class="band">
+    <h2>انتبه في حل TD2</h2>
+    <p>هذه النقاط لا تتطابق مع إعادة الحساب. تحقق منها مع مسؤول المقياس:</p>
+    <ul class="fix"><li><b>تسمية الدوران:</b> جدول الدرس يسمي <b>الحالة</b> (LL تعالج بدوران يمين)، بينما بعض الرسوم والحلول تسمي <b>الدوران</b> فتكتب RR للشيء نفسه. في الامتحان اكتب الاثنين: «LL case, single right rotation at node X».</li><li><b>تمرين 10 (1):</b> الشجرة النهائية المرسومة نسيت العقدة 16. مكانها ابن أيسر أحمر لـ 18.</li><li><b>تمرين 11 (4):</b> لدمج T1 وT2 نأخذ جذرًا هو <b>أكبر</b> مفتاح في T1 أو <b>أصغر</b> مفتاح في T2. الحل كتب العكس، وهذا يكسر ترتيب BST.</li><li><b>تمرين 12 (d):</b> <bdi>h₂(4344) = 7 − 4 = 3</bdi>، إذن 4344 في الخانة <b>7</b>، و9679 في الخانة <b>5</b>. الجدول المكتوب منقول من Linear. أما أن 1989 يفشل فصحيح.</li><li><b>تمرين 13:</b> بعد Rehashing بحجم 20 سقط المفتاح 9679 من ثلاثة جداول. مكانه الخانة 0 مع Linear وQuadratic، والخانة 1 مع Double.</li></ul>
+  </section>
+  <section class="band tint quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>الفصل 3</p><h1>خوارزميات النصوص والضغط</h1><p dir="ltr">String algorithms and data compression</p></header>
+  <section class="band">
+    <h2>البحث عن كلمة في نص: أربع أفكار</h2>
+    <p>نص طوله N ونمط طوله M، وغالبًا <bdi>M ≪ N</bdi>.</p>
+    <div class="ask"><div><b>Brute force</b>جرّب كل موضع. الأسوأ <bdi>O(NM)</bdi>، وسريع عادة.</div><div><b>KMP</b>لا ترجع إلى الوراء في النص أبدًا. <bdi>O(N + M)</bdi> مضمون.</div><div><b>Boyer–Moore</b>قارن من اليمين واقفز فوق الحرف الغريب. ممتاز عمليًا.</div><div><b>Rabin–Karp</b>قارن أرقام hash أولًا. <bdi>O(N + M)</bdi> متوقعًا.</div></div>
+    <p class="try">جرّب: «الفرض» مع KMP: حين يفشل عند الحرف S، يبقى i مكانه ويتراجع j فقط. ثم «أسوأ حالة» وقارن الأشرطة الأربعة.</p>
+    <div class="sim" data-sim="match"></div>
+    <h3>جدول LPS: ما الذي يبقى صالحًا بعد الخطأ؟</h3>
+    <p>لكل بداية من النمط نبحث عن أطول <b>Border</b>: جزء هو بداية ونهاية في الوقت نفسه (دون الكلمة كلها). عند الخطأ في الموضع j نكمل من <bdi>LPS[j − 1]</bdi>.</p>
+    <p class="try">جرّب: أنماط الدرس والـ TD، أو اكتب اسمك.</p>
+    <div class="sim" data-sim="lps"></div>
+    <p><b>Boyer–Moore، قاعدة Bad character:</b> الإزاحة <bdi>max(1, j − last(c))</bdi>، حيث c هو حرف النص الذي فشل عنده التطابق، وlast آخر موضع له في النمط أو −1 إن لم يوجد. وقاعدة <b>Good suffix</b> تستفيد من النهاية التي تطابقت: نزيح حتى تنطبق على ظهور سابق لها في النمط.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: Why does KMP not move back?</summary><p dir="ltr">When a mismatch occurs after j characters have matched, those characters of the text are already known: they equal P[0..j−1]. The LPS table gives the longest proper prefix of P that is also a suffix of this matched part, so the search continues with j = LPS[j−1] while the text pointer i stays in place. Preprocessing takes O(M) and searching O(N), so the total is O(N + M) in the worst case.</p></details>
+    <details class="code"><summary>كود Python: LPS وKMP وBoyer–Moore مع عدّ المقارنات (TP3)</summary><div data-code="strings"></div></details>
+  </section>
+  <section class="band tint">
+    <h2>الضغط دون خسارة</h2>
+    <p>نستغل التكرار لنكتب المعلومة بعدد أقل من البتات، ونستعيدها كاملة: <bdi>Expand(Compress(B)) = B</bdi>. والنسبة = الحجم بعد الضغط ÷ الحجم الأصلي، فالأصغر أفضل.</p>
+    <h3>RLE: اكتب العدد بدل التكرار</h3>
+    <p class="try">جرّب: اضغط على البتات لتقلبها، ثم «متناوب» لترى الضغط يصبح تضخيمًا.</p>
+    <div class="sim" data-sim="rle"></div>
+  </section>
+  <section class="band">
+    <h2 id="huff">Huffman: الأكثر تكرارًا يأخذ الأقصر</h2>
+    <p>ضع الحروف في طابور حسب تكرارها. ادمج الأصغرين، وأعد المجموع إلى الطابور، وكرّر حتى تبقى شجرة واحدة. اليسار 0 واليمين 1. كل حرف ورقة، فلا يكون كود بداية لكود آخر (<b>Prefix-free</b>)، ولهذا نفك الشفرة دون فواصل.</p>
+    <p class="try">جرّب: رسالة الدرس تعطي 45 بت بدل 160. ثم اكتب رسالتك.</p>
+    <div class="sim" data-sim="huff"></div>
+    <p>قد تختلف الأكواد عن حل الأستاذ إذا تساوت التكرارات أو قُلبت 0 و1، وكلاهما صحيح: <b>الحجم الكلي لا يتغير</b>. البناء بـ priority queue يكلف <bdi>O(k log k)</bdi> لـ k حرفًا مختلفًا.</p>
+    <details class="code"><summary>كود Python: بناء الشجرة والترميز وفكه (TP3)</summary><div data-code="huffman"></div></details>
+  </section>
+  <section class="band tint">
+    <h2>LZW: قاموس يُبنى أثناء القراءة</h2>
+    <p>عكس Huffman: أكواد ثابتة الطول لسلاسل متغيرة الطول. نأخذ أطول سلسلة w موجودة في القاموس، ونكتب كودها، ونضيف w مع الحرف التالي. لا نرسل القاموس، لأن من يفك الضغط يعيد بناءه.</p>
+    <p class="try">جرّب: tralalalalere كما في الدرس. ثم «فك» والمثال الثاني، حيث يصل الكود 7 قبل أن يدخل القاموس.</p>
+    <div class="sim" data-sim="lzw"></div>
+    <p>الحالة الخاصة: إذا وصل كود غير موجود، فالناتج هو <bdi>D[x] + D[x][0]</bdi>، أي السابق مع أول حرف منه.</p>
+  </section>
+  <section class="band">
+    <h2>انتبه في الدرس وحل TD3 وTD4 والفرض</h2>
+    <ul class="fix"><li><b>الفرض، السؤال 3:</b> <bdi>13 − 9 = 4</bdi> مقارنات موفَّرة، وليس 5.</li><li><b>TD4، تمرين الأكواد الأربعة:</b> كُتب أن Code 3 هو Prefix-free لكنه غير قابل للفك الوحيد. هذا متناقض: كل كود Prefix-free قابل للفك بطريقة وحيدة (<b>uniquely decodable</b>). الصحيح أن Code 3 وCode 4 كلاهما كذلك. لكن السلسلة <bdi>1000000000000</bdi> لا تنتمي إلى Code 3، وتُفك بـ Code 4: <bdi>ADDDD</bdi>.</li><li><b>تعقيد RLE:</b> كُتب <bdi>O(N log N)</bdi> بجانب «single linear pass». المرور الواحد يعني <bdi>O(N)</bdi>.</li><li><b>RLE لتتابع من 20 صفرًا بـ 4 بتات:</b> الشرائح تكتب 15, 5. في الترميز الثنائي المتناوب نكتب <bdi>15, 0, 5</bdi>، وإلا قرأ الطرف الآخر 5 على أنها آحاد.</li></ul>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>الفصل 4</p><h1>أساليب تصميم الخوارزميات</h1><p dir="ltr">Design paradigms</p></header>
+  <section class="band">
+    <h2>Divide and Conquer: ضرب المصفوفات مع Strassen</h2>
+    <p>قسّم المسألة إلى أجزاء مستقلة من النوع نفسه، حلها، ثم اجمع. لضرب مصفوفتين نقسم كل واحدة إلى 4 أرباع، فنحتاج 8 عمليات ضرب: <span class="m">T(n)=8T(n/2)+n^2=\Theta(n^3)</span>، ولم نربح شيئًا. وجد Strassen طريقة بـ <b>7</b> فقط مقابل جمع وطرح إضافي: <span class="m">T(n)=7T(n/2)+n^2=\Theta(n^{\log_2 7})\approx\Theta(n^{2.81})</span>.</p>
+    <p class="try">جرّب: زد التقسيم وقارن الطريقتين. المكعب الناقص يتكرر داخل كل جزء، وهنا الربح.</p>
+    <div class="sim" data-sim="strassen"></div>
+    <div class="eqs"><div class="m">P=(A_{11}+A_{22})(B_{11}+B_{22})</div><div class="m">Q=(A_{21}+A_{22})B_{11}</div><div class="m">R=A_{11}(B_{12}-B_{22})</div><div class="m">S=A_{22}(B_{21}-B_{11})</div><div class="m">T=(A_{11}+A_{12})B_{22}</div><div class="m">U=(A_{21}-A_{11})(B_{11}+B_{12})</div><div class="m">V=(A_{12}-A_{22})(B_{21}+B_{22})</div></div>
+    <p class="warn">في الشرائح كُتبت V بعلامة + في القوس الأول. الصحيح <bdi>A₁₂ − A₂₂</bdi>، وبها فقط يخرج C₁₁ صحيحًا.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="dp">Dynamic programming: لا تحسب الشيء مرتين</h2>
+    <p>الأجزاء هنا <b>متداخلة</b>. نحل كل جزء مرة ونحفظه. <b>Memoization</b> من الأعلى إلى الأسفل (Recursion مع ذاكرة)، و<b>Tabulation</b> من الأسفل إلى الأعلى (حلقة تملأ جدولًا). الخطوات الأربع: شكل الحل الأمثل، ثم العلاقة التراجعية، ثم حساب القيم، ثم استرجاع الحل نفسه.</p>
+    <p class="try">جرّب: <bdi>fib(5)</bdi> تحتاج 15 استدعاء. البرتقالي عمل مكرر. فعّل Memoization.</p>
+    <div class="sim" data-sim="fib"></div>
+    <h3>Rod cutting</h3>
+    <p>قضيب طوله n، ولكل طول ثمن. كيف نقطعه لنربح أكثر؟ طرق القطع <bdi>2^(n−1)</bdi>، أما الجدول فيكلف <bdi>Θ(n²)</bdi>.</p>
+    <div class="m">r(j)=\max_{1\le i\le j}\{\,p_i+r(j-i)\,\}</div>
+    <p class="try">جرّب: للطول 4 أفضل ثمن 10 بقطعتين 2 + 2. زد الطول إلى 9.</p>
+    <div class="sim" data-sim="rod"></div>
+    <h3><bdi>0/1 Knapsack</bdi></h3>
+    <p>كل غرض نأخذه كاملًا أو نتركه. لكل خانة سؤال واحد: أيهما أفضل، معه أم دونه؟</p>
+    <div class="m">K(i,w)=\begin{cases}K(i-1,w)&amp;wt_i>w\\\max\{K(i-1,w),\ val_i+K(i-1,w-wt_i)\}&amp;\text{otherwise}\end{cases}</div>
+    <p class="try">جرّب: شغّل الملء. البرتقالي هو الخانة الحالية والأصفر الخانتان اللتان تقارن بينهما. في النهاية يظهر مسار استرجاع الأغراض.</p>
+    <div class="sim" data-sim="knap"></div>
+    <details class="code"><summary>كود Python: القيمة والأغراض المختارة (TD5 تمرين 3)</summary><div data-code="knapsack"></div></details>
+  </section>
+  <section class="band">
+    <h2 id="greedy">Greedy: الأفضل الآن، دون تراجع</h2>
+    <p>في كل خطوة نأخذ أفضل خيار ظاهر، ونضيفه إن كان <b>feasible</b> (يحترم القيود). سريع وبسيط، لكنه لا يصح دائمًا: يجب أن يكون معيار الاختيار هو الصحيح.</p>
+    <h3>Fractional Knapsack</h3>
+    <p class="try">جرّب: المعايير الثلاثة على مثال الدرس بسعة 15. واحد فقط يعطي 55.33.</p>
+    <div class="sim" data-sim="frac"></div>
+    <h3>Activity selection</h3>
+    <p>قاعة واحدة وأنشطة لها بداية ونهاية. نختار <b>الأبكر انتهاءً</b> لأنه يترك أكبر وقت للباقين.</p>
+    <p class="try">جرّب: الأبكر بدايةً يعطي أقل من 4 أنشطة. لماذا؟</p>
+    <div class="sim" data-sim="act"></div>
+    <h3>متى يخطئ Greedy؟ مسألة الصرف</h3>
+    <div class="m">dp[a]=1+\min_{c\le a}dp[a-c],\qquad dp[0]=0</div>
+    <p class="try">جرّب: القطع 1, 3, 4 والمبلغ 6.</p>
+    <div class="sim" data-sim="coin"></div>
+    <details class="code"><summary>كود Python: أقل عدد من القطع (TD5 تمرين 4)</summary><div data-code="coins"></div></details>
+    <h3>أقصر طريق بالأسلوبين</h3>
+    <p class="try">جرّب: TD5 تمرين 1 بـ Dijkstra، وتمرين 2 بـ Bellman–Ford، على بيان من اختياري. النتيجة واحدة والمنطق مختلف.</p>
+    <div class="sim" data-sim="sp"></div>
+    <details class="code"><summary>كود Python: Dijkstra وBellman–Ford</summary><div data-code="dijkstra"></div></details>
+    <div class="scroll"><table class="stack"><thead><tr><th></th><th>Divide and Conquer</th><th>Dynamic programming</th><th>Greedy</th></tr></thead><tbody><tr><td><b>الأجزاء</b></td><td>مستقلة</td><td>متداخلة</td><td>جزء واحد يبقى بعد كل اختيار</td></tr><tr><td><b>القرار</b></td><td>لا قرار، نجمع الحلول</td><td>نقارن كل الخيارات</td><td>خيار واحد بلا رجوع</td></tr><tr><td><b>ضمان الأمثل</b></td><td>لا ينطبق</td><td>نعم</td><td>فقط إذا أُثبت المعيار</td></tr><tr><td><b>أمثلة</b></td><td>Merge sort, Strassen</td><td>Rod cutting, <bdi>0/1 Knapsack</bdi></td><td>Activity selection, Huffman, Dijkstra</td></tr></tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>الخوارزميات الاحتمالية</h2>
+    <p><b>مسألة التوظيف:</b> تقابل n مترشحًا، وتوظف كل من هو أفضل من الحالي. المقابلة رخيصة <span class="m">c_i</span> والتوظيف مكلف <span class="m">c_h</span>. الأفضل: مرة واحدة. الأسوأ: n مرة. وفي المتوسط، مع ترتيب عشوائي، نحو ln n فقط.</p>
+    <p><b>Indicator random variable:</b> متغير قيمته 1 إذا وقع الحدث و0 إذا لم يقع، وتوقعه يساوي احتمال الحدث. ولأن التوقع خطي نجمع:</p>
+    <div class="m">E[X]=\sum_{i=1}^{n}E[X_i]=\sum_{i=1}^{n}\Pr\{i\text{ is hired}\}=\sum_{i=1}^{n}\frac1i=\ln n+O(1)</div>
+    <p class="try">جرّب: 1000 تجربة لكل مسألة. القبعات هي TD5 تمرين 6 والنرد تمرين 5. ثم اجعل المترشحين مرتبين من الأسوأ إلى الأفضل.</p>
+    <div class="sim" data-sim="hire"></div>
+    <p><b>Probabilistic analysis</b> يفترض أن المدخل عشوائي. و<b>Randomized algorithm</b> لا يثق بالمدخل: يخلطه بنفسه، فلا يبقى مدخل سيئ دائمًا. مثاله Quicksort: <bdi>O(n log n)</bdi> عادة، و<bdi>O(n²)</bdi> على مصفوفة مرتبة إذا لم نختر المحور عشوائيًا.</p>
+    <h3>انتبه في الدرس وملف الحلول</h3>
+    <ul class="fix"><li><b>كود Coin change بـ Memoization (exo 4):</b> يستعمل −1 لمعنيين: «لم يُحسب بعد» و«مستحيل». فالمبلغ المستحيل يُعاد حسابه كل مرة وتضيع فائدة الذاكرة. استعمل قيمة أخرى للمستحيل مثل <code>inf</code>.</li><li><b>«الحل الأمثل واحد فقط»:</b> القيمة المثلى واحدة، لكن قد تبلغها عدة حلول. قسم Dynamic programming في الدرس نفسه يقول ذلك: an optimal solution لا the optimal solution.</li></ul>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>الفصل 5</p><h1>أصناف المسائل: P وNP</h1><p dir="ltr">Problem classes</p></header>
+  <section class="band">
+    <h2>ثلاث صيغ للسؤال نفسه</h2>
+    <div class="map"><div><h3>Decision</h3><p>هل يوجد طريق من s إلى t طوله B على الأكثر؟ الجواب نعم أو لا.</p></div><div><h3>Search</h3><p>أعطني طريقًا طوله B على الأكثر إن وُجد.</p></div><div><h3>Optimization</h3><p>أعطني أقصر طريق.</p></div></div>
+    <p>صيغة القرار ليست أصعب من البحث. والبحث والأمثلة متكافئان تقريبًا: ببحث ثنائي على B نصل من أحدهما إلى الآخر.</p>
+  </section>
+  <section class="band tint">
+    <h2>إيجاد الحل صعب، والتحقق منه سهل</h2>
+    <p>الخوارزمية <b>الحتمية</b> (deterministic) لها خطوة واحدة ممكنة في كل لحظة. و<b>غير الحتمية</b> تخمّن الجواب بـ <code>choice()</code> ثم تتحقق منه: Guess and verify. لا يوجد حاسوب يخمّن هكذا، لكنها طريقة لتعريف صنف المسائل.</p>
+    <p class="try">جرّب: زر كل الرؤوس العشرين مرة واحدة وعد إلى البداية. ستقع في طرق مسدودة، لكن التحقق من مسار جاهز لا يحتاج إلا 20 خطوة.</p>
+    <div class="sim" data-sim="ham"></div>
+    <p><b>P</b>: مسائل نحلها بخوارزمية حتمية في زمن كثير حدود. <b>NP</b>: مسائل نتحقق من حلها في زمن كثير حدود (أو نحلها بخوارزمية غير حتمية في زمن كثير حدود). ولهذا <bdi>P ⊆ NP</bdi>. تنبيه: NP لا تعني «غير كثير حدود»، بل Nondeterministic Polynomial.</p>
+  </section>
+  <section class="band">
+    <h2>SAT: المسألة الأم</h2>
+    <p>صيغة منطقية من clauses يربط بينها AND. هل توجد قيم للمتغيرات تجعلها صحيحة؟ مع n متغيرًا يوجد <bdi>2ⁿ</bdi> توزيعًا. مع ثلاثة متغيرات هي رؤوس مكعب.</p>
+    <p class="try">جرّب: مثال الدرس يحققه 6 من 8. اضغط على متغير داخل clause لتنفيه أو تحذفه، وحاول أن تجعل الصيغة بلا حل.</p>
+    <div class="sim" data-sim="sat"></div>
+    <h3>الاختزال: اربط المسائل ببعضها</h3>
+    <p><bdi>SAT ∝ Knapsack</bdi> تعني: نستطيع تحويل أي مثال من SAT إلى مثال من Knapsack في زمن كثير حدود. فلو حللنا Knapsack بسرعة لحللنا SAT بسرعة. إذن Knapsack <b>صعبة على الأقل</b> مثل SAT. والعلاقة متعدية: إذا <bdi>SAT ∝ L₁</bdi> و<bdi>L₁ ∝ L₂</bdi> فإن L₂ أيضًا NP-hard.</p>
+    <p class="warn">انتبه للاتجاه، فهو الخطأ الأكثر شيوعًا: لتثبت أن مسألتك X صعبة، حوّل مسألة <b>معروفة الصعوبة</b> إلى X، وليس العكس.</p>
+  </section>
+  <section class="band tint">
+    <h2>خريطة الأصناف</h2>
+    <p class="try">جرّب: المس كل مسألة لتعرف لماذا هي هناك، ثم افترض أن P = NP.</p>
+    <div class="sim" data-sim="pnp"></div>
+    <div class="ask"><div><b>NP-hard</b>كل مسائل NP تُختزل إليها.</div><div><b>NP-complete</b>NP-hard <b class="in">و</b> موجودة في NP.</div><div><b>Cook</b>SAT في P إذا وفقط إذا <bdi>P = NP</bdi>.</div></div>
+    <p>هل تتناقض <bdi>0/1 Knapsack</bdi> مع حلها بـ DP في <bdi>O(n·W)</bdi>؟ لا. W رقم يُكتب بـ log W بت فقط، فالزمن أسيّ بالنسبة إلى حجم المدخل. نسمي هذا <b>pseudo-polynomial</b>.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: P, NP, NP-hard, NP-complete</summary><div dir="ltr"><p><b>P</b>: decision problems solvable by a deterministic algorithm in polynomial time. <b>NP</b>: decision problems solvable by a nondeterministic algorithm in polynomial time; equivalently, a proposed solution can be verified in polynomial time.</p><p><b>NP-hard</b>: every problem in NP reduces to it in polynomial time. <b>NP-complete</b>: NP-hard and also in NP. To prove X is NP-complete: show X ∈ NP, then reduce a known NP-complete problem (e.g. SAT) to X in polynomial time.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<footer class="foot"><p>كل الخوارزميات تعمل مباشرة في متصفحك. أكواد Python شُغّلت واختُبرت قبل وضعها هنا.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../lang.js"></script>
+<script src="lib.js"></script>
+<script src="steps.js"></script>
+<script src="kit.js"></script>
+<script src="code.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

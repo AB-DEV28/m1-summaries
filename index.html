@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملخصات M1 علم البيانات</title>
+<meta name="description" content="ملخصات تفاعلية بالعربية والإنجليزية لثماني مواد. Interactive course summaries in Arabic and English.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2ff,#0a0d18);--panel:light-dark(#fff,#111728);--ink:light-dark(#0b0f1c,#eef1fb);--mute:light-dark(#525a72,#a3abc4);--line:light-dark(#dbe1f3,#27304c);--cobalt:#1240e0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+h1,h2{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:600;text-wrap:balance}
+header{background:var(--cobalt);color:#fff;padding:28px max(16px,calc((100vw - 1100px)/2)) 40px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.3;margin:0}
+header p{margin:8px 0 0;max-width:56ch}
+button{font:600 15px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif;background:transparent;color:#fff;border:1.5px solid #fff8;border-radius:999px;padding:12px 18px;cursor:pointer}
+button:hover{background:#ffffff26}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;padding:28px max(16px,calc((100vw - 1100px)/2)) 56px}
+main a{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:20px 22px;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+main a:hover{transform:translateY(-3px);box-shadow:0 10px 26px #0b0f1c22}
+a:focus-visible,button:focus-visible{outline:3px solid #e8541e;outline-offset:2px}
+h2{font-size:21px;line-height:1.5;margin:0 0 6px}
+main p{margin:0 0 14px;color:var(--mute);font-size:15.5px}
+main small{margin-top:auto;font-size:14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){main a{transition:none}main a:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+  </div>
+  <button type="button" id="swap"></button>
+</header>
+<main id="list"></main>
+<script>
+'use strict';
+const UI = {
+  ar: { title: 'ملخصات M1 علم البيانات', sub: 'ملخصات تفاعلية: شرح، محاكاة تجرّبها بيدك، وتمارين بتصحيح فوري. اختر المادة.', swap: 'English' },
+  en: { title: 'M1 Data Science Summaries', sub: 'Interactive summaries: explanations, simulations you can play with, and quizzes with instant feedback. Pick a subject.', swap: 'العربية' }
+};
+/* [folder, colour, chapters, [arabic title, arabic text], [english title, english text]] */
+const M = [
+  ['ml', '#2a56e8', 8, ['تعلم الآلة', 'المعالجة المسبقة، الانحدار، التصنيف، Ensemble، Clustering، التقييم وPCA.'], ['Machine Learning', 'Preprocessing, regression, classification, ensembles, clustering, evaluation and PCA.']],
+  ['algo', '#e8541e', 5, ['الخوارزميات والتعقيد', 'Big O، الأشجار وHash، خوارزميات النصوص، أساليب التصميم، P وNP.'], ['Algorithms and Complexity', 'Big O, trees and hashing, string algorithms, design paradigms, P and NP.']],
+  ['bdda', '#0f9b84', 7, ['قواعد البيانات المتقدمة', 'SQL المتقدم، Triggers، NoSQL، MongoDB، القواعد الموزعة والسحابة.'], ['Advanced Databases', 'Advanced SQL, triggers, NoSQL, MongoDB, distributed and cloud databases.']],
+  ['python', '#a87f00', 10, ['Python لعلم البيانات', 'Pandas، NumPy، الملفات، الرسوم، OOP، ومختبر تمارين يعمل داخل الصفحة.'], ['Python for Data Science', 'Pandas, NumPy, files, plots, OOP, and an exercise lab that runs in the page.']],
+  ['ad', '#a13bbd', 11, ['تحليل البيانات', 'الإحصاء الوصفي، الارتباط، χ²، ANOVA، الانحدار، PCA وCA وMCA.'], ['Data Analysis', 'Descriptive statistics, correlation, χ², ANOVA, regression, PCA, CA and MCA.']],
+  ['proba', '#c2255c', 7, ['الاحتمالات', 'σ-algebra، Bayes، المتغيرات العشوائية وأشهر القوانين.'], ['Probability', 'σ-algebras, Bayes, random variables and the common distributions.']],
+  ['reseaux', '#1c7ed6', 8, ['الشبكات المتقدمة', 'Subnetting وVLSM وVLANs والتوجيه وTCP، مع محاكي أوامر Cisco.'], ['Advanced Networks', 'Subnetting, VLSM, VLANs, routing and TCP, with a small Cisco command line.']],
+  ['te', '#5b6478', 11, ['التقنيات الناشئة', 'AI وIoT وBlockchain وXR وCloud وشبكات 5G والكمّي والأمن.'], ['Emerging Technologies', 'AI, IoT, blockchain, XR, cloud, 5G, quantum and security.']]
+];
+const $ = id => document.getElementById(id);
+function show(l) {
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.title = $('title').textContent = UI[l].title; $('sub').textContent = UI[l].sub;
+  $('swap').textContent = UI[l].swap; $('swap').lang = l === 'ar' ? 'en' : 'ar';
+  $('list').innerHTML = M.map(([dir, c, n, ar, en]) => {
+    const [t, d] = l === 'ar' ? ar : en;
+    const count = l === 'ar' ? `${n} ${n > 10 ? 'درسًا' : 'دروس'}` : `${n} lessons`;
+    return `<a href="${dir}/${l === 'ar' ? '' : 'en/'}index.html" style="--c:${c}"><h2>${t}</h2><p>${d}</p><small>${count}</small></a>`;
+  }).join('');
+}
+let lang = 'ar';
+try { lang = localStorage.getItem('m1-lang') === 'en' ? 'en' : 'ar'; } catch (e) { }
+$('swap').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('m1-lang', lang); } catch (e) { } show(lang); };
+addEventListener('pageshow', e => { if (e.persisted) { try { lang = localStorage.getItem('m1-lang') === 'en' ? 'en' : 'ar'; } catch (x) { } show(lang); } });
+show(lang);
+</script>
+</body>
+</html>

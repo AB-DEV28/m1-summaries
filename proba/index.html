@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الاحتمالات بالمحاكاة</title>
+<meta name="description" content="شرح تفاعلي بالعربية لمقرر الاحتمالات: σ-algebra والقياس، الاحتمال الشرطي وBayes، المتغيرات المنفصلة والمتصلة، Binomial وPoisson وGeometric، Uniform وExponential وNormal، والأزواج والتباين المشترك. محاكاة ومشاهد 3D، وحلول مفصلة للتمارين، وأسئلة بتصحيح فوري. Interactive probability theory course in Arabic with simulations, solved exercises and quizzes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">الاحتمالات بالمحاكاة</a><nav class="scroll" id="nav" aria-label="الدروس"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>كرة واحدة فوضى، وألف كرة قانون</h1>
+      <p>لا أحد يعرف أين ستسقط الكرة التالية. لكن شكل الكومة معروف قبل أن نبدأ. هذا هو علم الاحتمالات كله: لا نتوقع النتيجة، بل نعرف توزيعها.</p>
+      <a class="start" href="#ch1">ابدأ بالدرس 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>سبعة دروس</h2>
+    <p>في كل درس: الفكرة ببساطة، ثم محاكاة تجرّبها بيدك على أمثلة الدرس، ثم تمارين بتصحيح فوري. والسلسلتان 3 و4 محلولتان بالتفصيل.</p>
+    <div id="toc"></div>
+    <p><a href="#td3">حل السلسلة 3</a> · <a href="#td4">حل السلسلة 4</a></p>
+  </section>
+  <section class="band tint">
+    <h2>أي قانون أختار؟</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>السؤال</th><th>القانون</th><th>الصيغة</th><th>E</th><th>Var</th></tr></thead><tbody>
+      <tr><td><b>نجاح أم فشل، مرة واحدة</b></td><td>Bernoulli</td><td><span class="m">P(1)=p</span></td><td><span class="m">p</span></td><td><span class="m">p(1-p)</span></td></tr>
+      <tr><td><b>كم نجاحًا في n تجربة؟</b></td><td>Binomial</td><td><span class="m">\binom nk p^k(1-p)^{n-k}</span></td><td><span class="m">np</span></td><td><span class="m">np(1-p)</span></td></tr>
+      <tr><td><b>كم حدثًا نادرًا في مدة؟</b></td><td>Poisson</td><td><span class="m">\frac{\lambda^k}{k!}e^{-\lambda}</span></td><td><span class="m">\lambda</span></td><td><span class="m">\lambda</span></td></tr>
+      <tr><td><b>في أي تجربة أول نجاح؟</b></td><td>Geometric</td><td><span class="m">p(1-p)^{k-1}</span></td><td><span class="m">\frac1p</span></td><td><span class="m">\frac{1-p}{p^2}</span></td></tr>
+      <tr><td><b>أي لحظة بين a وb سواء</b></td><td>Uniform</td><td><span class="m">f=\frac1{b-a}</span></td><td><span class="m">\frac{a+b}2</span></td><td><span class="m">\frac{(b-a)^2}{12}</span></td></tr>
+      <tr><td><b>كم أنتظر الحدث التالي؟</b></td><td>Exponential</td><td><span class="m">f=\lambda e^{-\lambda x}</span></td><td><span class="m">\frac1\lambda</span></td><td><span class="m">\frac1{\lambda^2}</span></td></tr>
+      <tr><td><b>مجموع تأثيرات كثيرة صغيرة</b></td><td>Normal</td><td><span class="m">\frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-m)^2}{2\sigma^2}}</span></td><td><span class="m">m</span></td><td><span class="m">\sigma^2</span></td></tr>
+    </tbody></table></div>
+    <p>الشرائح لا تذكر E وVar للقوانين المنفصلة الأربعة. أضفتها لأنها تُطلب كثيرًا في التمارين.</p>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>الدرس 1</p><h1>المجموعات والقياس</h1><p dir="ltr">Basic Set Theory</p></header>
+  <section class="band">
+    <h2>العمليات على المجموعات</h2>
+    <p>كل حدث مجموعة، فلغة الاحتمالات هي لغة المجموعات: «أو» هي الاتحاد، و«و» هي التقاطع، و«لم يقع» هي المتمم.</p>
+    <p class="try">جرّب: غيّر عناصر A وB (وجوه نرد) وبدّل العملية. تحقق بنفسك من قانوني De Morgan.</p>
+    <div class="sim" data-sim="venn"></div>
+    <p><b>مجموعة الأجزاء</b> <span class="m">\mathcal P(E)</span> تحوي كل المجموعات الجزئية، ومنها ∅ وE نفسها. إذا كان في E عدد n من العناصر، ففيها <span class="m">2^n</span> جزءًا، لأن كل عنصر إما داخل وإما خارج.</p>
+  </section>
+  <section class="band tint">
+    <h2>σ-algebra: الأسئلة التي يُسمح بطرحها</h2>
+    <p>هي عائلة من الأجزاء نستطيع أن نعطي كل واحد منها قياسًا. يجب أن تحقق ثلاثة شروط، وهي منطقية: إذا استطعت أن تسأل «هل وقع A؟» فيجب أن تستطيع أن تسأل «هل لم يقع A؟»، و«هل وقع A أو B؟».</p>
+    <ol class="rules"><li><span class="m">E\in\mathcal A</span></li><li><span class="m">A\in\mathcal A\Rightarrow\overline A\in\mathcal A</span></li><li><span class="m">A_i\in\mathcal A\Rightarrow\bigcup_i A_i\in\mathcal A</span> (عائلة قابلة للعد)</li></ol>
+    <p class="try">جرّب: المس الأجزاء لتبني عائلة. حين تنكسر قاعدة ستعرف أي واحدة. ثم اضغط «ولّد» ليكملها إلى أصغر σ-algebra تحويها.</p>
+    <div class="sim" data-sim="power"></div>
+    <p>الزوج <span class="m">(E,\mathcal A)</span> يسمى <b>measurable space</b>. وعلى الأعداد الحقيقية نستعمل <b>Borel σ-algebra</b> <span class="m">\mathcal B(\mathbb R)</span>، وهي المولّدة بكل المجموعات المفتوحة.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: σ-algebra and measure</summary><div dir="ltr"><p>A family 𝒜 ⊆ 𝒫(E) is a <b>σ-algebra</b> if E ∈ 𝒜, it is closed under complement, and it is closed under countable unions.</p><p>A <b>positive measure</b> m on (E, 𝒜) satisfies m(∅) = 0 and, for pairwise disjoint sets, m(∪Aᵢ) = Σ m(Aᵢ). The σ-algebra <b>generated by G</b> is the intersection of all σ-algebras containing G, i.e. the smallest one.</p></div></details>
+  </section>
+  <section class="band">
+    <h2>القياس: كم «يزن» كل جزء؟</h2>
+    <p>القياس يعطي كل مجموعة عددًا موجبًا، بشرطين: <span class="m">m(\varnothing)=0</span>، وقياس أجزاء منفصلة هو مجموع قياساتها. و<b>Lebesgue–Stieltjes</b> يبني قياسًا من أي دالة f متزايدة ومتصلة من اليمين:</p>
+    <div class="eqs"><div class="m">m(]a,b])=f(b)-f(a)</div><div class="m">m(]a,b[)=f(b^-)-f(a)</div><div class="m">m([a,b])=f(b)-f(a^-)</div><div class="m">m([a,b[)=f(b^-)-f(a^-)</div><div class="m">m(\{a\})=f(a)-f(a^-)</div></div>
+    <p class="try">جرّب: مع «قطعتا نقود» ضع a = b = 1 وأغلق الطرفين لتقيس نقطة. ثم أعد التجربة مع f(x) = x.</p>
+    <div class="sim" data-sim="ls"></div>
+    <p>حالتان خاصتان: <span class="m">f(x)=x</span> تعطي قياس <b>Lebesgue</b> وهو الطول، والدرجة عند 0 تعطي قياس <b>Dirac</b>: يساوي 1 إذا احتوت المجموعة 0، وإلا 0. ولاحقًا ستصبح f هي دالة التوزيع F، والقياس هو الاحتمال.</p>
+    <p class="warn"><b>خطأ في الشريحة 12:</b> كُتب «If f is <u>discontinuous</u> at a, then m({a}) = 0». الصحيح <b>continuous</b>. إذا كانت f غير متصلة عند a فقياس النقطة هو مقدار القفزة، وهو أكبر من 0.</p>
+  </section>
+  <section class="band tint quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>الدرس 2</p><h1>الفضاء الاحتمالي وBayes</h1><p dir="ltr">Finite Probability Spaces</p></header>
+  <section class="band">
+    <h2>إذا تساوت الحالات فعُدّ فقط</h2>
+    <p><b>Ω</b> مجموعة كل النتائج الممكنة، والحدث جزء منها. والاحتمال قياس كتلته الكلية 1. وحين تتساوى النتائج: <span class="m">P(A)=\frac{|A|}{|\Omega|}</span>.</p>
+    <div class="eqs"><div class="m">P(\overline A)=1-P(A)</div><div class="m">P(A\cup B)=P(A)+P(B)-P(A\cap B)</div><div class="m">A\subset B\Rightarrow P(A)\le P(B)</div></div>
+    <p class="try">جرّب: 12 قطعة منها 4 معيبة، ونسحب 2. كل مربع زوج ممكن. قارن الحساب بالتجربة.</p>
+    <div class="sim" data-sim="count"></div>
+  </section>
+  <section class="band tint">
+    <h2>الاحتمال الشرطي: المعلومة تصغّر العالم</h2>
+    <div class="m">P(A\mid B)=\frac{P(A\cap B)}{P(B)},\qquad P(B)>0</div>
+    <p>إذا عرفنا أن B وقع، لم يعد يهمنا شيء خارجه. و<b>الاستقلال</b> يعني أن المعلومة لا تغيّر شيئًا: <span class="m">P(A\cap B)=P(A)P(B)</span>، أي <span class="m">P(A\mid B)=P(A)</span>.</p>
+    <p class="try">جرّب: اختر «B وقع» وراقب المربعات تنطفئ. ثم جرّب «حدثان مستقلان» وأعد الاختيار.</p>
+    <div class="sim" data-sim="cond"></div>
+    <p>لا تخلط بين <b>مستقلين</b> و<b>غير متلائمين</b> (incompatible). غير المتلائمين لا يقعان معًا أبدًا، فإذا وقع أحدهما استحال الآخر: هذا أقصى الارتباط لا الاستقلال.</p>
+  </section>
+  <section class="band">
+    <h2>Bayes: من النتيجة إلى السبب</h2>
+    <p>نعرف نسبة المعيب عند كل آلة، ونريد العكس: القطعة معيبة، فمن أي آلة؟ نقسم Ω إلى حالات <span class="m">A_k</span> منفصلة تغطي كل شيء:</p>
+    <div class="eqs"><div class="m">P(A)=\sum_k P(A\mid A_k)P(A_k)</div><div class="m">P(A_k\mid A)=\frac{P(A\mid A_k)P(A_k)}{\sum_i P(A\mid A_i)P(A_i)}</div></div>
+    <p class="try">جرّب: عرض العمود هو حصة الآلة، وارتفاع التلوين نسبة المعيب، فالمساحة هي الجداء. ثم جرّب «فحص طبي»: لماذا أغلب الموجبين أصحاء؟</p>
+    <div class="sim" data-sim="bayes"></div>
+    <details><summary>جواب الامتحان بالإنجليزية: Total probability and Bayes</summary><p dir="ltr">If (Aₖ) is a partition of Ω with P(Aₖ) &gt; 0, then P(A) = Σ P(A|Aₖ)P(Aₖ). If moreover P(A) &gt; 0, <b>Bayes' theorem</b> gives P(Aₖ|A) = P(A|Aₖ)P(Aₖ) / Σ P(A|Aᵢ)P(Aᵢ): it updates the prior P(Aₖ) into the posterior P(Aₖ|A) after observing A.</p></details>
+  </section>
+  <section class="band tint">
+    <h2>انتبه في شرائح الدرس 2</h2>
+    <ul class="fix"><li><b>مثال المصنع:</b> النص يعطي نسب المعيب 5% و4% و2%، لكن الحل يستعمل 4% و2% و2%. مع أرقام النص: <bdi>P(D) = 0.0345</bdi>، و<bdi>P(A|D) = 0.362</bdi>، و<bdi>P(B|D) = 0.406</bdi>، و<bdi>P(C|D) = 0.232</bdi>. لاحظ أن الآلة الأرجح تصبح B لا A.</li><li><b>مثال الطلبة:</b> كُتب «10% failed <u>neither</u>»، والحل يستعمل 10% رسبوا في <b>المادتين معًا</b>. المعنى الثاني هو الممكن: لو كان 10% فقط لم يرسبوا في شيء لكان <bdi>P(A∪B) = 0.90</bdi>، وهو أكبر من 0.25 + 0.15.</li><li><b>اختيار غرضين من ثلاثة:</b> الأزواج مكتوبة <bdi>(obj1, obj2)</bdi> أي مرتبة، والمقصود مجموعات غير مرتبة <bdi>{obj1, obj2}</bdi>، وعددها 3. لو كان الترتيب مهمًا لكانت 6.</li><li><b>تدوير:</b> <bdi>0.10 / 0.15 = 0.667</bdi>، فيُكتب 0.67 لا 0.66.</li></ul>
+  </section>
+  <section class="band quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>الدرس 3</p><h1>المتغير العشوائي</h1><p dir="ltr">Random Variables</p></header>
+  <section class="band">
+    <h2>من نتائج إلى أعداد</h2>
+    <p>المتغير العشوائي ليس متغيرًا ولا عشوائيًا، بل <b>دالة</b> <span class="m">X:\Omega\to\mathbb R</span> تعطي كل نتيجة عددًا. وقانونه يخبرنا باحتمال كل قيمة: <span class="m">P(X=x)=P(\{\omega: X(\omega)=x\})</span>.</p>
+    <p>و<b>دالة التوزيع</b> <span class="m">F(x)=P(X\le x)</span> تجمع الاحتمال حتى x: تتزايد من 0 إلى 1، ومتصلة من اليمين، وتقفز عند كل قيمة ممكنة.</p>
+    <p class="try">جرّب: رميتان، وX عدد مرات P. حرّك x واقرأ F. ثم زد عدد الرميات إلى 4.</p>
+    <div class="sim" data-sim="rv"></div>
+  </section>
+  <section class="band tint">
+    <h2>التوقع نقطة التوازن، والتباين مقدار التشتت</h2>
+    <div class="eqs"><div class="m">E(X)=\sum_k x_kP(X=x_k)</div><div class="m">Var(X)=\sum_k (x_k-E(X))^2P(X=x_k)=E(X^2)-E(X)^2</div><div class="m">\sigma(X)=\sqrt{Var(X)}</div></div>
+    <p class="try">جرّب: اسحب رؤوس الأعمدة وراقب المثلث. ثم غيّر μ (لا يتغير التباين) وλ (يُضرب في λ²).</p>
+    <div class="sim" data-sim="balance"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>التحويل</th><th>التوقع</th><th>التباين</th></tr></thead><tbody><tr><td><b>ثابت λ</b></td><td><bdi>λ</bdi></td><td><bdi>0</bdi></td></tr><tr><td><b><bdi>λX + μ</bdi></b></td><td><bdi>λE(X) + μ</bdi></td><td><bdi>λ² Var(X)</bdi></td></tr><tr><td><b><bdi>X₁ + X₂</bdi></b></td><td><bdi>E(X₁) + E(X₂)</bdi> دائمًا</td><td><bdi>Var(X₁) + Var(X₂) + 2cov(X₁, X₂)</bdi></td></tr></tbody></table></div>
+    <p><b>Moments:</b> <span class="m">E(X^r)</span> من الرتبة r، و<span class="m">E[(X-E(X))^r]</span> المركزي. فالتباين هو العزم المركزي من الرتبة 2.</p>
+    <p class="warn"><b>خطأ في الشريحة 9:</b> تباين عدد P في رميتين كُتب 3/4. الحساب المكتوب نفسه يعطي <span class="m">1\cdot\frac14+0\cdot\frac12+1\cdot\frac14=\frac12</span>. وتؤكده صيغة Binomial: <bdi>np(1−p) = 2 × ½ × ½ = ½</bdi>.</p>
+  </section>
+  <section class="band">
+    <h2>لماذا نسميه «توقعًا»؟</h2>
+    <p>لأن متوسط التجارب يقترب منه كلما كثرت. هذا <b>قانون الأعداد الكبيرة</b>، وهو ما يربط الصيغ بالواقع.</p>
+    <p class="try">جرّب: أضف تجربة واحدة عدة مرات، ثم 5000 دفعة واحدة.</p>
+    <div class="sim" data-sim="lln"></div>
+    <details><summary>جواب الامتحان بالإنجليزية: Random variable, CDF</summary><p dir="ltr">A real discrete <b>random variable</b> is a function X : Ω → ℝ whose image is finite or countably infinite. Its <b>CDF</b> is F(x) = P(X ≤ x); it is non-decreasing, right-continuous, with limits 0 at −∞ and 1 at +∞. For a discrete variable it is a step function that jumps by P(X = xₖ) at each xₖ.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>الدرس 4</p><h1>القوانين المنفصلة الشائعة</h1><p dir="ltr">Common Discrete Distributions</p></header>
+  <section class="band">
+    <h2>أربعة قوانين من لبنة واحدة</h2>
+    <p>كلها تبدأ بتجربة <b>Bernoulli</b>: نجاح باحتمال p أو فشل. كرّرها n مرة وعُدّ النجاحات فهي <b>Binomial</b>. كرّرها حتى أول نجاح فهي <b>Geometric</b>. واجعلها كثيرة جدًا ونادرة جدًا فهي <b>Poisson</b>.</p>
+    <p class="try">جرّب: <bdi>B(4, ½)</bdi> كما في الدرس، و<bdi>P(X = 2) = 3/8</bdi>. ثم وسّع المجال، وقارن بالتجربة.</p>
+    <div class="sim" data-sim="laws"></div>
+    <div class="eqs"><div class="m">\text{Binomial: }\binom nk p^k(1-p)^{n-k}</div><div class="m">\text{Poisson: }\frac{\lambda^k}{k!}e^{-\lambda}</div><div class="m">\text{Geometric: }p(1-p)^{k-1},\ k\ge1</div></div>
+    <p>المعامل <span class="m">\binom nk</span> يعدّ طرق توزيع k نجاحًا على n مكانًا. ولحساب «على الأقل واحد» استعمل المتمم: <span class="m">P(X\ge1)=1-(1-p)^n</span>.</p>
+  </section>
+  <section class="band tint">
+    <h2>حين تصبح Binomial هي Poisson</h2>
+    <p>إذا كبر n وصغر p وبقي <span class="m">np=\lambda</span> ثابتًا، اقترب القانونان حتى التطابق. وهذا مفيد: حساب <span class="m">\binom{1000}{3}</span> مزعج، و<span class="m">\lambda^3/3!</span> سهل.</p>
+    <p class="try">جرّب: زد n من 10 إلى 1000 وراقب أكبر فرق.</p>
+    <div class="sim" data-sim="limit"></div>
+  </section>
+  <section class="band">
+    <h2>جمع المتغيرات المستقلة</h2>
+    <div class="map"><div><h3>Bernoulli + … + Bernoulli</h3><p>n متغيرًا مستقلًا لها p نفسه تعطي <bdi>B(n, p)</bdi>. ثلاث رميات: <bdi>S₃ ~ B(3, ½)</bdi>.</p></div><div><h3>Poisson + Poisson</h3><p>المعاملات تُجمع: <bdi>P(2) + P(3) = P(5)</bdi>، إذن <bdi>P(S = 0) = e⁻⁵ ≈ 0.0067</bdi>.</p></div><div><h3>انتبه</h3><p>الشرط هو <b>الاستقلال</b>. وجمع Binomial يحتاج إلى p نفسه أيضًا.</p></div></div>
+    <p>شاهد كيف يحدث الجمع هندسيًا في <a href="#ch7">الدرس 7</a>.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: choosing the law</summary><p dir="ltr">X counts the successes in n independent Bernoulli trials with the same p, so X ~ B(n, p). When n is large, p is small and np = λ, B(n, p) is approximated by the Poisson law P(λ). If X is the rank of the first success, X follows the geometric law P(X = k) = p(1 − p)ᵏ⁻¹, k ≥ 1.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>الدرس 5</p><h1>المتغيرات المتصلة</h1><p dir="ltr">Continuous Random Variables</p></header>
+  <section class="band">
+    <h2>الاحتمال يصبح مساحة</h2>
+    <p>حين تكون القيم متصلة (زمن، طول) لا نعطي كل قيمة احتمالًا، بل نعطي كل <b>فترة</b> مساحة تحت منحنى الكثافة f. الشروط: <span class="m">f\ge0</span>، والمساحة الكلية 1.</p>
+    <div class="eqs"><div class="m">\int_{-\infty}^{+\infty}f(t)\,dt=1</div><div class="m">F(x)=\int_{-\infty}^{x}f(t)\,dt</div><div class="m">P(a\lt X\lt b)=F(b)-F(a)</div></div>
+    <p class="try">جرّب: زد الثابت k حتى تصير المساحة 1، أو اضغط الزر. ثم اسحب a وb. هنا مثال الدرس وتمارين السلسلة 3.</p>
+    <div class="sim" data-sim="dens"></div>
+    <h3>مثال الدرس محلولًا</h3>
+    <div class="m">\int_0^2 k(4x-2x^2)dx=k\Big[2x^2-\tfrac23x^3\Big]_0^2=\tfrac83k=1\ \Rightarrow\ k=\tfrac38</div>
+    <div class="m">P(X>1)=\tfrac12,\qquad E(X)=1,\qquad Var(X)=\tfrac15</div>
+  </section>
+  <section class="band tint">
+    <h2>لماذا P(X = a) = 0؟</h2>
+    <p>لأن مساحة خط صفر. لا يعني ذلك أن القيمة مستحيلة، بل أن فترة عرضها صفر لا مساحة لها. ولهذا لا فرق بين <span class="m">P(X\lt a)</span> و<span class="m">P(X\le a)</span> في الحالة المتصلة، بخلاف المنفصلة.</p>
+    <p class="try">جرّب: ضيّق الفترة إلى 0.001 وقارن الاحتمال بنسبته إلى العرض.</p>
+    <div class="sim" data-sim="point"></div>
+  </section>
+  <section class="band">
+    <h2>التوقع والتباين: التكامل بدل المجموع</h2>
+    <div class="eqs"><div class="m">E(X)=\int xf(x)\,dx</div><div class="m">Var(X)=\int(x-E(X))^2f(x)\,dx</div><div class="m">E(g(X))=\int g(x)f(x)\,dx</div></div>
+    <p>كل الخصائص تبقى كما هي: <span class="m">Var(X)=E(X^2)-E(X)^2</span> و<span class="m">Var(\alpha X+\beta)=\alpha^2Var(X)</span>.</p>
+    <h3>دالة في متغير: Y = X²</h3>
+    <p>الوصفة ثابتة: ابدأ من <span class="m">F_Y(y)=P(Y\le y)</span>، واكتب الشرط بدلالة X، ثم احسب بـ f. وإن أردت الكثافة فاشتق.</p>
+    <p class="try">جرّب: تمرين 2 من السلسلة 3. المساحة البرتقالية فوق هي الارتفاع تحت.</p>
+    <div class="sim" data-sim="transf"></div>
+    <p class="warn"><b>انتبه في الشرائح:</b> في حساب التباين (الشريحة 11) كُتبت الدالة الأصلية لـ 4x هكذا <bdi>4x²</bdi>، والصحيح <bdi>2x²</bdi>. النتيجة النهائية 1/5 صحيحة. وفي الشريحة 12 كُتبت Moments بمجموع، أما للمتغير المتصل فهي <span class="m">E(X^r)=\int x^rf(x)\,dx</span>.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="td3">السلسلة 3 محلولة</h2>
+    <p>لا يوجد حل رسمي في ملفاتك، فهذه حلولي، وتحققت من كل نتيجة عدديًا. حاول أولًا ثم افتح.</p>
+    <details class="sol"><summary>تمرين 1: <bdi>f(x) = cx²</bdi> على <bdi>[−1, 1]</bdi></summary><div><p><b>1.</b> المساحة يجب أن تساوي 1:</p><div class="m">\int_{-1}^1cx^2dx=\tfrac{2c}{3}=1\Rightarrow c=\tfrac32</div><p><b>2.</b> الدالة <bdi>x·x²</bdi> فردية والمجال متناظر، إذن <bdi>E[X] = 0</bdi>. ومنه:</p><div class="m">Var(X)=E[X^2]=\int_{-1}^1\tfrac32x^4dx=\tfrac32\cdot\tfrac25=\tfrac35</div><p><b>3.</b></p><div class="m">P\big(X\ge\tfrac12\big)=\int_{1/2}^1\tfrac32x^2dx=\tfrac12\Big(1-\tfrac18\Big)=\tfrac7{16}</div></div></details>
+    <details class="sol"><summary>تمرين 2: <bdi>f(x) = ½e^(−|x|)</bdi>، وY = X²</summary><div><p>إذا كان <bdi>y &lt; 0</bdi> فإن <bdi>F_Y(y) = 0</bdi> لأن المربع لا يكون سالبًا. وإذا كان <bdi>y ≥ 0</bdi>:</p><div class="m">F_Y(y)=P(X^2\le y)=P(-\sqrt y\le X\le\sqrt y)=2\int_0^{\sqrt y}\tfrac12e^{-x}dx=1-e^{-\sqrt y}</div></div></details>
+    <details class="sol"><summary>تمرين 3: <bdi>f(x) = 4x³</bdi> على <bdi>]0, 1]</bdi></summary><div><p>هنا <bdi>F(x) = x⁴</bdi>. والتقاطع هو <bdi>1/3 &lt; X ≤ 2/3</bdi>:</p><div class="m">P\big(X\le\tfrac23\mid X>\tfrac13\big)=\frac{F(2/3)-F(1/3)}{1-F(1/3)}=\frac{16/81-1/81}{80/81}=\frac{15}{80}=\frac3{16}</div></div></details>
+    <details class="sol"><summary>تمرين 4: <bdi>Y = 2/X + 3</bdi>. المعطيات فيها خطأ</summary><div><p>تحقق أولًا من الكثافة كما كُتبت:</p><div class="m">\int_0^1\frac{x^2(2x+3)}2dx=\frac12\Big(\frac12+1\Big)=\frac34\ne1</div><p>إذن <b>ليست كثافة</b>. أغلب الظن أن المقصود <span class="m">f(x)=x^2\big(2x+\tfrac32\big)</span>، ومساحتها 1. بهذا التصحيح، وبما أن <span class="m">Var(Y)=4\,Var(1/X)</span>:</p><div class="m">E\big[\tfrac1X\big]=\int_0^1x\big(2x+\tfrac32\big)dx=\tfrac23+\tfrac34=\tfrac{17}{12}</div><div class="m">E\big[\tfrac1{X^2}\big]=\int_0^1\big(2x+\tfrac32\big)dx=\tfrac52</div><div class="m">Var(Y)=4\Big(\tfrac52-\tfrac{289}{144}\Big)=4\cdot\tfrac{71}{144}=\tfrac{71}{36}\approx1.97</div><p>أما إذا كان المقصود ضرب الدالة المكتوبة في 4/3 حتى تصير كثافة، فالجواب <bdi>188/81 ≈ 2.32</bdi>. اسأل الأستاذ(ة) أيهما المطلوب، واكتب في الامتحان أنك تحققت من المساحة.</p></div></details>
+    <details class="sol"><summary>تمرين 5: برهان <bdi>E[X] = ∫ P(X ≥ x) dx</bdi></summary><div><p>نكتب الاحتمال تكاملًا، ثم نبدل ترتيب التكاملين. هذا جائز لأن كل شيء موجب (Tonelli). المنطقة هي <bdi>0 ≤ x ≤ t</bdi>:</p><div class="m">\int_0^{\infty}P(X\ge x)\,dx=\int_0^{\infty}\!\!\int_x^{\infty}f(t)\,dt\,dx=\int_0^{\infty}f(t)\Big(\int_0^{t}dx\Big)dt=\int_0^{\infty}t\,f(t)\,dt=E[X]</div><p>تحقق سريع مع Exponential: <span class="m">\int_0^\infty e^{-\lambda x}dx=\frac1\lambda</span>، وهو التوقع فعلًا.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>الدرس 6</p><h1>القوانين المتصلة الشائعة</h1><p dir="ltr">Common Continuous Distributions</p></header>
+  <section class="band">
+    <h2>Uniform وExponential وNormal</h2>
+    <p class="try">جرّب: الأزرار الأربعة تعيد أمثلة الدرس. ثم اسحب طرفي الفترة.</p>
+    <div class="sim" data-sim="cont"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>القانون</th><th>الكثافة</th><th>دالة التوزيع F</th></tr></thead><tbody><tr><td><b><bdi>U([a, b])</bdi></b></td><td><span class="m">\frac1{b-a}</span> داخل الفترة</td><td><span class="m">\frac{x-a}{b-a}</span></td></tr><tr><td><b><bdi>E(λ)</bdi></b></td><td><span class="m">\lambda e^{-\lambda x},\ x\ge0</span></td><td><span class="m">1-e^{-\lambda x}</span></td></tr><tr><td><b><bdi>N(m, σ)</bdi></b></td><td><span class="m">\frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x-m)^2}{2\sigma^2}}</span></td><td>لا صيغة بسيطة: نستعمل الجدول بعد <span class="m">Z=\frac{X-m}\sigma</span></td></tr></tbody></table></div>
+    <p>الدرس يكتب <bdi>N(m, σ)</bdi>، والمعامل الثاني فيه <b>الانحراف المعياري</b>. مراجع كثيرة تكتب <bdi>N(m, σ²)</bdi>، والثاني فيها التباين. انتبه عند المقارنة: <bdi>N(0, 4)</bdi> تعني σ = 4 في الدرس وσ = 2 هناك.</p>
+  </section>
+  <section class="band tint">
+    <h2>معامل واحد يغيّر الشكل كله</h2>
+    <p class="try">جرّب: كل شريحة من السطح كثافة مستقلة مساحتها 1. حرّك المعامل وراقب الشريحة البرتقالية.</p>
+    <div class="sim" data-sim="family"></div>
+  </section>
+  <section class="band">
+    <h2>Poisson وExponential وجهان لعملة واحدة</h2>
+    <p>المكالمات تصل بمعدل λ في الدقيقة. إذا سألت <b>كم</b> مكالمة في 10 دقائق فالجواب Poisson بمعامل 10λ. وإذا سألت <b>كم أنتظر</b> بين مكالمتين فالجواب Exponential بمعامل λ.</p>
+    <p class="try">جرّب: غيّر s ولاحظ أن السطر الأول يبقى قريبًا من الثاني مهما انتظرت.</p>
+    <div class="sim" data-sim="wait"></div>
+    <div class="m">P(X>s+t\mid X>s)=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=P(X>t)</div>
+    <details><summary>جواب الامتحان بالإنجليزية: call-center example</summary><p dir="ltr">X ~ Exp(0.2), so F(x) = 1 − e^(−0.2x) for x ≥ 0. P(X ≤ 3) = 1 − e^(−0.6) = 0.4512; P(X &gt; 8) = e^(−1.6) = 0.2019; E(X) = 1/λ = 5 minutes. The exponential law is <b>memoryless</b>: P(X &gt; s + t | X &gt; s) = P(X &gt; t).</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>الدرس 7</p><h1>زوج من المتغيرات</h1><p dir="ltr">Discrete Random Variable Pair</p></header>
+  <section class="band">
+    <h2>جدول واحد يحوي كل شيء</h2>
+    <p>القانون <b>المشترك</b> <span class="m">p_{ij}=P(X=x_i,\,Y=y_j)</span> جدول مجموعه 1. ومنه نستخرج البقية: اجمع سطرًا تحصل على قانون X (<b>الهامشي</b>)، وخذ عمودًا واقسمه على مجموعه تحصل على القانون <b>الشرطي</b>.</p>
+    <div class="eqs"><div class="m">P(X=x_i)=\sum_jp_{ij}</div><div class="m">P(X=x_i\mid Y=y_j)=\frac{p_{ij}}{P(Y=y_j)}</div><div class="m">E[X\mid Y=y_j]=\sum_ix_i\,P(X=x_i\mid Y=y_j)</div><div class="m">F(x,y)=P(X\le x,\,Y\le y)</div></div>
+    <p class="try">جرّب: بدّل بين العروض الستة على جدول الدرس، ثم على جداول السلسلة 4.</p>
+    <div class="sim" data-sim="joint"></div>
+  </section>
+  <section class="band tint">
+    <h2>التباين المشترك والارتباط</h2>
+    <div class="eqs"><div class="m">cov(X,Y)=E[XY]-E[X]E[Y]</div><div class="m">\rho=\frac{cov(X,Y)}{\sigma_X\sigma_Y}\in[-1,1]</div><div class="m">Var(X+Y)=Var(X)+Var(Y)+2\,cov(X,Y)</div></div>
+    <p>المستقلان دائمًا <b>غير مرتبطين</b> (<bdi>cov = 0</bdi>)، والعكس خاطئ عمومًا.</p>
+    <p class="try">جرّب: <bdi>Y = X²</bdi> ثم الدائرة. ρ قريب من الصفر، والعلاقة واضحة للعين.</p>
+    <div class="sim" data-sim="corr"></div>
+    <p class="warn"><b>خطأ في الشريحة 7:</b> كُتب <bdi>E[X] = E[Y] = 0.5</bdi> ثم <bdi>cov = 0.15</bdi>. لكن الشريحة 3 نفسها تعطي <bdi>P(Y = 1) = 0.7</bdi>، إذن <bdi>E[Y] = 0.7</bdi>، والصحيح <bdi>cov = 0.4 − 0.5 × 0.7 = 0.05</bdi>، ومنه <bdi>ρ ≈ 0.218</bdi>.</p>
+  </section>
+  <section class="band">
+    <h2>قانون المجموع X + Y</h2>
+    <div class="m">P(X+Y=n)=\sum_{i+j=n}P(X=i,\,Y=j)</div>
+    <p>كل الأزواج التي مجموعها n تقع على <b>قطر</b> واحد في الشبكة. وإذا كانا مستقلين فكل خانة هي جداء احتمالين.</p>
+    <p class="try">جرّب: نردان ومجموع 7، وهو أطول قطر. ثم Poisson 2 + 3 وقارن مع <bdi>Poisson(5)</bdi>.</p>
+    <div class="sim" data-sim="sum"></div>
+    <details><summary>جواب الامتحان بالإنجليزية: independence vs correlation</summary><p dir="ltr">X and Y are <b>independent</b> if P(X = xᵢ, Y = yⱼ) = P(X = xᵢ)P(Y = yⱼ) for all i, j. Independence implies cov(X, Y) = 0, but the converse is generally false. To show that X and Y are not independent, one pair (xᵢ, yⱼ) that violates the equality is enough.</p></details>
+  </section>
+  <section class="band tint">
+    <h2 id="td4">السلسلة 4 محلولة</h2>
+    <p>هذه حلولي، وتحققت منها بالحساب. اختر الجدول نفسه في المحاكاة أعلاه لتراها بعينك.</p>
+    <details class="sol"><summary>تمرين 1: جدول <bdi>X ∈ {−1, 0, 1}</bdi> و<bdi>Y ∈ {0, 1}</bdi></summary><div><p><b>(a)</b> قانون X: <bdi>1/4, 1/2, 1/4</bdi>. وقانون Y: <bdi>P(0) = 7/16</bdi> و<bdi>P(1) = 9/16</bdi>. ليسا مستقلين: <bdi>P(X=−1, Y=0) = 1/8</bdi> بينما <bdi>1/4 × 7/16 = 7/64</bdi>.</p><p><b>(b)</b> <bdi>F(0, 0) = 1/8 + 3/16 = 5/16</bdi>. و<bdi>F(½, ½) = 5/16</bdi> أيضًا، إذ لا توجد قيمة جديدة بين 0 و½.</p><p><b>(c)</b> نقسم عمود <bdi>Y = 1</bdi> على 9/16، فنجد: <bdi>2/9, 5/9, 2/9</bdi>.</p><p><b>(d)</b></p><div class="m">E[X]=0,\quad Var(X)=\tfrac12,\qquad E[Y]=\tfrac9{16},\quad Var(Y)=\tfrac9{16}\cdot\tfrac7{16}=\tfrac{63}{256}</div><div class="m">E[XY]=-\tfrac18+\tfrac18=0\Rightarrow cov=0,\qquad E[X+Y]=\tfrac9{16},\quad Var(X+Y)=\tfrac12+\tfrac{63}{256}=\tfrac{191}{256}</div><p>لاحظ: <bdi>cov = 0</bdi> مع أنهما <b>غير مستقلين</b>. هذا هو المثال المضاد الذي يذكره الدرس.</p></div></details>
+    <details class="sol"><summary>تمرين 2: القيم في <bdi>{0, 1, 2}</bdi></summary><div><div class="scroll"><table dir="ltr"><tr><th>X \ Y</th><th>0</th><th>1</th><th>2</th><th>P(X)</th></tr><tr><th>0</th><td>0.1</td><td>0.2</td><td>0.2</td><td>0.5</td></tr><tr><th>1</th><td>0</td><td>0.1</td><td>0.1</td><td>0.2</td></tr><tr><th>2</th><td>0.1</td><td>0.2</td><td>0</td><td>0.3</td></tr><tr><th>P(Y)</th><td>0.2</td><td>0.5</td><td>0.3</td><td>1</td></tr></table></div><p><b>(b)</b> غير مستقلين: <bdi>P(X=1, Y=0) = 0</bdi> بينما <bdi>0.2 × 0.2 = 0.04</bdi>.</p><p><b>(c)</b> التقاطع <bdi>0.1</bdi>، والاتحاد <bdi>0.2 + 0.5 − 0.1 = 0.6</bdi>.</p><p><b>(d)</b> <bdi>P(X &lt; 1 | Y &gt; 1) = P(X=0, Y=2) / P(Y=2) = 0.2 / 0.3 = 2/3</bdi>. و<bdi>E[X | Y=2] = (0 × 0.2 + 1 × 0.1 + 2 × 0) / 0.3 = 1/3</bdi>.</p></div></details>
+    <details class="sol"><summary>تمرين 3: إيجاد p</summary><div><p><b>(a)</b> <bdi>2p + 1/6 + 1/6 = 1</bdi>، إذن <bdi>p = 1/3</bdi>.</p><p><b>(b)</b> قانون X: <bdi>1/3, 1/3, 1/3</bdi>. وقانون Y: <bdi>5/6, 1/6</bdi>. غير مستقلين: <bdi>P(X=0, Y=1) = 0 ≠ 1/18</bdi>.</p><p><b>(c)</b> <bdi>E[X] = 0</bdi>. <b>(d)</b> Y متغير Bernoulli بـ <bdi>p = 1/6</bdi>: <bdi>E[Y] = 1/6</bdi> و<bdi>Var(Y) = 5/36</bdi>.</p><p><b>(e)</b> إذا كان <bdi>X = 0</bdi> فإن <bdi>Y = 0</bdi> حتمًا، إذن <bdi>E[Y | X=0] = 0</bdi>.</p><p><b>(f)</b> <bdi>U = XY</bdi> لا تكون غير معدومة إلا إذا <bdi>X = 1</bdi> و<bdi>Y = 1</bdi>: <bdi>P(U = 0) = 1 − 1/6 = 5/6</bdi>.</p></div></details>
+    <p>التمرينان 4 و5 هما نفسهما في السلسلة 3: <a href="#td3">الحل هناك</a>، مع التنبيه إلى أن كثافة التمرين 4 غير صحيحة كما كُتبت.</p>
+  </section>
+  <section class="band quiz" data-quiz="7"></section>
+</main>
+
+<footer class="foot"><p>كل القيم تُحسب مباشرة في متصفحك. نتائج «التجربة» عشوائية فعلًا، فتتغير قليلًا كل مرة.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../lang.js"></script>
+<script src="lib.js"></script>
+<script src="prob.js"></script>
+<script src="kit.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

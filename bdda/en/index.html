@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Advanced Databases through simulation</title>
+<meta name="description" content="Interactive explanation of the Advanced Databases course: advanced SQL, functions, procedures and triggers in PostgreSQL, NoSQL and CAP, MongoDB, distributed databases and the cloud. It has an SQL lab and a MongoDB lab with instant correction, 3D simulations and questions. Interactive advanced databases course with a live SQL and MongoDB playground, simulations and quizzes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">BDDA in simulations</a><nav class="scroll" id="nav" aria-label="Lessons"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>Every query is a sieve</h1>
+      <p>Twenty grades from the TD2 tables go in, only those that meet the condition get through, then they are grouped by student. Move the condition and watch what happens before the result appears.</p>
+      <a class="start" href="#ch1">Start with lesson 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>Seven lessons and two labs</h2>
+    <p>In every lesson: the idea in simple terms, then a simulation you try on the course’s own tables, then questions with instant correction.</p>
+    <div id="toc"></div>
+    <div class="ask">
+      <div><b><a href="#sql-lab">SQL lab</a></b>All the TP1 and TP2 (that is, TD2) questions on a real database inside the page.</div>
+      <div><b><a href="#mongo-lab">MongoDB lab</a></b>All the TP4 questions, from insertion to aggregation, with instant correction.</div>
+      <div><b><a href="#tp3">TP3 solved</a></b>The five procedures, corrected, running on the TP2 tables.</div>
+      <div><b><a href="#project">The mini project</a></b>The full library in PostgreSQL, with a demo and defence questions.</div>
+      <div><b><a href="#td45">TD4 and TD5</a></b>Embed or Reference? Seven cases where you make the call yourself.</div>
+    </div>
+  </section>
+  <section class="band tint">
+    <h2>From SQL to MongoDB in one table</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Idea</th><th>SQL</th><th>MongoDB</th></tr></thead><tbody>
+      <tr><td><b>From where?</b></td><td><code>FROM students</code></td><td><code>db.students</code></td></tr>
+      <tr><td><b>Which rows?</b></td><td><code>WHERE age &gt; 22</code></td><td><code>find({ age: { $gt: 22 } })</code></td></tr>
+      <tr><td><b>Which columns?</b></td><td><code>SELECT name</code></td><td><code>find({…}, { name: 1 })</code></td></tr>
+      <tr><td><b>Grouping</b></td><td><code>GROUP BY dep</code></td><td><code>{ $group: { _id: "$dep" } }</code></td></tr>
+      <tr><td><b>Condition on groups</b></td><td><code>HAVING AVG(g) &gt; 14</code></td><td><code>$match after $group</code></td></tr>
+      <tr><td><b>Joining</b></td><td><code>JOIN … ON</code></td><td>Embedding in the document, or <code>$lookup</code></td></tr>
+      <tr><td><b>Unit of atomicity</b></td><td>The transaction <code>BEGIN … COMMIT</code></td><td>A single document</td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>Lesson 1</p><h1>Database fundamentals</h1><p dir="ltr">Introduction to Databases</p></header>
+  <section class="band">
+    <h2>A table is a promise, and constraints guard it</h2>
+    <p>A relation is a table, and a row (tuple) is one fact. The <b>Schema</b> is the structure, and the <b>instance</b> is the content right now. Three rules make data trustworthy: the primary key is unique and not NULL, a foreign key points to an existing row, and values stay within their domain.</p>
+    <p class="try">Try it: attempt to break each rule, and read the PostgreSQL message. These are the messages you will see in TP.</p>
+    <div class="sim" data-sim="keys"></div>
+  </section>
+  <section class="band tint">
+    <h2>Relational algebra: the meaning of a query</h2>
+    <p>SQL says what you want, and the algebra says precisely what it means. There are only eight operations, and every query is a combination of them. TD2 asks you for both.</p>
+    <p class="try">Try it: go through all the operations, and notice which rows remain from each table.</p>
+    <div class="sim" data-sim="algebra"></div>
+  </section>
+  <section class="band">
+    <h2>Which database for which problem? (TD1)</h2>
+    <p>Do not start with “which database is popular?”, but with: what shape is the data? How is it read and written? And what guarantees are required?</p>
+    <p class="try">Try it: the six cases of TD1. If you get one wrong, you will find a question that points you in the right direction.</p>
+    <div class="sim" data-sim="pick"></div>
+    <details><summary>Exam answer: how to choose a DBMS</summary><div dir="ltr"><p>The choice follows the <b>dominant requirement</b>: strong transactions and structured relationships → relational; flexible and evolving structures → document; complex relationship traversal → graph; very high write rate with known access patterns → wide-column. Large files go to object storage, with their metadata in the database. Using several databases in one system is called <b>polyglot persistence</b>; each extra system adds synchronisation and operational cost.</p></div></details>
+  </section>
+  <section class="band tint">
+    <h2>ACID: what if the server went down right now?</h2>
+    <p>Sara transfers 5,000 DZD to Amine. That is two updates, and they must be a single operation. Each letter of ACID prevents a different disaster.</p>
+    <p class="try">Try it: remove the protection from each property, and see where the money goes.</p>
+    <div class="sim" data-sim="acid"></div>
+    <div class="two"><div><h3>The path of a query</h3><p>Parse, then Validate, then Optimize, then Execute, then Return. The <code>EXPLAIN</code> command shows you the plan the optimizer chose: an index or a full table scan.</p></div><div><h3>The three levels</h3><p>External (what each user sees), Conceptual (the full schema), and Internal (storage). Adding an index does not change the application: this is <b>physical independence</b>.</p></div></div>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>Lesson 2</p><h1>Advanced SQL</h1><p dir="ltr">Advanced SQL, part 1</p></header>
+  <section class="band">
+    <h2>A query is not executed in the order you write it</h2>
+    <p>We write SELECT first, but it is executed fifth. Once you understand the order <code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</code>, most SQL mistakes disappear.</p>
+    <p class="try">Try it: raise WHERE to 10 and see how the Algorithms average changes from 12.33 to 14. Then change HAVING.</p>
+    <div class="sim" data-sim="order"></div>
+    <p class="warn"><b>The most common mistake:</b> <code>WHERE AVG(Grade) &gt; 14</code>. PostgreSQL answers: <code>aggregate functions are not allowed in WHERE</code>. At the WHERE step no group exists yet.</p>
+  </section>
+  <section class="band tint">
+    <h2>JOIN: who stays and who disappears?</h2>
+    <p>The question that decides the join type: what do I do with a row that has no partner?</p>
+    <p class="try">Try it: LEFT with “number of students per department”, and compare the two columns at Biology. (I added student 111 with no department to show the RIGHT case.)</p>
+    <div class="sim" data-sim="joins"></div>
+  </section>
+  <section class="band">
+    <h2>Window functions: rank without losing rows</h2>
+    <p>GROUP BY squeezes each group into one row. <code>OVER (PARTITION BY …)</code>, on the other hand, adds a value to every row, and all the rows remain.</p>
+    <p class="try">Try it: type your own grades, and set <span dir="ltr">rnk ≤ 2</span>. How many students come out with each function?</p>
+    <div class="sim" data-sim="win"></div>
+  </section>
+  <section class="band tint">
+    <h2>“In all the courses”: NOT EXISTS twice</h2>
+    <p>SQL does not know “for all”, but it does know “there is no”. So we say: a student for whom <b>there is no</b> course in which <b>there is no</b> enrollment of theirs. This is relational division.</p>
+    <p class="try">Try it: go through the students one by one, then choose Biology, which offers no course.</p>
+    <div class="sim" data-sim="divi"></div>
+    <details><summary>Exam answer: IN, EXISTS, JOIN</summary><div dir="ltr"><p><b>JOIN</b> when columns of both tables are needed; it may return an outer row several times. <b>EXISTS</b> when only the existence of a related row matters; it never multiplies rows. <b>IN</b> tests membership in a set of values. A <b>correlated subquery</b> refers to the current row of the outer query, so conceptually it is evaluated for each outer row.</p></div></details>
+  </section>
+  <section class="band" id="sql-lab">
+    <h2>SQL lab: TP1 and TP2 on a real database</h2>
+    <p>Start with TP1 if you are revising from scratch: 18 questions on the university and the library. Then TP2 (which is TD2) on the tables of the <code>TD2_Practical_Tables.sql</code> file itself. The TP1 sheet gives no data, so I wrote sample rows for it. Write your query, and its result will be compared with the result of the official solution, whatever your approach.</p>
+    <div class="sim" data-sim="sqllab"></div>
+    <p>The engine here is SQLite, which is very close to PostgreSQL for these questions. It does not know ANY, ALL or stored functions.</p>
+    <p class="warn"><b>Watch out in the slides:</b> three examples are written correctly but return <b>0 rows</b> on the lesson data: INTERSECT between C02 and C03, “enrolled in all the courses”, and “with no enrollment at all”. Do not assume you made a mistake.</p>
+  </section>
+  <section class="band tint quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>Lesson 3</p><h1>Functions, procedures and Triggers</h1><p dir="ltr">Functions, Procedures and Triggers in PL/pgSQL</p></header>
+  <section class="band">
+    <h2>Run the program line by line</h2>
+    <p>The easiest way to understand PL/pgSQL is to watch the variables change. The programs here are the ones from the lesson, and I have tested all of them on PostgreSQL 16.</p>
+    <p class="try">Try it: credits_earned for student 5, then update_grade with a grade of 25, then register_student for a student who is already enrolled.</p>
+    <div class="sim" data-sim="plsql"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Comparison</th><th>Function</th><th>Procedure</th></tr></thead><tbody>
+      <tr><td><b>Call</b></td><td><code>SELECT f(…)</code> or inside a query</td><td><code>CALL p(…)</code> only</td></tr>
+      <tr><td><b>Result</b></td><td>A value or a table (RETURNS TABLE)</td><td>Nothing, or values through INOUT</td></tr>
+      <tr><td><b>COMMIT inside</b></td><td>No</td><td>Yes, if the CALL is not inside a BEGIN</td></tr>
+      <tr><td><b>Purpose</b></td><td>To compute</td><td>To act: it changes data</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>Trigger: nobody calls it</h2>
+    <p>It is a function fired by the event itself. <b>BEFORE</b> sees NEW before the write, so it can reject or modify it, and <b>AFTER</b> records what happened.</p>
+    <p class="try">Try it: a grade of 25 with BEFORE enabled, then disabled. Then “all of C01” and count the audit rows.</p>
+    <div class="sim" data-sim="trig"></div>
+    <p>Slide 50 gives only the function, without the table and without <code>CREATE TRIGGER</code>. Here is the complete example:</p>
+    <div class="code" data-code="trigger"></div>
+  </section>
+  <section class="band">
+    <h2>Why is IF not enough?</h2>
+    <p>TD3 question: what happens if two transactions enroll the same student in the same course at the same moment?</p>
+    <div class="sim" data-sim="race"></div>
+  </section>
+  <section class="band tint" id="td3">
+    <h2>The explanation questions of TD3</h2>
+    <dl class="qa">
+      <dt>Why is GetStudent a function?</dt><dd>Because it reads and computes and changes nothing, and its result is a table used in FROM.</dd>
+      <dt>What is the role of LEFT JOIN in GetDepartment?</dt><dd>It keeps the student who has no enrollment. With it we use COUNT(e.Grade), not COUNT(*).</dd>
+      <dt>Why do we need a constraint as well as a duplicate check?</dt><dd>Because two concurrent transactions can both pass the check, and only the constraint rejects the second.</dd>
+      <dt>How is TransferStudent atomic?</dt><dd>Every CALL is inside a transaction. If an exception occurs, everything it did is cancelled, and <code>FOR UPDATE</code> locks the student’s row between the check and the update.</dd>
+      <dt>How does it return the number of rows?</dt><dd>With an INOUT parameter and <code>GET DIAGNOSTICS p_updated = ROW_COUNT</code>.</dd>
+      <dt>NULL or an error for a student who does not exist?</dt><dd>NULL if a missing value is normal, and RAISE EXCEPTION if the call itself is a mistake.</dd>
+    </dl>
+    <h3>Errors in the official correction, which I confirmed by running it</h3>
+    <ul class="fix">
+      <li><b>UpdateEnrollmentGrade may change two rows.</b> On the TD2 tables, student 101 is enrolled in DB01 in two years, so the procedure changed both grades at once. The key there includes the year and the semester, so both must be added to WHERE.</li>
+      <li><b>RegisterStudent fails on the TD2 tables:</b> <span dir="ltr">null value in column "academicyear"</span>. The TD3 schema is simpler than the TD2 schema, so create its tables before trying it.</li>
+      <li><b>DepartmentID is a number in TD3 and text in TD2</b> (such as D01), so the call <span dir="ltr">GetDepartment(2)</span> does not work on the TD2 tables.</li>
+      <li><b>Three names for the same function:</b> the one asked for is GetDepartment, the one defined is GetDepartmentPerforman, and the one called is GetDepartmentPerformance.</li>
+      <li><b>Slide 31:</b> it says that <span dir="ltr">CALL update_grade(4, 'C01', 15)</span> succeeds. On the original data it returns: Student 4 is not enrolled in C01. It succeeds only after the registration example on slide 29.</li>
+    </ul>
+  </section>
+  <section class="band" id="tp3">
+    <h2>TP3 solved: it runs on the TP2 tables</h2>
+    <p>The TP3 sheet is the same as TD3. The official solutions were written for a simpler schema, so they do not work as they are on the tables you created in TP2. These are corrected versions; I ran all of them on PostgreSQL 16 with <code>TD2_Practical_Tables.sql</code>, and the results written in the comments are real results.</p>
+    <details class="sol"><summary>1.1 <bdi dir="ltr">GetStudent</bdi></summary><div><p>Student 101 has 4 enrollments but 3 courses, because they retook DB01. Hence <code>COUNT(DISTINCT e.CourseID)</code>. Student 104, with no enrollment, still appears thanks to LEFT JOIN, with a NULL average.</p><div class="code" data-code="tp3a"></div></div></details>
+    <details class="sol"><summary>1.2 <bdi dir="ltr">UpdateEnrollmentGrade</bdi></summary><div><p>The primary key has four columns, so all of them must be in WHERE to guarantee a single row. Thanks to DEFAULT, the call stays as it is on the sheet.</p><div class="code" data-code="tp3b"></div></div></details>
+    <details class="sol"><summary>2.1 <bdi dir="ltr">GetDepartment</bdi></summary><div><p>A single query, so <code>LANGUAGE sql</code> is enough. A NULL grade is not counted as a fail, because <code>NULL &lt; 10</code> is not TRUE.</p><div class="code" data-code="tp3c"></div></div></details>
+    <details class="sol"><summary>2.2 <bdi dir="ltr">RegisterStudent</bdi></summary><div><p>We do not check for duplicates with IF; instead we let the primary key reject, then we catch the error. That way it stays correct even with two transactions at the same moment.</p><div class="code" data-code="tp3d"></div></div></details>
+    <details class="sol"><summary>3 <bdi dir="ltr">TransferStudent</bdi></summary><div><p>A lock, then three checks, then an update, then the number of rows. Any exception cancels everything.</p><div class="code" data-code="tp3e"></div></div></details>
+  </section>
+  <section class="band tint" id="project">
+    <h2>The mini project: a library in PostgreSQL</h2>
+    <p class="warn"><b>Check the date:</b> the sheet says “<bdi dir="ltr">03-04 Jan <u>2026</u></bdi>”, and it most likely means 2027. What you have to deliver: the database, and a live demo.</p>
+    <p>This project is complete, with everything the sheet requires, and I ran all of it on PostgreSQL 16. But the sheet requires that <b>every member</b> can explain any line, so read the explanation, change the names and the data, and add your own idea before the demo.</p>
+    <div class="code" data-code="library" data-only="Copy the full project (tables and programs)"></div>
+    <h3>1. Tables and constraints</h3>
+    <p>The most important decision: a <b>book</b> (the title) is not the same as a <b>copy</b> (the one on the shelf). A loan links a member to a copy, not to a book. As for “is the copy available?”, we do not store it in a column; we derive it: there is no open loan for it.</p>
+    <div class="code" data-code="lib1"></div>
+    <p>The most important line is <code>one_open_loan</code>: a <b>partial</b> unique index that looks only at open loans. With it, a copy cannot be loaned twice, even if two staff members click at the same moment.</p>
+    <h3>2. Availability, loan and return</h3>
+    <div class="code" data-code="lib2"></div>
+    <h3>3. Registration: book, member and copies</h3>
+    <p>A book can have several authors, so we pass them as a <code>TEXT[]</code> array and loop over it with FOREACH. An existing author is not duplicated thanks to <code>ON CONFLICT DO NOTHING</code>. And if any line fails, the whole book is cancelled.</p>
+    <div class="code" data-code="lib3"></div>
+    <h3>4. Editing and extending</h3>
+    <p><code>COALESCE(p_title, title)</code> means: if no new value is given, keep the old one. Extending is refused for a loan that is returned or overdue.</p>
+    <div class="code" data-code="lib4"></div>
+    <h3>5. Search and reports</h3>
+    <p>The optional parameters in list_books: <code>p_category IS NULL OR …</code> means the condition disappears if it is not used, so a single function is enough to search by author, category or year.</p>
+    <div class="code" data-code="lib5"></div>
+    <h3>6. The live demo</h3>
+    <p>Run it <b>one command at a time</b>, because it contains deliberate errors that show the constraints are working.</p>
+    <div class="code" data-code="lib6"></div>
+    <details><summary>Questions you may be asked during the demo</summary><dl class="qa">
+      <dt>Why is the copy table separate from book?</dt><dd>One book has several copies, and we loan a specific copy. Otherwise we would repeat the title and the category with every copy.</dd>
+      <dt>Why book_author?</dt><dd>The relationship is N:M: a book with several authors, and an author with several books.</dd>
+      <dt>Why is there no available column?</dt><dd>Because it is derived from loan. If we stored it, it could contradict reality if we forgot to update it.</dd>
+      <dt>What if two staff members loan the same copy at once?</dt><dd>Both may see it as available, but the unique index accepts only one insert, and the second one gets: Copy is already on loan.</dd>
+      <dt>Why FOR UPDATE in extend_loan?</dt><dd>So that the copy cannot be returned between the check and the update.</dd>
+      <dt>Which are functions and which are procedures?</dt><dd>What reads and computes is a function (is_available, overdue_loans…), and what changes data is a procedure.</dd>
+      <dt>Where are the indexes, and why?</dt><dd>loan_member for a member’s history, and copy_book for a book’s copies. Foreign keys are not indexed automatically in PostgreSQL.</dd>
+      <dt>Why does the loan number sometimes skip?</dt><dd>Because a rejected insert still uses up an IDENTITY number. This is normal, since the number is for identification, not for counting.</dd>
+    </dl></details>
+  </section>
+  <section class="band quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>Lesson 4</p><h1>NoSQL and CAP</h1><p dir="ltr">NoSQL Databases</p></header>
+  <section class="band">
+    <h2>Why did it appear?</h2>
+    <p>Around 2009, the data of Google, Amazon and Facebook became too big, too fast and too varied for one server to hold: <b>Volume, Velocity and Variety</b>. Instead of a bigger server (scale-up), they chose more servers (scale-out), and paid the price: a flexible schema, fewer JOINs, and weaker consistency. The name means <b>Not Only SQL</b>, not “against SQL”.</p>
+    <h2>CAP: the network is down, so what do you choose?</h2>
+    <p>One computer in stock, and two copies of the database in Algiers and Oran. As long as the network is fine there is no problem. The dilemma only starts when it breaks.</p>
+    <p class="try">Try it: cut the network, buy from both sides, then repair it. Do this with CP and then with AP.</p>
+    <div class="sim" data-sim="cap"></div>
+    <p>The question that settles the choice: during the failure, <b>is a wrong answer worse, or no answer at all?</b> A bank balance is CP, and a like counter is AP. A good shop shows the stock with AP and checks it at payment with CP.</p>
+    <details><summary>Exam answer: CAP theorem, ACID vs BASE</summary><div dir="ltr"><p><b>CAP</b> (Brewer 2000, proven by Gilbert and Lynch 2002): a distributed system can guarantee only two of Consistency, Availability and Partition tolerance. Network partitions cannot be avoided, so P is mandatory and the real choice, <b>during a partition</b>, is between C and A.</p><p><b>ACID</b> gives priority to correctness: consistency is immediate and strict. <b>BASE</b> (Basically Available, Soft state, Eventually consistent) gives priority to availability: replicas may diverge briefly and converge when writes stop.</p></div></details>
+  </section>
+  <section class="band tint">
+    <h2>Four families, four questions</h2>
+    <p>Each family was built for one question that it answers faster than the others.</p>
+    <p class="try">Try it: switch the model and see which question became easy and which became impossible.</p>
+    <div class="sim" data-sim="models"></div>
+  </section>
+  <section class="band">
+    <h2>Graph: when the value is in the relationships</h2>
+    <p>Touch the scene to rotate it. Orange is the answer, and blue is what we passed through.</p>
+    <p class="try">Try it: increase the hops from 1 to 4, and compare the length of the SQL query with the Cypher query.</p>
+    <div class="sim" data-sim="graph"></div>
+  </section>
+  <section class="band tint quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>Lesson 5</p><h1>MongoDB and documents</h1><p dir="ltr">Document-Oriented Databases with MongoDB</p></header>
+  <section class="band">
+    <h2>Pipeline: stages that documents pass through</h2>
+    <p>Before you write, ask: <b>what does one row of my result represent?</b> If it is a student, do not use <code>$unwind</code>; if it is an enrollment (an element of the array), use it.</p>
+    <p class="try">Try it: compare the “common mistake” with the “correct way” for DB01, then the bad order with the good order.</p>
+    <div class="sim" data-sim="pipe"></div>
+  </section>
+  <section class="band tint" id="mongo-lab">
+    <h2>MongoDB lab: the TP4 shop</h2>
+    <p>Six customers, eight products and six orders, as in the Guide file. The questions here follow the order and numbering of the TP4 sheet, and each question starts from the data it needs, so do not be afraid to experiment.</p>
+    <div class="sim" data-sim="mongolab"></div>
+    <p>This is a small engine I wrote for this page, and it covers only the course commands. I compared its results with the official TP solutions and they matched.</p>
+    <p class="warn"><b>Watch out in TP:</b> the Guide file inserts customer 6 and products 307 and 308, then exercise 1 asks you to insert them again, so you get <code>E11000 duplicate key</code>. Delete them first or skip the question. Also the question on deleting <code>onSale</code>: the solution says modifiedCount: 5, but this field does not exist in the Guide data, so you will get 0. (In this lab I prepared the data so that neither problem appears.)</p>
+    <details><summary>TP4 questions answered in one sentence</summary><dl class="qa"><dt>Why is there no separate collection for addresses? (1.5)</dt><dd>An address belongs to one customer and is always shown with them, so one read gives both.</dd><dt>What happens with <code>$set</code> on a field that does not exist? (3.3)</dt><dd>The field is created.</dd><dt>Why do we copy the price into the order? (4.3)</dt><dd>A product’s price changes, and the order keeps what the customer actually paid.</dd><dt>How do I find the address in Compass? (1.4)</dt><dd>The shop database, then customers, then open a document: the address field is of type Object.</dd></dl></details>
+  </section>
+  <section class="band" id="td45">
+    <h2>Embed or Reference? (TD4 and TD5)</h2>
+    <p>Embed what is <b>bounded and read with its parent</b>. Use a reference for what grows without limit, is updated on its own, or is shared by many. And if you display a name from another document on every read, copy that name along with the reference.</p>
+    <p class="try">Try it: 21 decisions from the seven cases. Read the count before you decide.</p>
+    <div class="sim" data-sim="embed"></div>
+  </section>
+  <section class="band tint">
+    <h2>When does a document blow up?</h2>
+    <p>The document limit is 16 MB, but performance degrades long before that. Calculate before you embed.</p>
+    <p class="try">Try it: the sensor readings reach about 6.5 MB after 90 days, as in the TD5 solution.</p>
+    <div class="sim" data-sim="size"></div>
+  </section>
+  <section class="band">
+    <h2>Two customers and one seat: 12A</h2>
+    <p>In MongoDB, an operation on <b>a single document</b> is atomic. Good modelling puts data that changes together in the same document, so you can often do without transactions.</p>
+    <div class="sim" data-sim="seat"></div>
+    <details><summary>Extra questions from TD4 and TD5 with short answers</summary><dl class="qa">
+      <dt>Where is the price paid stored?</dt><dd>In the order line (lines.unitPrice). A product’s price changes, and what was paid is a historical fact.</dd>
+      <dt>What does renaming an author cost if we copied the name into the articles?</dt><dd>Update the author, then updateMany on about 150 articles. That is acceptable because it is rare, while reads are very frequent.</dd>
+      <dt>Why does Prescription not need an _id?</dt><dd>Because _id is mandatory for top-level documents only, and a prescription is only read together with its consultation.</dd>
+      <dt>Employees, managers and engineers: how many collections?</dt><dd>One, with a type field. No query separates them. And a PhD student who teaches needs a roles array, not a single value.</dd>
+      <dt>Why not count the free seats on every search?</dt><dd>We store freeSeats in the flight, and update it with $inc in the same updateOne that books the seat.</dd>
+      <dt>How do we delete readings after 90 days?</dt><dd>A TTL index: <code>createIndex({ timestamp: 1 }, { expireAfterSeconds: 7776000 })</code>.</dd>
+      <dt>Why does $merge not duplicate the hourly totals?</dt><dd>Because _id is { sensorId, hour }, so running it again replaces the document instead of adding another.</dd>
+    </dl></details>
+    <h3>Two problems in the slides</h3>
+    <ul class="fix">
+      <li><b>RegisterStudent (slide 79) is rejected by the validator itself.</b> Slide 65 makes academicYear and semester mandatory in every enrollment, and the <code>$push</code> command does not set them. Add them.</li>
+      <li><b>TransferStudent (slide 80)</b> increases nbStudents in the new department and does not decrease it in the old one, so the count becomes wrong. Add <code>$inc: { nbStudents: -1 }</code> for the old department in the same transaction.</li>
+    </ul>
+  </section>
+  <section class="band tint quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>Lesson 6</p><h1>Distributed databases</h1><p dir="ltr">Distributed Databases</p></header>
+  <section class="band">
+    <h2>Split the table without losing a row</h2>
+    <p>A distributed database means <b>one</b> logical schema with data on several sites. A correct fragmentation satisfies three rules: completeness, reconstruction, and disjointness.</p>
+    <p class="try">Try it: add a student from the Physics department and see where she goes. Then remove the key from the vertical fragment.</p>
+    <div class="sim" data-sim="frag"></div>
+    <p>COURSE is small, read everywhere and rarely changes, so we copy it in full to every site. What is updated often we do not replicate, because every write would be multiplied.</p>
+  </section>
+  <section class="band tint">
+    <h2>Shard key: a decision that is hard to undo</h2>
+    <p>480 enrollments on several servers. A good key has many values, spreads the writes, and is used by the most frequent queries.</p>
+    <p class="try">Try it: the four keys, and watch the orange part (this year’s writes).</p>
+    <div class="sim" data-sim="shard"></div>
+  </section>
+  <section class="band">
+    <h2>Add a server without moving everything</h2>
+    <p>With <code>hash(key) mod n</code>, changing n changes the location of most keys. The ring solves this: the new server takes only its own slice.</p>
+    <p class="try">Try it: add a server with both methods and compare the percentage. The raised balls are the keys that moved.</p>
+    <div class="sim" data-sim="ring"></div>
+  </section>
+  <section class="band tint">
+    <h2>Replication: does COMMIT wait?</h2>
+    <p>This is the central question in replication. Synchronous: it waits for the replica. Asynchronous: it does not wait.</p>
+    <p class="try">Try it: the six scenarios, especially “the primary dies” with each type.</p>
+    <div class="sim" data-sim="repl"></div>
+  </section>
+  <section class="band">
+    <h2>Quorum: ask enough of them, not all</h2>
+    <p>If <span dir="ltr"><b>R + W &gt; N</b></span>, the read set and the write set must share at least one replica, and that one holds the latest value.</p>
+    <p class="try">Try it: W = 1 and R = 1, and repeat the read several times. Then W = 2 and R = 2, and fail a replica.</p>
+    <div class="sim" data-sim="quorum"></div>
+  </section>
+  <section class="band tint">
+    <h2>2PC: all or nothing, across the network</h2>
+    <p>Moving Lina from Networks to Computer Science is a delete on one site and an insert on another. Neither site can decide alone, so a coordinator asks first and then decides.</p>
+    <p class="try">Try it: “The coordinator dies after the vote”. Why can the two sites do nothing?</p>
+    <div class="sim" data-sim="tpc"></div>
+    <details><summary>Exam answer: PACELC and 2PC blocking</summary><div dir="ltr"><p><b>PACELC</b>: if there is a Partition, choose Availability or Consistency; Else (normal operation), choose Latency or Consistency. A synchronous PostgreSQL standby is PC/EC; Cassandra with default settings is PA/EL.</p><p><b>2PC is a blocking protocol</b>: after voting YES a participant has promised to commit. If the coordinator fails before sending its decision, the participant is <b>in doubt</b>: it can neither commit nor roll back alone, and it keeps its locks until the coordinator recovers and reads its log.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>Lesson 7</p><h1>Databases in the cloud</h1><p dir="ltr">Databases in the Cloud</p></header>
+  <section class="band">
+    <h2>What do you rent, and what stays your job?</h2>
+    <p>The cloud moves the work and part of the risk to the provider; it does not remove them. NIST defines it by five characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, and measured service (pay per use).</p>
+    <p class="try">Try it: move from On-premises to SaaS and follow the orange layers (your responsibility).</p>
+    <div class="sim" data-sim="layers"></div>
+  </section>
+  <section class="band tint">
+    <h2>10:42, a DELETE with no WHERE</h2>
+    <p>A daily backup alone is not enough. <b>Point-in-time recovery</b> restores the last snapshot and then replays the log up to the second you choose.</p>
+    <p class="try">Try it: move the time until you find the last good moment, then try without the log.</p>
+    <div class="sim" data-sim="pitr"></div>
+    <div class="two"><div><h3>Standby</h3><p>A <b>synchronous</b> copy in a second zone. It serves no reads, and takes over from the primary on failure without losing data.</p></div><div><h3>Read replica</h3><p>An <b>asynchronous</b> read-only copy, excellent for results day. But it may show an old grade for a few seconds after a correction.</p></div></div>
+  </section>
+  <section class="band">
+    <h2>Who can read what?</h2>
+    <p>Three protections inside the database: a limited role for each application, Row-level security, and updates through a procedure only.</p>
+    <p class="try">Try it: every role with every command. The messages are the real PostgreSQL messages.</p>
+    <div class="sim" data-sim="rls"></div>
+    <p class="warn"><b>A gap between slides 29 and 30:</b> after <code>ENABLE ROW LEVEL SECURITY</code>, app_reader (and teacher_app in solution 4) sees no row of enrollment, because the only policy is for student_portal. I tried it: 0 rows with no error. The fix: <code>CREATE POLICY staff_read ON enrollment FOR SELECT TO app_reader, teacher_app USING (true);</code></p>
+  </section>
+  <section class="band tint">
+    <h2>Audit this configuration</h2>
+    <p>Exercise 5 of the lesson: a bad configuration, and six things that could happen tomorrow.</p>
+    <div class="sim" data-sim="audit"></div>
+    <details><summary>Exam answer: shared responsibility</summary><div dir="ltr"><p>The provider is responsible for security <b>of</b> the cloud: buildings, hardware, network, virtualisation and, in PaaS, the operating system and the DBMS. The customer is responsible for security <b>in</b> the cloud: data, accounts, access rights, network rules and configuration. In every service model, the data and who may access it remain the customer’s responsibility.</p></div></details>
+    <p>The law is also part of security: grades are personal data, and in Algeria they are protected by law 18-07 (and its authority, ANPDP). Choosing the region is the institution’s decision, not the database administrator’s alone.</p>
+  </section>
+  <section class="band quiz" data-quiz="7"></section>
+</main>
+
+<footer class="foot"><p>Built from the BDDA lectures, TDs and TPs of 2026-2027. The programs were tested on PostgreSQL 16; the explanations and simulations are added for revision.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lang.js"></script>
+<script src="lib.js"></script>
+<script src="kit.js"></script>
+<script src="db.js"></script>
+<script src="../code.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Probability through simulation</title>
+<meta name="description" content="Interactive probability theory course with simulations, solved exercises and quizzes: σ-algebra and measure, conditional probability and Bayes, discrete and continuous random variables, Binomial, Poisson and Geometric, Uniform, Exponential and Normal, pairs of variables and covariance. Simulations and 3D scenes, detailed exercise solutions, and questions with instant feedback.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">Probability through simulation</a><nav class="scroll" id="nav" aria-label="Lessons"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>One ball is chaos, a thousand balls are a law</h1>
+      <p>Nobody knows where the next ball will land. But the shape of the pile is known before we even start. That is the whole science of probability: we do not predict the outcome, we know its distribution.</p>
+      <a class="start" href="#ch1">Start with lesson 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>Seven lessons</h2>
+    <p>In every lesson: the idea in simple terms, then a simulation you can play with on the lesson examples, then exercises with instant feedback. Problem sets 3 and 4 are solved in detail.</p>
+    <div id="toc"></div>
+    <p><a href="#td3">Solutions to problem set 3</a> · <a href="#td4">Solutions to problem set 4</a></p>
+  </section>
+  <section class="band tint">
+    <h2>Which distribution should I choose?</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Distribution</th><th>Formula</th><th>E</th><th>Var</th></tr></thead><tbody>
+      <tr><td><b>Success or failure, just once</b></td><td>Bernoulli</td><td><span class="m">P(1)=p</span></td><td><span class="m">p</span></td><td><span class="m">p(1-p)</span></td></tr>
+      <tr><td><b>How many successes in n trials?</b></td><td>Binomial</td><td><span class="m">\binom nk p^k(1-p)^{n-k}</span></td><td><span class="m">np</span></td><td><span class="m">np(1-p)</span></td></tr>
+      <tr><td><b>How many rare events in a period?</b></td><td>Poisson</td><td><span class="m">\frac{\lambda^k}{k!}e^{-\lambda}</span></td><td><span class="m">\lambda</span></td><td><span class="m">\lambda</span></td></tr>
+      <tr><td><b>On which trial is the first success?</b></td><td>Geometric</td><td><span class="m">p(1-p)^{k-1}</span></td><td><span class="m">\frac1p</span></td><td><span class="m">\frac{1-p}{p^2}</span></td></tr>
+      <tr><td><b>Any instant between a and b is equally likely</b></td><td>Uniform</td><td><span class="m">f=\frac1{b-a}</span></td><td><span class="m">\frac{a+b}2</span></td><td><span class="m">\frac{(b-a)^2}{12}</span></td></tr>
+      <tr><td><b>How long until the next event?</b></td><td>Exponential</td><td><span class="m">f=\lambda e^{-\lambda x}</span></td><td><span class="m">\frac1\lambda</span></td><td><span class="m">\frac1{\lambda^2}</span></td></tr>
+      <tr><td><b>A sum of many small effects</b></td><td>Normal</td><td><span class="m">\frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-m)^2}{2\sigma^2}}</span></td><td><span class="m">m</span></td><td><span class="m">\sigma^2</span></td></tr>
+    </tbody></table></div>
+    <p>The slides do not give E and Var for the four discrete distributions. I added them because exercises often ask for them.</p>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>Lesson 1</p><h1>Sets and measure</h1><p dir="ltr">Basic Set Theory</p></header>
+  <section class="band">
+    <h2>Set operations</h2>
+    <p>Every event is a set, so the language of probability is the language of sets: “or” is the union, “and” is the intersection, and “did not occur” is the complement.</p>
+    <p class="try">Try it: change the elements of A and B (die faces) and switch the operation. Check De Morgan’s two laws yourself.</p>
+    <div class="sim" data-sim="venn"></div>
+    <p>The <b>power set</b> <span class="m">\mathcal P(E)</span> contains all the subsets, including ∅ and E itself. If E has n elements, it has <span class="m">2^n</span> subsets, because each element is either in or out.</p>
+  </section>
+  <section class="band tint">
+    <h2>σ-algebra: the questions you are allowed to ask</h2>
+    <p>It is a family of subsets to each of which we can assign a measure. It must satisfy three conditions, and they make sense: if you can ask “did A occur?”, then you must be able to ask “did A not occur?” and “did A or B occur?”.</p>
+    <ol class="rules"><li><span class="m">E\in\mathcal A</span></li><li><span class="m">A\in\mathcal A\Rightarrow\overline A\in\mathcal A</span></li><li><span class="m">A_i\in\mathcal A\Rightarrow\bigcup_i A_i\in\mathcal A</span> (countable family)</li></ol>
+    <p class="try">Try it: tap the subsets to build a family. When a rule breaks, you will see which one. Then press “Generate” to complete it into the smallest σ-algebra containing it.</p>
+    <div class="sim" data-sim="power"></div>
+    <p>The pair <span class="m">(E,\mathcal A)</span> is called a <b>measurable space</b>. On the real numbers we use the <b>Borel σ-algebra</b> <span class="m">\mathcal B(\mathbb R)</span>, the one generated by all open sets.</p>
+    <details><summary>Exam answer: σ-algebra and measure</summary><div dir="ltr"><p>A family 𝒜 ⊆ 𝒫(E) is a <b>σ-algebra</b> if E ∈ 𝒜, it is closed under complement, and it is closed under countable unions.</p><p>A <b>positive measure</b> m on (E, 𝒜) satisfies m(∅) = 0 and, for pairwise disjoint sets, m(∪Aᵢ) = Σ m(Aᵢ). The σ-algebra <b>generated by G</b> is the intersection of all σ-algebras containing G, i.e. the smallest one.</p></div></details>
+  </section>
+  <section class="band">
+    <h2>Measure: how much does each subset “weigh”?</h2>
+    <p>A measure gives each set a nonnegative number, under two conditions: <span class="m">m(\varnothing)=0</span>, and the measure of disjoint pieces is the sum of their measures. <b>Lebesgue–Stieltjes</b> builds a measure from any increasing, right-continuous function f:</p>
+    <div class="eqs"><div class="m">m(]a,b])=f(b)-f(a)</div><div class="m">m(]a,b[)=f(b^-)-f(a)</div><div class="m">m([a,b])=f(b)-f(a^-)</div><div class="m">m([a,b[)=f(b^-)-f(a^-)</div><div class="m">m(\{a\})=f(a)-f(a^-)</div></div>
+    <p class="try">Try it: with “Two coins”, set a = b = 1 and close both ends to measure a point. Then repeat with f(x) = x.</p>
+    <div class="sim" data-sim="ls"></div>
+    <p>Two special cases: <span class="m">f(x)=x</span> gives the <b>Lebesgue</b> measure, which is length, and a step at 0 gives the <b>Dirac</b> measure: it equals 1 if the set contains 0, and 0 otherwise. Later, f will become the distribution function F, and the measure will be probability.</p>
+    <p class="warn"><b>Error on slide 12:</b> it says “If f is <u>discontinuous</u> at a, then m({a}) = 0”. The correct word is <b>continuous</b>. If f is discontinuous at a, the measure of the point is the size of the jump, which is greater than 0.</p>
+  </section>
+  <section class="band tint quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>Lesson 2</p><h1>Probability space and Bayes</h1><p dir="ltr">Finite Probability Spaces</p></header>
+  <section class="band">
+    <h2>If all cases are equally likely, just count</h2>
+    <p><b>Ω</b> is the set of all possible outcomes, and an event is a subset of it. Probability is a measure with total mass 1. When the outcomes are equally likely: <span class="m">P(A)=\frac{|A|}{|\Omega|}</span>.</p>
+    <div class="eqs"><div class="m">P(\overline A)=1-P(A)</div><div class="m">P(A\cup B)=P(A)+P(B)-P(A\cap B)</div><div class="m">A\subset B\Rightarrow P(A)\le P(B)</div></div>
+    <p class="try">Try it: 12 parts, 4 of them defective, and we draw 2. Each square is one possible pair. Compare the calculation with the experiment.</p>
+    <div class="sim" data-sim="count"></div>
+  </section>
+  <section class="band tint">
+    <h2>Conditional probability: information shrinks the world</h2>
+    <div class="m">P(A\mid B)=\frac{P(A\cap B)}{P(B)},\qquad P(B)>0</div>
+    <p>If we know that B occurred, nothing outside it matters any more. <b>Independence</b> means the information changes nothing: <span class="m">P(A\cap B)=P(A)P(B)</span>, that is, <span class="m">P(A\mid B)=P(A)</span>.</p>
+    <p class="try">Try it: choose “B occurred” and watch the squares go dark. Then try “Two independent events” and choose it again.</p>
+    <div class="sim" data-sim="cond"></div>
+    <p>Do not confuse <b>independent</b> with <b>incompatible</b> (mutually exclusive). Incompatible events never occur together, so if one occurs the other is impossible: that is extreme dependence, not independence.</p>
+  </section>
+  <section class="band">
+    <h2>Bayes: from the effect back to the cause</h2>
+    <p>We know the defect rate of each machine, and we want the reverse: the part is defective, so which machine made it? We split Ω into disjoint cases <span class="m">A_k</span> that cover everything:</p>
+    <div class="eqs"><div class="m">P(A)=\sum_k P(A\mid A_k)P(A_k)</div><div class="m">P(A_k\mid A)=\frac{P(A\mid A_k)P(A_k)}{\sum_i P(A\mid A_i)P(A_i)}</div></div>
+    <p class="try">Try it: the width of a column is the share of the machine, and the height of the shading is its defect rate, so the area is their product. Then try “Medical test”: why are most people who test positive healthy?</p>
+    <div class="sim" data-sim="bayes"></div>
+    <details><summary>Exam answer: Total probability and Bayes</summary><p dir="ltr">If (Aₖ) is a partition of Ω with P(Aₖ) &gt; 0, then P(A) = Σ P(A|Aₖ)P(Aₖ). If moreover P(A) &gt; 0, <b>Bayes’ theorem</b> gives P(Aₖ|A) = P(A|Aₖ)P(Aₖ) / Σ P(A|Aᵢ)P(Aᵢ): it updates the prior P(Aₖ) into the posterior P(Aₖ|A) after observing A.</p></details>
+  </section>
+  <section class="band tint">
+    <h2>Watch out in the lesson 2 slides</h2>
+    <ul class="fix"><li><b>Factory example:</b> the text gives defect rates of 5%, 4% and 2%, but the solution uses 4%, 2% and 2%. With the numbers from the text: <bdi>P(D) = 0.0345</bdi>, <bdi>P(A|D) = 0.362</bdi>, <bdi>P(B|D) = 0.406</bdi>, and <bdi>P(C|D) = 0.232</bdi>. Note that the most likely machine becomes B, not A.</li><li><b>Students example:</b> it says “10% failed <u>neither</u>”, while the solution uses 10% who failed <b>both subjects</b>. Only the second meaning is possible: if only 10% had failed nothing, then <bdi>P(A∪B) = 0.90</bdi>, which is greater than 0.25 + 0.15.</li><li><b>Choosing two objects out of three:</b> the pairs are written <bdi>(obj1, obj2)</bdi>, meaning ordered, but what is meant is unordered sets <bdi>{obj1, obj2}</bdi>, and there are 3 of them. If order mattered there would be 6.</li><li><b>Rounding:</b> <bdi>0.10 / 0.15 = 0.667</bdi>, so it should be written 0.67, not 0.66.</li></ul>
+  </section>
+  <section class="band quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>Lesson 3</p><h1>The random variable</h1><p dir="ltr">Random Variables</p></header>
+  <section class="band">
+    <h2>From outcomes to numbers</h2>
+    <p>A random variable is neither a variable nor random: it is a <b>function</b> <span class="m">X:\Omega\to\mathbb R</span> that gives each outcome a number. Its distribution tells us the probability of each value: <span class="m">P(X=x)=P(\{\omega: X(\omega)=x\})</span>.</p>
+    <p>The <b>distribution function</b> <span class="m">F(x)=P(X\le x)</span> accumulates probability up to x: it increases from 0 to 1, is right-continuous, and jumps at each possible value.</p>
+    <p class="try">Try it: two tosses, and X is the number of P’s. Move x and read F. Then raise the number of tosses to 4.</p>
+    <div class="sim" data-sim="rv"></div>
+  </section>
+  <section class="band tint">
+    <h2>Expectation is the balance point, variance is the spread</h2>
+    <div class="eqs"><div class="m">E(X)=\sum_k x_kP(X=x_k)</div><div class="m">Var(X)=\sum_k (x_k-E(X))^2P(X=x_k)=E(X^2)-E(X)^2</div><div class="m">\sigma(X)=\sqrt{Var(X)}</div></div>
+    <p class="try">Try it: drag the tops of the bars and watch the triangle. Then change μ (the variance stays the same) and λ (the variance is multiplied by λ²).</p>
+    <div class="sim" data-sim="balance"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Transformation</th><th>Expectation</th><th>Variance</th></tr></thead><tbody><tr><td><b>Constant λ</b></td><td><bdi>λ</bdi></td><td><bdi>0</bdi></td></tr><tr><td><b><bdi>λX + μ</bdi></b></td><td><bdi>λE(X) + μ</bdi></td><td><bdi>λ² Var(X)</bdi></td></tr><tr><td><b><bdi>X₁ + X₂</bdi></b></td><td><bdi>E(X₁) + E(X₂)</bdi> always</td><td><bdi>Var(X₁) + Var(X₂) + 2cov(X₁, X₂)</bdi></td></tr></tbody></table></div>
+    <p><b>Moments:</b> <span class="m">E(X^r)</span> is the moment of order r, and <span class="m">E[(X-E(X))^r]</span> is the central one. So the variance is the central moment of order 2.</p>
+    <p class="warn"><b>Error on slide 9:</b> the variance of the number of P’s in two tosses is written as 3/4. The calculation written there actually gives <span class="m">1\cdot\frac14+0\cdot\frac12+1\cdot\frac14=\frac12</span>. The Binomial formula confirms it: <bdi>np(1−p) = 2 × ½ × ½ = ½</bdi>.</p>
+  </section>
+  <section class="band">
+    <h2>Why do we call it “expectation”?</h2>
+    <p>Because the average of the trials gets closer to it as they pile up. This is the <b>law of large numbers</b>, and it is what connects the formulas to reality.</p>
+    <p class="try">Try it: add a single trial several times, then 5000 at once.</p>
+    <div class="sim" data-sim="lln"></div>
+    <details><summary>Exam answer: Random variable, CDF</summary><p dir="ltr">A real discrete <b>random variable</b> is a function X : Ω → ℝ whose image is finite or countably infinite. Its <b>CDF</b> is F(x) = P(X ≤ x); it is non-decreasing, right-continuous, with limits 0 at −∞ and 1 at +∞. For a discrete variable it is a step function that jumps by P(X = xₖ) at each xₖ.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>Lesson 4</p><h1>The common discrete distributions</h1><p dir="ltr">Common Discrete Distributions</p></header>
+  <section class="band">
+    <h2>Four distributions from one building block</h2>
+    <p>They all start with a <b>Bernoulli</b> trial: success with probability p, or failure. Repeat it n times and count the successes: that is <b>Binomial</b>. Repeat it until the first success: that is <b>Geometric</b>. Make the trials very numerous and success very rare: that is <b>Poisson</b>.</p>
+    <p class="try">Try it: <bdi>B(4, ½)</bdi> as in the lesson, with <bdi>P(X = 2) = 3/8</bdi>. Then widen the range, and compare with the experiment.</p>
+    <div class="sim" data-sim="laws"></div>
+    <div class="eqs"><div class="m">\text{Binomial: }\binom nk p^k(1-p)^{n-k}</div><div class="m">\text{Poisson: }\frac{\lambda^k}{k!}e^{-\lambda}</div><div class="m">\text{Geometric: }p(1-p)^{k-1},\ k\ge1</div></div>
+    <p>The coefficient <span class="m">\binom nk</span> counts the ways to place k successes in n positions. To compute “at least one”, use the complement: <span class="m">P(X\ge1)=1-(1-p)^n</span>.</p>
+  </section>
+  <section class="band tint">
+    <h2>When the Binomial becomes the Poisson</h2>
+    <p>If n grows large and p small while <span class="m">np=\lambda</span> stays fixed, the two distributions get closer until they coincide. This is useful: computing <span class="m">\binom{1000}{3}</span> is tedious, and <span class="m">\lambda^3/3!</span> is easy.</p>
+    <p class="try">Try it: increase n from 10 to 1000 and watch the largest gap.</p>
+    <div class="sim" data-sim="limit"></div>
+  </section>
+  <section class="band">
+    <h2>Adding independent variables</h2>
+    <div class="map"><div><h3>Bernoulli + … + Bernoulli</h3><p>n independent variables with the same p give <bdi>B(n, p)</bdi>. Three tosses: <bdi>S₃ ~ B(3, ½)</bdi>.</p></div><div><h3>Poisson + Poisson</h3><p>The parameters add up: <bdi>P(2) + P(3) = P(5)</bdi>, so <bdi>P(S = 0) = e⁻⁵ ≈ 0.0067</bdi>.</p></div><div><h3>Watch out</h3><p>The condition is <b>independence</b>. Adding Binomials also requires the same p.</p></div></div>
+    <p>See how the addition works geometrically in <a href="#ch7">lesson 7</a>.</p>
+    <details><summary>Exam answer: choosing the law</summary><p dir="ltr">X counts the successes in n independent Bernoulli trials with the same p, so X ~ B(n, p). When n is large, p is small and np = λ, B(n, p) is approximated by the Poisson law P(λ). If X is the rank of the first success, X follows the geometric law P(X = k) = p(1 − p)ᵏ⁻¹, k ≥ 1.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>Lesson 5</p><h1>Continuous variables</h1><p dir="ltr">Continuous Random Variables</p></header>
+  <section class="band">
+    <h2>Probability becomes area</h2>
+    <p>When the values are continuous (time, length), we do not give each value a probability; we give each <b>interval</b> an area under the density curve f. The conditions: <span class="m">f\ge0</span>, and total area 1.</p>
+    <div class="eqs"><div class="m">\int_{-\infty}^{+\infty}f(t)\,dt=1</div><div class="m">F(x)=\int_{-\infty}^{x}f(t)\,dt</div><div class="m">P(a\lt X\lt b)=F(b)-F(a)</div></div>
+    <p class="try">Try it: raise the constant k until the area is 1, or press the button. Then drag a and b. Here you have the lesson example and the exercises of problem set 3.</p>
+    <div class="sim" data-sim="dens"></div>
+    <h3>The lesson example, solved</h3>
+    <div class="m">\int_0^2 k(4x-2x^2)dx=k\Big[2x^2-\tfrac23x^3\Big]_0^2=\tfrac83k=1\ \Rightarrow\ k=\tfrac38</div>
+    <div class="m">P(X>1)=\tfrac12,\qquad E(X)=1,\qquad Var(X)=\tfrac15</div>
+  </section>
+  <section class="band tint">
+    <h2>Why is P(X = a) = 0?</h2>
+    <p>Because the area of a line is zero. This does not mean the value is impossible, only that an interval of width zero has no area. That is why there is no difference between <span class="m">P(X\lt a)</span> and <span class="m">P(X\le a)</span> in the continuous case, unlike the discrete one.</p>
+    <p class="try">Try it: shrink the interval to 0.001 and compare the probability with its ratio to the width.</p>
+    <div class="sim" data-sim="point"></div>
+  </section>
+  <section class="band">
+    <h2>Expectation and variance: an integral instead of a sum</h2>
+    <div class="eqs"><div class="m">E(X)=\int xf(x)\,dx</div><div class="m">Var(X)=\int(x-E(X))^2f(x)\,dx</div><div class="m">E(g(X))=\int g(x)f(x)\,dx</div></div>
+    <p>All the properties stay the same: <span class="m">Var(X)=E(X^2)-E(X)^2</span> and <span class="m">Var(\alpha X+\beta)=\alpha^2Var(X)</span>.</p>
+    <h3>A function of a variable: Y = X²</h3>
+    <p>The recipe is always the same: start from <span class="m">F_Y(y)=P(Y\le y)</span>, rewrite the condition in terms of X, then compute with f. If you want the density, differentiate.</p>
+    <p class="try">Try it: exercise 2 of problem set 3. The orange area above is the height below.</p>
+    <div class="sim" data-sim="transf"></div>
+    <p class="warn"><b>Watch out in the slides:</b> in the variance calculation (slide 11), the antiderivative of 4x is written as <bdi>4x²</bdi>, but the correct one is <bdi>2x²</bdi>. The final result 1/5 is right. On slide 12, Moments are written as a sum, but for a continuous variable they are <span class="m">E(X^r)=\int x^rf(x)\,dx</span>.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="td3">Problem set 3, solved</h2>
+    <p>Your files contain no official solution, so these are mine, and I checked every result numerically. Try first, then open.</p>
+    <details class="sol"><summary>Exercise 1: <bdi>f(x) = cx²</bdi> on <bdi>[−1, 1]</bdi></summary><div><p><b>1.</b> The area must equal 1:</p><div class="m">\int_{-1}^1cx^2dx=\tfrac{2c}{3}=1\Rightarrow c=\tfrac32</div><p><b>2.</b> The function <bdi>x·x²</bdi> is odd and the domain is symmetric, so <bdi>E[X] = 0</bdi>. Hence:</p><div class="m">Var(X)=E[X^2]=\int_{-1}^1\tfrac32x^4dx=\tfrac32\cdot\tfrac25=\tfrac35</div><p><b>3.</b></p><div class="m">P\big(X\ge\tfrac12\big)=\int_{1/2}^1\tfrac32x^2dx=\tfrac12\Big(1-\tfrac18\Big)=\tfrac7{16}</div></div></details>
+    <details class="sol"><summary>Exercise 2: <bdi>f(x) = ½e^(−|x|)</bdi>, with Y = X²</summary><div><p>If <bdi>y &lt; 0</bdi> then <bdi>F_Y(y) = 0</bdi> because a square cannot be negative. If <bdi>y ≥ 0</bdi>:</p><div class="m">F_Y(y)=P(X^2\le y)=P(-\sqrt y\le X\le\sqrt y)=2\int_0^{\sqrt y}\tfrac12e^{-x}dx=1-e^{-\sqrt y}</div></div></details>
+    <details class="sol"><summary>Exercise 3: <bdi>f(x) = 4x³</bdi> on <bdi>]0, 1]</bdi></summary><div><p>Here <bdi>F(x) = x⁴</bdi>. The intersection is <bdi>1/3 &lt; X ≤ 2/3</bdi>:</p><div class="m">P\big(X\le\tfrac23\mid X>\tfrac13\big)=\frac{F(2/3)-F(1/3)}{1-F(1/3)}=\frac{16/81-1/81}{80/81}=\frac{15}{80}=\frac3{16}</div></div></details>
+    <details class="sol"><summary>Exercise 4: <bdi>Y = 2/X + 3</bdi>. The given data contain an error</summary><div><p>First check the density as written:</p><div class="m">\int_0^1\frac{x^2(2x+3)}2dx=\frac12\Big(\frac12+1\Big)=\frac34\ne1</div><p>So it is <b>not a density</b>. Most likely the intended function is <span class="m">f(x)=x^2\big(2x+\tfrac32\big)</span>, whose area is 1. With this correction, and since <span class="m">Var(Y)=4\,Var(1/X)</span>:</p><div class="m">E\big[\tfrac1X\big]=\int_0^1x\big(2x+\tfrac32\big)dx=\tfrac23+\tfrac34=\tfrac{17}{12}</div><div class="m">E\big[\tfrac1{X^2}\big]=\int_0^1\big(2x+\tfrac32\big)dx=\tfrac52</div><div class="m">Var(Y)=4\Big(\tfrac52-\tfrac{289}{144}\Big)=4\cdot\tfrac{71}{144}=\tfrac{71}{36}\approx1.97</div><p>If instead the written function is meant to be multiplied by 4/3 to make it a density, the answer is <bdi>188/81 ≈ 2.32</bdi>. Ask your lecturer which one is intended, and write in the exam that you checked the area.</p></div></details>
+    <details class="sol"><summary>Exercise 5: proof of <bdi>E[X] = ∫ P(X ≥ x) dx</bdi></summary><div><p>We write the probability as an integral, then swap the order of the two integrals. This is allowed because everything is nonnegative (Tonelli). The region is <bdi>0 ≤ x ≤ t</bdi>:</p><div class="m">\int_0^{\infty}P(X\ge x)\,dx=\int_0^{\infty}\!\!\int_x^{\infty}f(t)\,dt\,dx=\int_0^{\infty}f(t)\Big(\int_0^{t}dx\Big)dt=\int_0^{\infty}t\,f(t)\,dt=E[X]</div><p>A quick check with the Exponential: <span class="m">\int_0^\infty e^{-\lambda x}dx=\frac1\lambda</span>, which is indeed the expectation.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>Lesson 6</p><h1>The common continuous distributions</h1><p dir="ltr">Common Continuous Distributions</p></header>
+  <section class="band">
+    <h2>Uniform, Exponential and Normal</h2>
+    <p class="try">Try it: the four buttons replay the lesson examples. Then drag the ends of the interval.</p>
+    <div class="sim" data-sim="cont"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Distribution</th><th>Density</th><th>Distribution function F</th></tr></thead><tbody><tr><td><b><bdi>U([a, b])</bdi></b></td><td><span class="m">\frac1{b-a}</span> inside the interval</td><td><span class="m">\frac{x-a}{b-a}</span></td></tr><tr><td><b><bdi>E(λ)</bdi></b></td><td><span class="m">\lambda e^{-\lambda x},\ x\ge0</span></td><td><span class="m">1-e^{-\lambda x}</span></td></tr><tr><td><b><bdi>N(m, σ)</bdi></b></td><td><span class="m">\frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x-m)^2}{2\sigma^2}}</span></td><td>No simple formula: we use the table after setting <span class="m">Z=\frac{X-m}\sigma</span></td></tr></tbody></table></div>
+    <p>The lesson writes <bdi>N(m, σ)</bdi>, where the second parameter is the <b>standard deviation</b>. Many references write <bdi>N(m, σ²)</bdi>, where the second one is the variance. Be careful when comparing: <bdi>N(0, 4)</bdi> means σ = 4 in the lesson and σ = 2 there.</p>
+  </section>
+  <section class="band tint">
+    <h2>One parameter changes the whole shape</h2>
+    <p class="try">Try it: each slice of the surface is a separate density with area 1. Move the parameter and watch the orange slice.</p>
+    <div class="sim" data-sim="family"></div>
+  </section>
+  <section class="band">
+    <h2>Poisson and Exponential: two sides of the same coin</h2>
+    <p>Calls arrive at a rate of λ per minute. If you ask <b>how many</b> calls in 10 minutes, the answer is Poisson with parameter 10λ. If you ask <b>how long</b> you wait between two calls, the answer is Exponential with parameter λ.</p>
+    <p class="try">Try it: change s and notice that the first line stays close to the second no matter how long you have waited.</p>
+    <div class="sim" data-sim="wait"></div>
+    <div class="m">P(X>s+t\mid X>s)=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=P(X>t)</div>
+    <details><summary>Exam answer: call-center example</summary><p dir="ltr">X ~ Exp(0.2), so F(x) = 1 − e^(−0.2x) for x ≥ 0. P(X ≤ 3) = 1 − e^(−0.6) = 0.4512; P(X &gt; 8) = e^(−1.6) = 0.2019; E(X) = 1/λ = 5 minutes. The exponential law is <b>memoryless</b>: P(X &gt; s + t | X &gt; s) = P(X &gt; t).</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>Lesson 7</p><h1>Pairs of variables</h1><p dir="ltr">Discrete Random Variable Pair</p></header>
+  <section class="band">
+    <h2>One table holds everything</h2>
+    <p>The <b>joint</b> distribution <span class="m">p_{ij}=P(X=x_i,\,Y=y_j)</span> is a table that sums to 1. From it we get the rest: add up a row to get the distribution of X (the <b>marginal</b>), and take a column and divide it by its total to get the <b>conditional</b> distribution.</p>
+    <div class="eqs"><div class="m">P(X=x_i)=\sum_jp_{ij}</div><div class="m">P(X=x_i\mid Y=y_j)=\frac{p_{ij}}{P(Y=y_j)}</div><div class="m">E[X\mid Y=y_j]=\sum_ix_i\,P(X=x_i\mid Y=y_j)</div><div class="m">F(x,y)=P(X\le x,\,Y\le y)</div></div>
+    <p class="try">Try it: switch between the six views on the lesson table, then on the tables of problem set 4.</p>
+    <div class="sim" data-sim="joint"></div>
+  </section>
+  <section class="band tint">
+    <h2>Covariance and correlation</h2>
+    <div class="eqs"><div class="m">cov(X,Y)=E[XY]-E[X]E[Y]</div><div class="m">\rho=\frac{cov(X,Y)}{\sigma_X\sigma_Y}\in[-1,1]</div><div class="m">Var(X+Y)=Var(X)+Var(Y)+2\,cov(X,Y)</div></div>
+    <p>Independent variables are always <b>uncorrelated</b> (<bdi>cov = 0</bdi>), but the converse is false in general.</p>
+    <p class="try">Try it: <bdi>Y = X²</bdi>, then the circle. ρ is close to zero, yet the relationship is plain to see.</p>
+    <div class="sim" data-sim="corr"></div>
+    <p class="warn"><b>Error on slide 7:</b> it says <bdi>E[X] = E[Y] = 0.5</bdi> and then <bdi>cov = 0.15</bdi>. But slide 3 itself gives <bdi>P(Y = 1) = 0.7</bdi>, so <bdi>E[Y] = 0.7</bdi>, and the correct value is <bdi>cov = 0.4 − 0.5 × 0.7 = 0.05</bdi>, hence <bdi>ρ ≈ 0.218</bdi>.</p>
+  </section>
+  <section class="band">
+    <h2>The distribution of the sum X + Y</h2>
+    <div class="m">P(X+Y=n)=\sum_{i+j=n}P(X=i,\,Y=j)</div>
+    <p>All the pairs whose sum is n lie on one <b>diagonal</b> of the grid. If the variables are independent, each cell is the product of two probabilities.</p>
+    <p class="try">Try it: two dice and a sum of 7, which is the longest diagonal. Then Poisson 2 + 3, and compare with <bdi>Poisson(5)</bdi>.</p>
+    <div class="sim" data-sim="sum"></div>
+    <details><summary>Exam answer: independence vs correlation</summary><p dir="ltr">X and Y are <b>independent</b> if P(X = xᵢ, Y = yⱼ) = P(X = xᵢ)P(Y = yⱼ) for all i, j. Independence implies cov(X, Y) = 0, but the converse is generally false. To show that X and Y are not independent, one pair (xᵢ, yⱼ) that violates the equality is enough.</p></details>
+  </section>
+  <section class="band tint">
+    <h2 id="td4">Problem set 4, solved</h2>
+    <p>These are my solutions, and I checked them by calculation. Pick the same table in the simulation above to see it for yourself.</p>
+    <details class="sol"><summary>Exercise 1: table of <bdi>X ∈ {−1, 0, 1}</bdi> and <bdi>Y ∈ {0, 1}</bdi></summary><div><p><b>(a)</b> Distribution of X: <bdi>1/4, 1/2, 1/4</bdi>. Distribution of Y: <bdi>P(0) = 7/16</bdi> and <bdi>P(1) = 9/16</bdi>. They are not independent: <bdi>P(X=−1, Y=0) = 1/8</bdi> while <bdi>1/4 × 7/16 = 7/64</bdi>.</p><p><b>(b)</b> <bdi>F(0, 0) = 1/8 + 3/16 = 5/16</bdi>. Also <bdi>F(½, ½) = 5/16</bdi>, since there is no new value between 0 and ½.</p><p><b>(c)</b> We divide the column <bdi>Y = 1</bdi> by 9/16 and get: <bdi>2/9, 5/9, 2/9</bdi>.</p><p><b>(d)</b></p><div class="m">E[X]=0,\quad Var(X)=\tfrac12,\qquad E[Y]=\tfrac9{16},\quad Var(Y)=\tfrac9{16}\cdot\tfrac7{16}=\tfrac{63}{256}</div><div class="m">E[XY]=-\tfrac18+\tfrac18=0\Rightarrow cov=0,\qquad E[X+Y]=\tfrac9{16},\quad Var(X+Y)=\tfrac12+\tfrac{63}{256}=\tfrac{191}{256}</div><p>Note: <bdi>cov = 0</bdi> even though they are <b>not independent</b>. This is the counterexample the lesson mentions.</p></div></details>
+    <details class="sol"><summary>Exercise 2: values in <bdi>{0, 1, 2}</bdi></summary><div><div class="scroll"><table dir="ltr"><tr><th>X \ Y</th><th>0</th><th>1</th><th>2</th><th>P(X)</th></tr><tr><th>0</th><td>0.1</td><td>0.2</td><td>0.2</td><td>0.5</td></tr><tr><th>1</th><td>0</td><td>0.1</td><td>0.1</td><td>0.2</td></tr><tr><th>2</th><td>0.1</td><td>0.2</td><td>0</td><td>0.3</td></tr><tr><th>P(Y)</th><td>0.2</td><td>0.5</td><td>0.3</td><td>1</td></tr></table></div><p><b>(b)</b> Not independent: <bdi>P(X=1, Y=0) = 0</bdi> while <bdi>0.2 × 0.2 = 0.04</bdi>.</p><p><b>(c)</b> The intersection is <bdi>0.1</bdi>, and the union is <bdi>0.2 + 0.5 − 0.1 = 0.6</bdi>.</p><p><b>(d)</b> <bdi>P(X &lt; 1 | Y &gt; 1) = P(X=0, Y=2) / P(Y=2) = 0.2 / 0.3 = 2/3</bdi>. And <bdi>E[X | Y=2] = (0 × 0.2 + 1 × 0.1 + 2 × 0) / 0.3 = 1/3</bdi>.</p></div></details>
+    <details class="sol"><summary>Exercise 3: finding p</summary><div><p><b>(a)</b> <bdi>2p + 1/6 + 1/6 = 1</bdi>, so <bdi>p = 1/3</bdi>.</p><p><b>(b)</b> Distribution of X: <bdi>1/3, 1/3, 1/3</bdi>. Distribution of Y: <bdi>5/6, 1/6</bdi>. Not independent: <bdi>P(X=0, Y=1) = 0 ≠ 1/18</bdi>.</p><p><b>(c)</b> <bdi>E[X] = 0</bdi>. <b>(d)</b> Y is a Bernoulli variable with <bdi>p = 1/6</bdi>: <bdi>E[Y] = 1/6</bdi> and <bdi>Var(Y) = 5/36</bdi>.</p><p><b>(e)</b> If <bdi>X = 0</bdi> then necessarily <bdi>Y = 0</bdi>, so <bdi>E[Y | X=0] = 0</bdi>.</p><p><b>(f)</b> <bdi>U = XY</bdi> is nonzero only if <bdi>X = 1</bdi> and <bdi>Y = 1</bdi>: <bdi>P(U = 0) = 1 − 1/6 = 5/6</bdi>.</p></div></details>
+    <p>Exercises 4 and 5 are the same as in problem set 3: <a href="#td3">see the solutions there</a>, keeping in mind that the density in exercise 4 is not valid as written.</p>
+  </section>
+  <section class="band quiz" data-quiz="7"></section>
+</main>
+
+<footer class="foot"><p>All values are computed directly in your browser. The “experiment” results are truly random, so they change a little each time.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lang.js"></script>
+<script src="lib.js"></script>
+<script src="../prob.js"></script>
+<script src="kit.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

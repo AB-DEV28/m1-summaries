@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Python لعلم البيانات بالمحاكاة</title>
+<meta name="description" content="شرح تفاعلي بالعربية لمقرر Programming for Data Science: أساسيات Python، ‏Pandas، ‏NumPy، الملفات وSQLite، الرسوم البيانية، النصوص وregex، ‏OOP، الحزم. فيه محرّك Python يعمل داخل الصفحة، ومختبر بـ 47 تمرينًا من السلاسل السبع بتصحيح فوري، ومشاهد 3D، وشرح مشروع DataConvert. Interactive Python for data science course in Arabic with a runnable lab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">Python بالمحاكاة</a><nav class="scroll" id="nav" aria-label="الدروس"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>سطر واحد يحسب 400 قيمة</h1>
+      <p>لا حلقة ولا عدّاد: تكتب المعادلة مرة، وNumPy تطبقها على المصفوفة كلها. حرّك <bdi dir="ltr">a</bdi> وانظر.</p>
+      <a class="start" href="#ch1">ابدأ بالدرس 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>ثمانية دروس ومختبر ومشروع</h2>
+    <p>كل مثال في هذه الصفحة يعمل: عدّل الكود واضغط «شغّل»، دون تثبيت أي شيء.</p>
+    <div id="toc"></div>
+    <div class="ask">
+      <div><b><a href="#labo">المختبر</a></b>تمارين السلاسل السبع كلها، اكتب الحل ويُصحَّح فورًا.</div>
+      <div><b><a href="#trace-1">متتبّع الكود</a></b>سطرًا بسطر: المتغيرات والذاكرة أمامك.</div>
+      <div><b><a href="#project">مشروع DataConvert</a></b>خريطة كود مشروعكم وأسئلة المناقشة المتوقعة.</div>
+    </div>
+  </section>
+  <section class="band tint">
+    <h2>ما يُنسى كل مرة</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>الموضوع</th><th>اكتب</th><th>لا تكتب</th></tr></thead><tbody>
+      <tr><td><b>شرطان في Pandas</b></td><td><code>df[(a &gt; 3) &amp; (b &lt; 5)]</code></td><td><code>df[a &gt; 3 and b &lt; 5]</code></td></tr>
+      <tr><td><b>سطر بالاسم أو بالموقع</b></td><td><code>df.loc[2]</code> أو <code>df.iloc[2]</code></td><td><code>df[2]</code></td></tr>
+      <tr><td><b>معدل كل عمود في NumPy</b></td><td><code>m.mean(axis=0)</code></td><td><code>m.mean(axis=1)</code></td></tr>
+      <tr><td><b>نسخة مستقلة</b></td><td><code>w = a[1:3].copy()</code></td><td><code>w = a[1:3]</code></td></tr>
+      <tr><td><b>قيمة في SQL</b></td><td><code>execute("... = ?", (x,))</code></td><td><code>execute(f"... = '{x}'")</code></td></tr>
+      <tr><td><b>حفظ رسم</b></td><td><code>savefig</code> ثم <code>show</code></td><td><code>show</code> ثم <code>savefig</code></td></tr>
+      <tr><td><b>قائمة لكل كائن</b></td><td><code>self.readings = []</code></td><td><code>readings = []</code> في الـ class</td></tr>
+    </tbody></table></div>
+    <h2>التقييم</h2>
+    <p>من ملف lecture: الامتحان على 20. والمراقبة: مشروع مصغر 6، واستجواب 8، وحضور 4، وأعمال المخبر 2. وكل غياب ينقص 0.5، مبررًا كان أم لا.</p>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>الدرس 1</p><h1>أساسيات Python</h1><p dir="ltr">Fundamental Python Concepts</p></header>
+  <section class="band">
+    <h2>القسمة الصحيحة والباقي</h2>
+    <p>العمليات <code>+ - * /</code> كما تتوقع. الجديد: <code>//</code> كم علبة كاملة، و<code>%</code> ما يبقى، و<code>**</code> الأس.</p>
+    <p class="try">توقّع قبل أن تجرّب: كم تساوي <bdi dir="ltr">-17 // 5</bdi>؟ ليست 3 بالسالب.</p>
+    <div class="sim" data-sim="ops"></div>
+    <h2>النص "42" ليس عددًا</h2>
+    <p>ما يأتي من <code>input</code> أو من ملف نص دائمًا. حوّله بـ <code>int</code> أو <code>float</code> قبل الحساب.</p>
+    <div class="sim plain" data-sim="ex" data-k="conv"></div>
+  </section>
+  <section class="band tint" id="trace-1">
+    <h2>ماذا يحدث في الذاكرة؟</h2>
+    <p>المتغير اسم يشير إلى كائن، وليس صندوقًا فيه القيمة. لذلك قد يشير اسمان إلى القائمة نفسها. الرقم الملوّن <bdi dir="ltr">#1</bdi> هو هوية الكائن.</p>
+    <p class="try">جرّب: في المثال الأول، توقّع ما يطبعه <code>print(a)</code> قبل أن تصل إليه.</p>
+    <div class="sim" data-sim="trace"></div>
+    <h2>الفهارس والشرائح</h2>
+    <p>العدّ من الصفر، والسالب من الآخر، والنهاية <b>غير</b> داخلة. القاعدة نفسها ستعود في NumPy وفي <code>iloc</code>.</p>
+    <div class="sim" data-sim="slice"></div>
+    <h2>أربع مجموعات، أربع وظائف</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>النوع</th><th>مثال</th><th>مرتب؟</th><th>يتغير؟</th><th>متى؟</th></tr></thead><tbody>
+      <tr><td><b dir="ltr">list</b></td><td><code>[2.1, 2.4]</code></td><td>نعم</td><td>نعم</td><td>قياسات متتالية</td></tr>
+      <tr><td><b dir="ltr">tuple</b></td><td><code>(36.75, 3.06)</code></td><td>نعم</td><td>لا</td><td>شيء ثابت الأجزاء</td></tr>
+      <tr><td><b dir="ltr">set</b></td><td><code>{80, 90}</code></td><td>لا</td><td>نعم</td><td>حذف المكرر، و<code>in</code> سريعة</td></tr>
+      <tr><td><b dir="ltr">dict</b></td><td><code>{"name": "Ada"}</code></td><td>بترتيب الإضافة</td><td>نعم</td><td>بحث بالمفتاح</td></tr>
+    </tbody></table></div>
+    <h2>enumerate وzip وitems</h2>
+    <div class="sim plain" data-sim="ex" data-k="loops"></div>
+  </section>
+  <section class="band">
+    <h2>الدوال: لكل استدعاء إطاره</h2>
+    <p>ما تنشئه داخل الدالة يموت بعد <code>return</code>. <code>print</code> داخل الدالة تعرض للإنسان، و<code>return</code> تعطي القيمة لبقية البرنامج. هذا جواب Ex 6.4.</p>
+    <div class="sim" data-sim="trfunc"></div>
+    <h2>map وfilter وreduce</h2>
+    <p>الأولى تحوّل، والثانية تصفّي، والثالثة تجمع في قيمة واحدة. الاثنتان الأوليان تعيدان iterator يُستهلك <b>مرة واحدة</b>.</p>
+    <div class="sim plain" data-sim="ex" data-k="func"></div>
+  </section>
+  <section class="band tint">
+    <h2>عندما يقع الخطأ</h2>
+    <p>ضع في <code>try</code> أقل عدد من الأسطر، وفي <code>except</code> النوع الذي تعرف كيف تعالجه فقط.</p>
+    <div class="sim" data-sim="trtry"></div>
+    <p><a href="#labo">تمارين السلسلة 1 في المختبر</a></p>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>الدرس 2</p><h1>Pandas: الجدول في سطر</h1><p dir="ltr">Data Manipulation with Pandas</p></header>
+  <section class="band">
+    <h2>DataFrame وSeries وIndex</h2>
+    <p>الـ DataFrame جدول، وكل عمود فيه Series، ولكل سطر اسم في الـ Index. قبل أي تحليل: <code>head</code> و<code>shape</code> و<code>dtypes</code>.</p>
+    <div class="sim plain" data-sim="ex" data-k="pd1"></div>
+    <p>لاحظ أن عمود النقاط أصبح <code>float64</code> رغم أن القيم صحيحة: السبب هو القيمة المفقودة NaN، فهي من نوع float.</p>
+    <p class="warn">عمود النصوص نوعه <code>str</code> في pandas 3، وكان <code>object</code> في pandas 2. قد ترى الاثنين حسب الإصدار المثبت عندك.</p>
+  </section>
+  <section class="band tint">
+    <h2>loc بالاسم، iloc بالموقع</h2>
+    <p>بعد الترتيب لا يعود السطر رقم 2 في الموقع 2. لهذا يوجد مُحدِّدان مختلفان.</p>
+    <p class="try">جرّب: <bdi dir="ltr">.loc[1:4]</bdi> ثم <bdi dir="ltr">.iloc[1:4]</bdi> على الجدول المرتب. كم سطرًا في كل مرة؟</p>
+    <div class="sim" data-sim="select"></div>
+    <h2>الترشيح: عمود من True وFalse</h2>
+    <div class="sim" data-sim="filter"></div>
+  </section>
+  <section class="band">
+    <h2>groupby: قسّم، طبّق، اجمع</h2>
+    <div class="sim" data-sim="group3"></div>
+    <h2>الوصف الإحصائي</h2>
+    <p><code>describe</code> يعطي ثمانية أرقام لكل عمود عددي. ولاحظ أن <code>var</code> و<code>std</code> في Pandas تقسمان على n − 1، أما <code>np.std</code> فتقسم على n.</p>
+    <div class="sim plain" data-sim="ex" data-k="pdstat"></div>
+  </section>
+  <section class="band tint">
+    <h2>القيم المفقودة</h2>
+    <p>لا توجد طريقة صحيحة دائمًا. اسأل أولًا: لماذا القيمة مفقودة؟</p>
+    <div class="sim" data-sim="missing"></div>
+    <h2>الارتباط لا يعني السبب</h2>
+    <div class="sim" data-sim="corr"></div>
+    <h2>أعمدة جديدة: متجهة أولًا</h2>
+    <p>العملية على العمود كله أوضح وأسرع من <code>apply</code>. استعمل <code>map</code> أو <code>apply</code> عندما لا توجد عملية جاهزة.</p>
+    <div class="sim plain" data-sim="ex" data-k="pdmap"></div>
+    <details class="sol"><summary>جواب السلسلة 2، B.4: ماذا يقول الارتباط؟</summary><div><p>قيمة r بين النقطة وساعات الدراسة هي 0.80: علاقة طردية قوية في هذه العينة. لكنها 8 طلبة فقط، وقد يكون السبب عاملًا ثالثًا (الاهتمام بالمادة، المستوى السابق)، وقد يعمل السبب بالعكس. لإثبات السبب نحتاج تجربة، لا جدولًا.</p></div></details>
+    <p><a href="#labo">تمارين السلسلة 2 في المختبر</a></p>
+  </section>
+  <section class="band quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>الدرس 3</p><h1>NumPy: احسب دون حلقات</h1><p dir="ltr">Arrays and Vectorized Computing</p></header>
+  <section class="band">
+    <h2>لماذا هي أسرع؟</h2>
+    <p>قائمة Python تحمل عناوين كائنات متفرقة، والمفسّر يمر على كل واحد. أما ndarray فخانات متجاورة من نوع واحد، والحلقة فيها مترجمة مسبقًا.</p>
+    <div class="sim" data-sim="speed"></div>
+    <details class="sol"><summary>السلسلة 3، E: كود القياس على جهازك</summary><div><div class="code" data-code="timeit"></div><p>تختلف الأرقام من تشغيل إلى آخر: سرعة المعالج، والبرامج المفتوحة، وحرارة الجهاز، وحجم المصفوفة، وإصدار المكتبة.</p></div></details>
+    <h2>إنشاء المصفوفات</h2>
+    <div class="sim plain" data-sim="ex" data-k="np1"></div>
+  </section>
+  <section class="band tint">
+    <h2>reshape: الخانات نفسها بشكل آخر</h2>
+    <div class="sim" data-sim="reshape"></div>
+    <h2>view أم copy؟</h2>
+    <p>هذا أكثر أخطاء NumPy خبثًا: تعدّل شريحة صغيرة، فتتغير بياناتك الأصلية.</p>
+    <div class="sim" data-sim="view"></div>
+  </section>
+  <section class="band">
+    <h2>Broadcasting: قاعدة الأشكال</h2>
+    <p>نقارن الشكلين <b>من اليمين</b>. كل بعدين إما متساويان أو أحدهما 1.</p>
+    <p class="try">جرّب: <bdi dir="ltr">(3, 2) + (2,)</bdi> تنجح، و<bdi dir="ltr">(3, 2) + (3,)</bdi> تفشل. لماذا؟</p>
+    <div class="sim" data-sim="bcast"></div>
+    <h2>axis هو البعد الذي يختفي</h2>
+    <div class="sim" data-sim="axis"></div>
+  </section>
+  <section class="band tint">
+    <h2>الأقنعة وnp.where</h2>
+    <div class="sim" data-sim="masks"></div>
+    <h2>الدمج وnp.select</h2>
+    <p><code>concatenate</code> يصل على محور موجود، و<code>stack</code> يضيف محورًا جديدًا. و<code>select</code> تأخذ أول شرط يتحقق، فالترتيب مهم.</p>
+    <div class="sim plain" data-sim="ex" data-k="npc"></div>
+    <p class="warn">في الشريحة «Boolean Conditions and Masks» الجملة <bdi dir="ltr">Use &amp;, |, and for elementwise Boolean logic</bdi> ناقصة: العلامة الثالثة هي <code>~</code> ومعناها النفي، كما في آخر سطر من المثال.</p>
+    <p><a href="#labo">تمارين السلسلة 3 في المختبر</a></p>
+  </section>
+  <section class="band quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>الدرس 4</p><h1>الملفات وقواعد البيانات</h1><p dir="ltr">Data Loading, Storage, and File Formats</p></header>
+  <section class="band">
+    <h2>أين تبحث Python عن الملف؟</h2>
+    <p>المسار النسبي يبدأ من مجلد التشغيل (current working directory). هذا جواب Ex 1.4، وهو سبب معظم أخطاء «الملف غير موجود».</p>
+    <div class="sim" data-sim="paths"></div>
+  </section>
+  <section class="band tint">
+    <h2>CSV: ثلاثة أسئلة قبل القراءة</h2>
+    <p>ما الفاصل؟ ما الترميز؟ ما علامة العشري؟ ملف CSV لا يجيب عن أي منها، وExcel بالفرنسية يجيب بطريقته.</p>
+    <p class="try">جرّب أن تصل إلى جدول سليم. انتبه: بعض الإعدادات الخاطئة لا تعطي أي خطأ.</p>
+    <div class="sim" data-sim="csvs"></div>
+    <h2>كتابة CSV وقراءته بوحدة csv</h2>
+    <p><code>DictReader</code> تعيد كل شيء نصًا، حتى الأعداد. Pandas هي التي تخمّن الأنواع.</p>
+    <div class="sim plain" data-sim="ex" data-k="csvw"></div>
+  </section>
+  <section class="band">
+    <h2>JSON</h2>
+    <p>الكائن يصبح dict، والمصفوفة list، و<code>true</code> تصبح <code>True</code>، و<code>null</code> تصبح <code>None</code>. لكن الرجوع ليس تامًا: الـ tuple يعود list، والمفتاح العددي يعود نصًا.</p>
+    <div class="sim plain" data-sim="ex" data-k="json"></div>
+    <h2>Excel: عدة أوراق في ملف واحد</h2>
+    <div class="sim plain" data-sim="ex" data-k="xl"></div>
+    <p>على جهازك تحتاج مكتبة openpyxl. وفي الشريحة 11 كُتب <bdi dir="ltr">measurements = records = pd.DataFrame(...)</bdi>: اسمان للكائن نفسه، ويكفي واحد.</p>
+  </section>
+  <section class="band tint">
+    <h2>SQLite: كل شيء أو لا شيء</h2>
+    <p><code>with connection:</code> تؤكد التغييرات عند النجاح وتلغيها عند الخطأ. لكنها لا تغلق الاتصال.</p>
+    <div class="sim" data-sim="txn"></div>
+    <h2>لماذا علامة الاستفهام؟</h2>
+    <div class="sim" data-sim="inject"></div>
+    <p class="warn">السلسلة 4، Ex 3 تطلب «الأسطر الستة من تمرين CSV»، ولا يوجد تمرين CSV في الورقة. وضعتُ في المختبر ستة أسطر كمثال: اسأل الأستاذ(ة) عن الأصلية.</p>
+    <p><a href="#labo">تمارين السلسلة 4 في المختبر</a></p>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>الدرس 5</p><h1>الرسوم البيانية</h1><p dir="ltr">Visualization and Display Tools</p></header>
+  <section class="band">
+    <h2>ابدأ بالسؤال، لا بالرسم</h2>
+    <p>البيانات كلها من جدول <code>sales</code> في الدرس: 4 أيام في منطقتين.</p>
+    <div class="sim" data-sim="pickc"></div>
+  </section>
+  <section class="band tint">
+    <h2>رسم يفهمه غيرك</h2>
+    <p>الـ Figure هي الورقة، والـ Axes هو رسم واحد عليها. أضف التحسينات واحدًا واحدًا.</p>
+    <div class="sim" data-sim="anat"></div>
+    <h2>عدد الفئات يغيّر القصة</h2>
+    <div class="sim" data-sim="bins"></div>
+  </section>
+  <section class="band">
+    <h2>كيف يُقرأ box plot؟</h2>
+    <div class="sim" data-sim="boxp"></div>
+    <p>الـ violin يضيف شكل التوزيع، لكنه مع 4 قيم فقط يرسم شكلًا ناعمًا لا تسنده البيانات. هذا جواب السلسلة 5، B.3.</p>
+    <h2>كل رسم يخفي شيئًا</h2>
+    <p>الجدول فيه ثلاثة أعمدة عددية، والشاشة لها بُعدان.</p>
+    <div class="sim" data-sim="scat3"></div>
+  </section>
+  <section class="band tint">
+    <h2>أجوبة الأسئلة المكتوبة</h2>
+    <dl class="qa">
+      <dt>السلسلة 5، Ex 2.4</dt><dd>الأعمدة: معدل إيراد North هو 96.25 وSouth هو 91.25، والفرق صغير. الـ histogram: الزوار بين 100 و190، وأكثر فئة هي من 118 إلى 136.</dd>
+      <dt>A.3: رسمان منفصلان أم خطان معًا؟</dt><dd>المقارنة بين المنطقتين أسهل على رسم واحد. الرسمان المنفصلان أفضل عندما تتشابك الخطوط أو يزيد عددها، بشرط <code>sharey=True</code>.</dd>
+      <dt>B.2: ماذا يعرض barplot؟</dt><dd>معدل القيم، لا عددها. للعدد استعمل <code>countplot</code>.</dd>
+    </dl>
+    <p>الرسوم هنا يرسمها محرّك الصفحة بشكل قريب من Matplotlib وSeaborn، وليست صورهما الأصلية.</p>
+    <p><a href="#labo">تمارين السلسلة 5 في المختبر</a></p>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>الدرس 6</p><h1>معالجة النصوص</h1><p dir="ltr">Text Data Manipulation</p></header>
+  <section class="band">
+    <h2>التنظيف سلسلة خطوات</h2>
+    <div class="sim" data-sim="clean"></div>
+    <h2>أسئلة سريعة على النص</h2>
+    <div class="sim plain" data-sim="ex" data-k="strs"></div>
+    <p><code>find</code> تعيد <bdi dir="ltr">-1</bdi> إذا لم تجد. انتبه: <bdi dir="ltr">-1</bdi> فهرس صالح في Python (آخر حرف)، فلا تستعملها قبل الفحص.</p>
+  </section>
+  <section class="band tint">
+    <h2>مختبر regex</h2>
+    <p>النمط يصف شكل النص. اكتبه دائمًا بـ <code>r"..."</code> حتى لا تفسّر Python الشرطة المائلة.</p>
+    <p class="try">جرّب: احذف <bdi dir="ltr">(?:\.\d+)?</bdi> من أول نمط. ماذا يحدث لـ 18.5؟</p>
+    <div class="sim" data-sim="regex"></div>
+  </section>
+  <section class="band">
+    <h2>العمود كله دفعة واحدة: ‎.str</h2>
+    <p>القيم المفقودة تمر بسلام، والسطر الذي لا يطابق النمط يعطي NaN بدل الخطأ.</p>
+    <div class="sim plain" data-sim="ex" data-k="strex"></div>
+    <p>لماذا <code>na=False</code>؟ حتى يكون الناتج كله Boolean ويصلح قناعًا. في pandas 3 هذا هو السلوك الافتراضي لعمود <code>str</code>، وفي pandas 2 كان المفقود يبقى مفقودًا.</p>
+  </section>
+  <section class="band tint">
+    <h2>من كلمات إلى أسهم</h2>
+    <p>الآلة لا تقرأ، بل تحسب. كل كلمة في المعجم تصبح بُعدًا، وكل وثيقة نقطة في هذا الفضاء.</p>
+    <div class="sim" data-sim="tfidf"></div>
+    <p>صيغة scikit-learn: <bdi dir="ltr">idf(t) = ln((1 + n) / (1 + df(t))) + 1</bdi>، ثم يُقسم كل سطر على طوله. لذلك كل الأسهم في TF-IDF طولها 1 في الفضاء الكامل.</p>
+    <p><a href="#labo">تمارين السلسلة 6 في المختبر</a></p>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>الدرس 7</p><h1>البرمجة الكائنية</h1><p dir="ltr">Object-Oriented Programming: Classes and Objects</p></header>
+  <section class="band">
+    <h2>class قالب، وobject نسخة منه</h2>
+    <p>الـ class يصف ما يعرفه الكائن (attributes) وما يفعله (methods). و<code>self</code> هو الكائن الذي نتكلم عنه الآن.</p>
+    <p class="try">جرّب «فخ: قائمة مشتركة»، ثم انقل السطر إلى <bdi dir="ltr">__init__</bdi> بزر «عدّل الكود بنفسك».</p>
+    <div class="sim" data-sim="trobj"></div>
+  </section>
+  <section class="band tint">
+    <h2>property: باب عليه حارس</h2>
+    <div class="sim" data-sim="prop"></div>
+    <h2>نص مفهوم بدل العنوان</h2>
+    <div class="sim plain" data-sim="ex" data-k="strm"></div>
+  </section>
+  <section class="band">
+    <h2>أين تجد Python الدالة؟</h2>
+    <p>في الكائن، ثم في صنفه، ثم في الأب، ثم الجد. أول ما تجده تستعمله.</p>
+    <div class="sim" data-sim="mro"></div>
+    <h2>polymorphism وduck typing</h2>
+    <p>الحلقة لا تسأل عن النوع. يكفي أن يعرف كل كائن <code>describe</code>، حتى لو لم يكن له أب مشترك.</p>
+    <div class="sim plain" data-sim="ex" data-k="duck"></div>
+  </section>
+  <section class="band tint">
+    <h2>وراثة أم تركيب؟</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th></th><th>inheritance</th><th>composition</th></tr></thead><tbody>
+      <tr><td><b>الجملة</b></td><td>«هو نوع من»</td><td>«عنده»</td></tr>
+      <tr><td><b>مثال الدرس</b></td><td>TemperatureSensor هو Sensor</td><td>Experiment عنده Sensor</td></tr>
+      <tr><td><b>في الكود</b></td><td><code>class Child(Parent)</code></td><td><code>self.sensor = sensor</code></td></tr>
+      <tr><td><b>اختبار سريع</b></td><td>هل يصلح الابن في كل مكان يصلح فيه الأب؟</td><td>هل يستعمل أحدهما الآخر لجزء من عمله؟</td></tr>
+    </tbody></table></div>
+    <p class="warn">عند تجربة الشرائح بالترتيب انتبه: <bdi dir="ltr">Sensor</bdi> يُعاد تعريفه من شريحة إلى أخرى بعدد مختلف من المعاملات. مثال polymorphism يحتاج نسخة <bdi dir="ltr">Sensor(name)</bdi>، وإلا ستحصل على <bdi dir="ltr">TypeError: missing required positional argument</bdi>. وورقة السلسلة 7 مكتوب في أعلاها «Advanced Databases»، والمحتوى لهذه المادة.</p>
+    <p><a href="#labo">تمارين السلسلة 7 في المختبر</a></p>
+  </section>
+  <section class="band quiz" data-quiz="7"></section>
+</main>
+
+<!-- ============ 8 ============ -->
+<main id="ch8" class="view" hidden>
+  <header class="head"><p>الدرس 8</p><h1>الوحدات والحزم</h1><p dir="ltr">Packages and Modules</p></header>
+  <section class="band">
+    <h2>ماذا يفعل import حقًا؟</h2>
+    <p>يبحث في <code>sys.path</code>، ثم <b>ينفذ</b> الملف مرة واحدة، ثم يحفظه في <code>sys.modules</code>. هنا كل ملف من حزمة labtools يطبع اسمه عند تنفيذه.</p>
+    <p class="try">جرّب «مرتان»: كم مرة طُبع اسم cleaning.py؟ ثم شغّل summary.py مباشرة.</p>
+    <div class="sim" data-sim="imports"></div>
+  </section>
+  <section class="band tint">
+    <h2>أشكال import الأربعة</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>الشكل</th><th>كيف تستعمل الاسم</th><th>متى</th></tr></thead><tbody>
+      <tr><td><code>import math</code></td><td><code>math.sqrt(25)</code></td><td>تريد أن يظهر المصدر</td></tr>
+      <tr><td><code>import pandas as pd</code></td><td><code>pd.read_csv(...)</code></td><td>اختصار معروف للجميع</td></tr>
+      <tr><td><code>from statistics import mean</code></td><td><code>mean([4, 5, 9])</code></td><td>اسم أو اسمان واضحان</td></tr>
+      <tr><td><code>from math import *</code></td><td><code>sqrt(25)</code></td><td>تجنّبه: لا نعرف من أين جاء الاسم</td></tr>
+    </tbody></table></div>
+    <h2>ترتيب المشروع</h2>
+    <div class="code" data-code="tree"></div>
+  </section>
+  <section class="band">
+    <h2>بيئة معزولة لكل مشروع</h2>
+    <p>في PowerShell من داخل مجلد المشروع. استعمل <code>python -m pip</code> حتى يثبّت في البيئة نفسها التي تشغّلها.</p>
+    <div class="code" data-code="venv"></div>
+    <p>اسم التثبيت قد يختلف عن اسم الاستيراد: نثبّت scikit-learn ونكتب <code>import sklearn</code>.</p>
+    <h2>إذا فشل import</h2>
+    <ol class="rules"><li>هل الاسم مكتوب بحروفه الصحيحة؟</li><li>هل ملفك اسمه مثل المكتبة؟ ملف pandas.py عندك يخفي المكتبة الحقيقية.</li><li>هل المكتبة مثبتة في هذه البيئة؟ (<code>python -m pip show pandas</code>)</li><li>أي Python يعمل الآن؟ (<code>print(sys.executable)</code>)</li><li>هل تشغّل من جذر المشروع؟</li><li>هل وحدتان تستوردان بعضهما (circular import)؟ انقل المشترك إلى وحدة ثالثة.</li></ol>
+  </section>
+  <section class="band quiz" data-quiz="8"></section>
+</main>
+
+<!-- ============ lab ============ -->
+<main id="labo" class="view" hidden>
+  <header class="head"><p>المختبر</p><h1>السلاسل السبع: اكتب وشغّل وصحّح</h1><p dir="ltr">Practical exercises 1 to 7</p></header>
+  <section class="band">
+    <p>استعمل <b>أسماء المتغيرات المطلوبة</b> حتى يعمل التصحيح. كودك محفوظ في متصفحك. للتشغيل السريع: <bdi dir="ltr">Ctrl + Enter</bdi>.</p>
+    <div class="sim" data-sim="lab"></div>
+    <h2>ما الذي يعمل هنا؟</h2>
+    <p>هذا محرّك Python صغير كُتب لهذه الصفحة. يفهم اللغة كما في الدروس، والأجزاء المستعملة من math وre وjson وcsv وpathlib وsqlite3 وNumPy وPandas وMatplotlib وSeaborn وCountVectorizer. قورنت مخرجاته بـ Python 3.14 وpandas 3 الحقيقيين على أمثلة المادة. لكنه ليس Python الكاملة: إذا رفض أمرًا نادرًا فجرّبه على جهازك.</p>
+    <p>الملفات التي تكتبها هنا وهمية، وتختفي بعد كل تشغيل.</p>
+  </section>
+</main>
+
+<!-- ============ project ============ -->
+<main id="project" class="view" hidden>
+  <header class="head"><p>المشروع المصغر</p><h1>DataConvert: افهم كل سطر قبل العرض</h1><p dir="ltr">Mini Project: Data File Conversion Tool</p></header>
+  <section class="band">
+    <p class="lead">الورقة تقول: «كل عضو يجب أن يكون قادرًا على شرح أي جزء من الكود». هذه الصفحة تشرح مشروعكم الموجود في <bdi dir="ltr">DataConvert.zip</bdi>، ولا تقترح مشروعًا آخر.</p>
+    <p class="warn">التاريخ في الورقة <bdi dir="ltr">03/01/2026</bdi> من 8:00 إلى 11:00 في <bdi dir="ltr">MM07/LAB-15</bdi>. السنة خطأ مطبعي على الأرجح، والمقصود 03/01/2027. تأكد من الأستاذ(ة).</p>
+    <h2>من يستورد من؟</h2>
+    <p>الواجهات الثلاث في الأعلى لا تحتوي منطق التحويل. كلها تستدعي الوحدات نفسها في الأسفل، ولا وحدة في الأسفل تعرف شيئًا عن الواجهات.</p>
+    <div class="sim" data-sim="dcmap"></div>
+  </section>
+  <section class="band tint">
+    <h2>ملف يمر في خط العمل</h2>
+    <p>البيانات هي <bdi dir="ltr">sample_data/employees.csv</bdi> من مشروعكم، والخطوات بالترتيب الموجود في <bdi dir="ltr">converter.py</bdi>.</p>
+    <p class="try">جرّب: أوقف <bdi dir="ltr">--strip</bdi> مع <bdi dir="ltr">--drop city</bdi>. ثم اترك الفاصل الافتراضي. هذان الخطآن قد يقعان في العرض المباشر.</p>
+    <div class="sim" data-sim="dcpipe"></div>
+  </section>
+  <section class="band">
+    <h2>أسئلة المناقشة المتوقعة</h2>
+    <dl class="qa">
+      <dt>كيف يعرف البرنامج صيغة الملف؟</dt><dd>من الامتداد فقط: <code>os.path.splitext(path)[1].lower()</code>، ثم قاموس SUPPORTED_FORMATS. ملف JSON اسمه <bdi dir="ltr">data.csv</bdi> سيُقرأ كـ CSV. هذا ما طلبته الورقة.</dd>
+      <dt>لماذا تكشفون صيغة الخرج قبل القراءة؟</dt><dd>Fail fast: خطأ في اسم ملف الخرج يظهر فورًا، لا بعد قراءة ملف كبير.</dd>
+      <dt>لماذا أخطاء خاصة بكم؟</dt><dd>لأن main تلتقط <code>DataConvertError</code> وحدها وتعرض رسالة قصيرة برمز خروج 1. وكل خطأ غير متوقع يُسجّل بكامل تفاصيله، ورمزه 2. الوراثة هنا هي التي تسمح لـ except واحد بالتقاط الأنواع الأربعة.</dd>
+      <dt>لماذا strip قبل القيم المفقودة؟</dt><dd>لأن الخلية التي فيها فراغات فقط تصبح NaN بعد strip. في employees.csv المفقود 3 قبلها و4 بعدها.</dd>
+      <dt>هل تغيّرون البيانات الأصلية؟</dt><dd>لا. كل دالة في operations.py تعيد DataFrame جديدًا، ولذلك أمكن زر التراجع في الواجهة.</dd>
+      <dt>ماذا يفعل mean مع عمود نصي؟</dt><dd>يتركه كما هو، إلا إذا أعطيت <code>--fill-value</code>.</dd>
+      <dt>لماذا logging وليس print؟</dt><dd>رسالة واحدة تذهب إلى مكانين: الشاشة باختصار، وملف <bdi dir="ltr">logs/dataconvert.log</bdi> بالتاريخ والمستوى. ونمسح الـ handlers القديمة حتى لا تتكرر الأسطر.</dd>
+      <dt>ما نقطة الضعف؟</dt><dd>جهّزوا جوابًا صادقًا: الملف يُحمَّل كاملًا في الذاكرة، والصيغة من الامتداد فقط. و<bdi dir="ltr">--missing drop</bdi> يحذف سطرًا بسبب عمود ستحذفونه بعده بـ <bdi dir="ltr">--drop</bdi>.</dd>
+    </dl>
+    <h2>تحضير العرض</h2>
+    <ol class="rules"><li>جرّبوا على حاسوب المخبر: هل pandas وopenpyxl مثبتتان؟</li><li>ابدؤوا بـ <bdi dir="ltr">inspect</bdi> وفيه <bdi dir="ltr">--delimiter ";"</bdi>، لأن دونها يُقرأ الملف كعمود واحد بلا أي خطأ.</li><li>حوّلوا CSV إلى JSON ثم إلى Excel.</li><li>أظهروا الأخطاء عمدًا: ملف غير موجود، و<bdi dir="ltr">.xml</bdi>، و<bdi dir="ltr">broken.json</bdi>، و<bdi dir="ltr">cities_latin1.csv</bdi> دون ثم مع <bdi dir="ltr">--encoding latin-1</bdi>.</li><li>افتحوا ملف log أمام الأستاذ(ة).</li><li>كل عضو يشرح وحدة لم يكتبها.</li></ol>
+  </section>
+</main>
+
+<footer class="foot"><p>مبنية من دروس وسلاسل مادة Programming for Data Science. الأمثلة ببيانات الشرائح، والشروح والمحاكاة إضافة للمراجعة.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../lang.js"></script>
+<script src="lib.js"></script>
+<script src="kit.js"></script>
+<script src="engine.js"></script>
+<script src="tasks.js"></script>
+<script src="examples.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

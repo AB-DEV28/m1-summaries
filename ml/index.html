@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تعلم الآلة بالمحاكاة</title>
+<meta name="description" content="شرح تفاعلي بالعربية لمقرر Machine Learning من ثمانية فصول: الأساسيات، المعالجة المسبقة، الانحدار، التصنيف، Ensemble، Clustering، التقييم، هندسة الخصائص وPCA. يحرّك الطالب محاكاة ومشاهد ثلاثية الأبعاد ويحل تمارين بتصحيح فوري. Interactive machine learning course in Arabic with 3D simulations and quizzes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">تعلم الآلة بالمحاكاة</a><nav class="scroll" id="nav" aria-label="الفصول"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>التعلم هو النزول نحو أقل خطأ</h1>
+      <p>الارتفاع هنا هو خطأ النموذج، والكرة هي معاملاته. في كل خطوة تنزل الكرة مع الميل، وهكذا تتدرب أغلب النماذج. غيّر حجم الخطوة وراقب ما يحدث.</p>
+      <a class="start" href="#ch1">ابدأ بالفصل 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>المقرر كله في ثمانية فصول</h2>
+    <p>كل فصل: الفكرة ببساطة، ثم محاكاة تجرّبها بيدك، ثم الجواب بالإنجليزية كما يُكتب في الامتحان، ثم تمارين بتصحيح فوري. المصطلحات بقيت بالإنجليزية لأن الدرس والامتحان بها.</p>
+    <div id="toc"></div>
+  </section>
+  <section class="band tint">
+    <h2>أي نوع من التعلم تحتاج؟</h2>
+    <div class="map">
+      <div><h3>عندك الأجوبة <bdi>(labels)</bdi></h3><p><b>Supervised learning</b></p><p>المخرج رقم: <a href="#ch3">Regression</a><br>المخرج فئة: <a href="#ch4">Classification</a><br>عدة نماذج معًا: <a href="#ch5">Ensemble</a></p></div>
+      <div><h3>عندك البيانات فقط</h3><p><b>Unsupervised learning</b></p><p>البحث عن مجموعات: <a href="#ch6">Clustering</a><br>تقليص الأعمدة: <a href="#ch8">PCA</a><br>من يشتري A يشتري B: Association rules</p></div>
+      <div><h3>عندك مكافأة وعقوبة</h3><p><b>Reinforcement learning</b></p><p>Agent يجرّب داخل Environment ويتعلم أفضل Policy. <a href="#ch1">شاهده في الفصل 1</a></p></div>
+    </div>
+    <p>وفي كل الحالات: <a href="#ch2">تنظيف البيانات</a> قبل النموذج، و<a href="#ch7">تقييم صادق</a> بعده.</p>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>الفصل 1</p><h1>أساسيات تعلم الآلة</h1><p dir="ltr">Introduction &amp; Fundamentals</p></header>
+  <section class="band">
+    <h2>لا نكتب القواعد، بل نستخرجها من الأمثلة</h2>
+    <p>في البرمجة التقليدية تكتب القواعد بنفسك: بيانات + قواعد ← أجوبة. في Machine Learning تعطي الآلة بيانات مع أجوبتها، فتستخرج هي القواعد، وتسمى القواعد المستخرجة <b>model</b>. نحتاج هذا حين يستحيل كتابة القواعد: الصوت، الوجوه، التوصيات.</p>
+    <p class="try">جرّب: افصل الرسائل العادية عن Spam بيدك، ثم اترك الآلة تفعل ذلك وقارن. النقاط المحاطة بدائرة هي الأخطاء.</p>
+    <div class="sim" data-sim="rules"></div>
+    <p>ما رأيته هو كل المفردات الأساسية: كل نقطة <b>instance</b>، والمحوران <b>features</b>، واللون <b>label</b>، وزاوية الخط وإزاحته <b>parameters</b>، والبحث عنهما <b>training</b>.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: تعريف ML</summary><div dir="ltr"><p><b>Arthur Samuel (1959):</b> the field of study that gives computers the ability to learn without being explicitly programmed.</p><p><b>Tom Mitchell (1997):</b> a program learns from experience <b>E</b> with respect to tasks <b>T</b> and performance measure <b>P</b> if its performance at T, as measured by P, improves with E.</p><p><b>Spam filter:</b> T = classify emails; E = labeled emails; P = % correctly classified.</p></div></details>
+  </section>
+  <section class="band tint">
+    <h2>المفردات التي يُسأل عنها دائمًا</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>المصطلح</th><th>معناه</th><th>مثال</th></tr></thead><tbody>
+      <tr><td><b>Algorithm / Model</b></td><td>الخوارزمية هي طريقة التعلم، والنموذج هو نتيجتها.</td><td>Linear Regression خوارزمية، و<bdi>ŷ = 2.1 + 1.3x</bdi> نموذج</td></tr>
+      <tr><td><b>Parameter / Hyperparameter</b></td><td>الأول تتعلمه الآلة من البيانات، والثاني تختاره أنت قبل التدريب.</td><td><bdi>w, b</bdi> مقابل <bdi>k, α, max_depth, C</bdi></td></tr>
+      <tr><td><b>Training / Inference</b></td><td>التدريب يبني النموذج، وInference يستعمله على بيانات جديدة.</td><td>تعلّم الأسعار، ثم توقّع سعر شقتك</td></tr>
+      <tr><td><b>Loss function</b></td><td>رقم يقيس بُعد التوقع عن الحقيقة. التدريب يصغّره.</td><td><bdi>(y − ŷ)²</bdi></td></tr>
+      <tr><td><b>Generalization</b></td><td>الأداء الجيد على بيانات لم يرها النموذج. هذا هو الهدف الحقيقي.</td><td><bdi>train 99%, test 72%</bdi> يعني Overfitting</td></tr>
+      <tr><td><b>Biological learning</b></td><td>أربع خصائص للتعلم الطبيعي.</td><td><bdi>Experience, Generalization, Retention, Adaptation</bdi></td></tr>
+    </tbody></table></div>
+    <p>العلاقة بين المجالات: Deep Learning جزء من ML، وML جزء من AI. أما Data Science فمظلة أوسع تستعمل ML أداةً لاستخراج المعرفة من البيانات.</p>
+  </section>
+  <section class="band">
+    <h2>ثلاثة أنواع من التعلم</h2>
+    <p>اسأل سؤالين: هل عندي labels؟ وهل المخرج رقم أم فئة؟ وهناك نوع وسط هو <b>Semi-supervised</b>: قليل من الأمثلة المصنّفة مع كثير من غير المصنّفة.</p>
+    <p class="try">جرّب: صنّف هذه المسائل.</p>
+    <div class="sim" data-sim="types"></div>
+  </section>
+  <section class="band tint">
+    <h2>التعلم بالمكافأة، خطوة بخطوة</h2>
+    <p>المكعب (Agent) لا يعرف شيئًا عن اللوحة. يتحرك (Action) من خانة إلى أخرى (State)، فيتلقى Reward: +10 عند الهدف، −10 في الحفرة، −0.1 لكل خطوة. ارتفاع كل خانة هو القيمة التي تعلّمها لها، والسهم هو أفضل حركة منها.</p>
+    <p class="try">جرّب: درّب 100 حلقة، ثم «العب بأفضل سياسة». أعد التجربة مع ε = 0 (لا استكشاف) ومع ε = 1 (عشوائي تمامًا).</p>
+    <div class="sim" data-sim="rl"></div>
+  </section>
+  <section class="band">
+    <h2>مسار أي مشروع ML</h2>
+    <ol class="flow"><li><b>Data collection</b>سجلات، Kaggle وUCI، APIs، تصنيف يدوي. التمثيل الجيد أهم من الحجم.</li><li><b>Preprocessing</b>قيم ناقصة، شواذ، تحجيم، ترميز، تكرار.</li><li><b>Feature engineering</b>من تاريخ الميلاد إلى العمر، ومن السعر والمساحة إلى سعر المتر.</li><li><b>Model selection</b>حسب نوع المسألة وحجم البيانات والسرعة والضجيج.</li><li><b>Training</b>توقّع، قس الخطأ، عدّل المعاملات، كرّر.</li><li><b>Evaluation</b>هل يعمّم النموذج على بيانات جديدة؟</li></ol>
+    <div class="two"><div><h3>استعمل ML إذا</h3><ul><li>كانت المسألة أعقد من أن تُكتب قواعدها</li><li>كانت تتغير باستمرار</li><li>كانت إدراكية: صورة أو صوت</li><li>كانت الظاهرة غير مدروسة، والهدف واضحًا، والتكلفة معقولة</li></ul></div><div><h3>لا تستعمله إذا</h3><ul><li>وجب تفسير كل قرار</li><li>كان ثمن الخطأ باهظًا</li><li>كانت البيانات صعبة المنال أو الوقت ضيقًا جدًا</li><li>كفت قاعدة بسيطة أو جدول شامل بتكلفة أقل</li></ul></div></div>
+    <details><summary>تواريخ مهمة</summary><ul class="dates"><li><b>1943</b> McCulloch &amp; Pitts: أول نموذج رياضي لعصبون</li><li><b>1950</b> Turing Test</li><li><b>1956</b> مؤتمر Dartmouth: ولادة مصطلح AI</li><li><b>1957</b> Rosenblatt: Perceptron</li><li><b>1967</b> Nearest neighbor</li><li><b>1997</b> Deep Blue يهزم بطل الشطرنج</li><li><b>2006</b> Hinton: مصطلح Deep learning</li><li><b>2016</b> AlphaGo</li></ul></details>
+  </section>
+  <section class="band tint quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>الفصل 2</p><h1>المعالجة المسبقة للبيانات</h1><p dir="ltr">Data Preprocessing</p></header>
+  <section class="band">
+    <h2>بيانات سيئة تعطي نموذجًا سيئًا</h2>
+    <p>القاعدة هي Garbage in, garbage out. قبل أي نموذج، ابحث عن المشاكل. في هذا الجدول أربع مشاكل:</p>
+    <div class="scroll"><table dir="ltr" class="issue"><tr><th>Age</th><th>Salary</th><th>City</th><th>Purchased</th></tr><tr><td>25</td><td>40000</td><td>M'sila</td><td>Yes</td></tr><tr><td>32</td><td class="bad">(empty)</td><td>Algiers</td><td>No</td></tr><tr><td>29</td><td>45000</td><td>Sétif</td><td>Yes</td></tr><tr><td class="bad">250</td><td>50000</td><td>M'sila</td><td>No</td></tr></table></div>
+    <ul><li><b>Missing value</b>: راتب ناقص.</li><li><b>Outlier</b>: عمر 250 سنة. صحّحه أو احذفه أو طبّق log، واحتفظ به إن كان حقيقيًا (احتيال مثلًا).</li><li><b>Categorical</b>: City وPurchased نصوص تحتاج إلى ترميز.</li><li><b>Different scales</b>: العمر بالعشرات والراتب بعشرات الآلاف.</li></ul>
+    <p>ويضاف إليها: Noise (يعالج بالـ binning)، وعدم الاتساق (<bdi>Algiers / algiers / Alger</bdi>)، والتكرار. لا تحذف كل تكرار تلقائيًا: مسافران مختلفان قد يحملان القيم نفسها، فتحقق من المعرّف (ID).</p>
+  </section>
+  <section class="band tint">
+    <h2>القيم الناقصة: لماذا الوسيط أأمن من المتوسط؟</h2>
+    <p>المتوسط يجمع كل القيم، فقيمة واحدة ضخمة تجرّه إليها. الوسيط ينظر إلى الترتيب فقط، فلا يتأثر.</p>
+    <p class="try">جرّب: اسحب المعيّن البرتقالي نحو اليمين وراقب الخطين.</p>
+    <div class="sim" data-sim="median"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>الطريقة</th><th>متى</th><th>الانتباه</th></tr></thead><tbody><tr><td><b>حذف الأسطر</b></td><td>أسطر ناقصة قليلة</td><td>نخسر معلومات</td></tr><tr><td><b>حذف العمود</b></td><td>أغلبه ناقص (Cabin في Titanic: نحو 77%)</td><td>نخسر feature كاملة</td></tr><tr><td><b>Mean</b></td><td>رقمي دون شواذ</td><td>حساس للشواذ ويقلل التباين</td></tr><tr><td><b>Median</b></td><td>رقمي مع شواذ</td><td>هو الخيار الآمن</td></tr><tr><td><b>Mode</b></td><td>فئوي (Embarked)</td><td>أكثر فئة تكرارًا</td></tr><tr><td><b>KNN imputer</b></td><td>حين تهم الدقة</td><td>أثقل حسابيًا</td></tr></tbody></table></div>
+  </section>
+  <section class="band">
+    <h2>تحويل النصوص إلى أرقام دون اختراع ترتيب</h2>
+    <p>Label encoding يعطي رقمًا لكل مدينة، فيظن النموذج أن 2 أكبر من 0. One-hot يعطي كل مدينة محورًا خاصًا بها، فتصبح كلها متساوية البعد.</p>
+    <p class="try">جرّب: بدّل بين الطرق الثلاث وقارن المسافات <bdi>d</bdi> بين المدن.</p>
+    <div class="sim" data-sim="onehot"></div>
+    <p>القاعدة: <b>One-hot</b> للفئات دون ترتيب (Nominal)، و<b>Ordinal encoding</b> للمرتبة (<bdi>Poor &lt; Average &lt; Good</bdi>)، و<b>Label encoding</b> للهدف y، و<b>Binary encoding</b> حين تكثر الفئات (8 فئات في 3 أعمدة).</p>
+  </section>
+  <section class="band tint">
+    <h2>التحجيم: حتى لا يبتلع الدخل العمر</h2>
+    <p>الدخل بعشرات الآلاف والعمر بالعشرات. فرق 1000 دج يغلب فرق 30 سنة في حساب المسافة، مع أن العمر هنا هو المهم.</p>
+    <p class="try">جرّب: انظر إلى الجيران «بدون» تحجيم، ثم اختر Z-score. اسحب المعيّن أيضًا.</p>
+    <div class="sim" data-sim="scale"></div>
+    <div class="eqs"><div class="m">\text{Min-Max: } x'=\frac{x-\min}{\max-\min}</div><div class="m">\text{Z-score: } z=\frac{x-\mu}{\sigma}</div><div class="m">\text{Robust: } x'=\frac{x-\text{median}}{\text{IQR}}</div><div class="m">\text{MaxAbs: } x'=\frac{x}{\max|x|}</div></div>
+    <div class="two"><div><h3>تحتاج إلى التحجيم</h3><p>KNN وK-Means وDBSCAN وSVM (مسافات)، وLogistic Regression وPerceptron والشبكات العصبية (تدرّج)، وPCA وLDA (تباين).</p></div><div><h3>لا تحتاج إليه</h3><p>Decision Tree وRandom Forest: كل تقسيم يقارن feature واحدة بعتبة، والتحجيم لا يغيّر ترتيب القيم.</p></div></div>
+    <details><summary>جواب الامتحان بالإنجليزية: Why scale before KNN?</summary><p dir="ltr">KNN uses distances, so features with larger ranges dominate the distance. Scaling puts all features on a comparable scale so each one contributes fairly.</p></details>
+  </section>
+  <section class="band">
+    <h2>تسرّب البيانات: أن ترى الامتحان قبل موعده</h2>
+    <p>Data leakage يحدث حين تدخل معلومة من test إلى التدريب، فتبدو النتائج ممتازة ثم ينهار النموذج في الواقع. أشهر أشكاله: <code>scaler.fit_transform(X)</code> قبل التقسيم.</p>
+    <p class="try">جرّب: بدّل مكان <code>fit</code> وراقب المتوسط.</p>
+    <div class="sim" data-sim="leak"></div>
+    <pre dir="ltr">X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)   # 1. split first
+scaler.fit(X_train)                                     # 2. learn mean/std on train only
+X_train = scaler.transform(X_train)
+X_test  = scaler.transform(X_test)                      # 3. only transform test</pre>
+    <p><code>stratify=y</code> يحافظ على نسب الفئات في الجزأين، و<code>random_state</code> يثبّت التقسيم فتكون التجربة قابلة للإعادة. أما <b>Pipeline</b> فيحميك تلقائيًا: كل خطوة تعمل <code>fit</code> على train فقط.</p>
+  </section>
+  <section class="band tint">
+    <h2>الفئات غير المتوازنة: دقة 99% ولا فائدة</h2>
+    <p>إذا كان 1% من العمليات احتيالًا، فالنموذج الذي يقول دائمًا Normal دقته 99%، ولا يكشف شيئًا.</p>
+    <p class="try">جرّب: الطرق الثلاث، ولاحظ من أين تأتي نقاط SMOTE الجديدة.</p>
+    <div class="sim" data-sim="smote"></div>
+    <p>وهناك حلان دون تغيير البيانات: مقاييس مناسبة (<bdi>Precision, Recall, F1</bdi>) و<code>class_weight="balanced"</code>. <b>لا توازن أبدًا قبل التقسيم</b>: يجب أن يبقى test بتوزيعه الأصلي.</p>
+  </section>
+  <section class="band quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>الفصل 3</p><h1>الانحدار: توقّع رقم</h1><p dir="ltr">Regression</p></header>
+  <section class="band">
+    <h2>أفضل خط هو الذي يصغّر مربعات الأخطاء</h2>
+    <p>نبحث عن خط <span class="m">\hat y = w_0 + w_1 x</span>. خطأ كل نقطة (residual) هو <span class="m">e_i = y_i-\hat y_i</span>. لا نجمع الأخطاء مباشرة لأن الموجب يلغي السالب، بل نجمع مربعاتها. كل مربع برتقالي في الرسم هو <span class="m">e_i^2</span> حرفيًا.</p>
+    <p class="try">جرّب: صغّر مجموع المساحات بيدك، ثم اضغط «أوجد أفضل خط». اسحب نقطة بعيدًا لترى أثر outlier.</p>
+    <div class="sim" data-sim="ls"></div>
+    <div class="eqs"><div class="m">w_1=\frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sum (x_i-\bar x)^2}</div><div class="m">w_0=\bar y-w_1\bar x</div></div>
+    <h3>الحل باليد لمثال الدرس</h3>
+    <div class="scroll"><table dir="ltr"><tr><th>x</th><th>y</th><th>x−x̄</th><th>y−ȳ</th><th>product</th><th>(x−x̄)²</th><th>ŷ</th><th>e²</th></tr><tr><td>1</td><td>2</td><td>−1.5</td><td>−1.75</td><td>2.625</td><td>2.25</td><td>2.7</td><td>0.49</td></tr><tr><td>2</td><td>4</td><td>−0.5</td><td>0.25</td><td>−0.125</td><td>0.25</td><td>3.4</td><td>0.36</td></tr><tr><td>3</td><td>5</td><td>0.5</td><td>1.25</td><td>0.625</td><td>0.25</td><td>4.1</td><td>0.81</td></tr><tr><td>4</td><td>4</td><td>1.5</td><td>0.25</td><td>0.375</td><td>2.25</td><td>4.8</td><td>0.64</td></tr><tr class="hi"><td>x̄=2.5</td><td>ȳ=3.75</td><td></td><td></td><td>3.5</td><td>5</td><td></td><td>2.3</td></tr></table></div>
+    <div class="m">w_1=\tfrac{3.5}{5}=0.7,\quad w_0=3.75-0.7\times2.5=2,\quad R^2=1-\tfrac{2.3}{4.75}=0.516</div>
+  </section>
+  <section class="band tint">
+    <h2>بماذا نقيس الخطأ؟</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>المقياس</th><th>الصيغة</th><th>كيف تقرؤه</th></tr></thead><tbody><tr><td><b>MSE</b></td><td><span class="m">\frac1n\sum(y_i-\hat y_i)^2</span></td><td>يعاقب الأخطاء الكبيرة بشدة، ووحدته مربعة</td></tr><tr><td><b>RMSE</b></td><td><span class="m">\sqrt{MSE}</span></td><td>بوحدة y نفسها، سهل التفسير</td></tr><tr><td><b>MAE</b></td><td><span class="m">\frac1n\sum|y_i-\hat y_i|</span></td><td>أقل حساسية للشواذ</td></tr><tr><td><b>R²</b></td><td><span class="m">1-\frac{\sum(y_i-\hat y_i)^2}{\sum(y_i-\bar y)^2}</span></td><td>1 = مثالي، 0 = كأنك تتوقع المتوسط دائمًا، سالب = أسوأ من المتوسط</td></tr></tbody></table></div>
+  </section>
+  <section class="band">
+    <h2>Gradient descent: النزول في الضباب</h2>
+    <p>أنت على جبل في الضباب وتريد الوادي. تتحسس الميل تحت قدمك وتخطو عكسه. الموضع هو <span class="m">(w_0,w_1)</span>، والارتفاع هو الخطأ J، وطول الخطوة هو α.</p>
+    <div class="m">w_j := w_j-\alpha\frac{\partial J}{\partial w_j},\qquad \frac{\partial J}{\partial w_0}=-\frac2n\sum(y_i-\hat y_i),\qquad \frac{\partial J}{\partial w_1}=-\frac2n\sum(y_i-\hat y_i)x_i</div>
+    <p class="try">جرّب بالترتيب: α = 0.05، ثم 0.13 مع x الخام (يتباعد)، ثم اختر «بعد Standardization» مع α = 0.3 ولاحظ السرعة.</p>
+    <div class="sim" data-sim="gd"></div>
+    <p>قبل التحجيم السطح وادٍ ضيق طويل، فينزل النموذج بسرعة إلى قاع الوادي ثم يزحف. بعد التحجيم يصبح وعاءً مستديرًا، فيذهب مباشرة إلى الوسط. هذا سبب آخر للتحجيم.</p>
+  </section>
+  <section class="band tint">
+    <h2>أكثر من feature: الخط يصبح مستوى</h2>
+    <p>في Multiple Linear Regression نكتب <span class="m">\hat y=w_0+w_1x_1+\dots+w_px_p</span>، أو بالمصفوفات <span class="m">\hat y=Xw</span>. ومع متغيرين يكون النموذج مستوى في الفضاء.</p>
+    <p class="try">جرّب: قرّب المستوى من النقاط بيدك (الأعمدة البرتقالية هي الأخطاء)، ثم طبّق الحل المباشر. البيانات مولّدة للتوضيح.</p>
+    <div class="sim" data-sim="plane"></div>
+    <div class="m">w=(X^TX)^{-1}X^Ty \qquad\text{(normal equation)}</div>
+    <p>طريقتان إذن لإيجاد w: <b>حل تحليلي</b> مباشر بهذه الصيغة، أو <b>تحسين تكراري</b> مثل Gradient descent.</p>
+  </section>
+  <section class="band">
+    <h2>منحنى أعقد لا يعني نموذجًا أفضل</h2>
+    <p>Polynomial regression هو انحدار خطي على features محوّلة: x وx² وx³… كلما زادت الدرجة d اقترب المنحنى من نقاط التدريب، حتى يحفظ الضجيج نفسه. Regularization يكبحه بإضافة عقوبة على المعاملات الكبيرة:</p>
+    <div class="m">J(w)=\frac1n\sum(y_i-\hat y_i)^2+\lambda\,\Omega(w),\qquad \Omega_{Ridge}=\sum w_j^2,\qquad \Omega_{Lasso}=\sum|w_j|</div>
+    <p class="try">جرّب: ابدأ بالدرجة 9 (Overfitting)، ثم فعّل Ridge، ثم Lasso، وراقب أعمدة المعاملات: من يصل إلى الصفر تمامًا؟</p>
+    <div class="sim" data-sim="poly"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>الطريقة</th><th>أثرها</th></tr></thead><tbody><tr><td><b>Ridge (L2)</b></td><td>تقلّص المعاملات نحو الصفر ولا تبلغه. جيدة مع features مترابطة.</td></tr><tr><td><b>Lasso (L1)</b></td><td>تقلّص وتجعل بعضها صفرًا تمامًا، فتقوم أيضًا بـ Feature selection.</td></tr><tr><td><b>Elastic Net</b></td><td>تجمع L1 وL2.</td></tr><tr><td><b><bdi>λ = 0</bdi></b></td><td>انحدار عادي. وλ كبيرة جدًا تعطي Underfitting. (اسمها <code>alpha</code> في sklearn.)</td></tr></tbody></table></div>
+    <details><summary>جواب الامتحان بالإنجليزية: Overfitting and regularization</summary><p dir="ltr"><b>Overfitting:</b> the model learns the training data too closely, including noise, so it has low training error but high test error. <b>Regularization</b> controls model complexity by adding a penalty on large coefficients to the loss function. <b>Ridge</b> shrinks coefficients without reaching zero; <b>Lasso</b> can set some exactly to zero, performing feature selection.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>الفصل 4</p><h1>التصنيف: توقّع فئة</h1><p dir="ltr">Classification</p></header>
+  <section class="band">
+    <p class="lead">المخرج هنا فئة لا رقم. <b>Binary</b>: فئتان. <b>Multiclass</b>: فئة واحدة من عدة فئات (رقم من 0 إلى 9). <b>Multilabel</b>: عدة فئات معًا (صورة فيها شخص وسيارة). سترى ست خوارزميات، ثم كيف نقيّمها.</p>
+    <h2 id="knn">KNN: قل لي من جيرانك أقل لك من أنت</h2>
+    <p>لا يوجد تدريب فعلي: النموذج يخزّن البيانات فقط (lazy learner). عند التوقع يحسب المسافة إلى كل النقاط، ويأخذ أقرب k، والأغلبية تقرر.</p>
+    <div class="eqs"><div class="m">d_{Euclid}=\sqrt{\sum_j (x_j-z_j)^2}</div><div class="m">d_{Manhattan}=\sum_j|x_j-z_j|</div><div class="m">d_{Minkowski}=\Big(\sum_j|x_j-z_j|^p\Big)^{1/p}</div></div>
+    <p class="try">جرّب: اسحب Q في مثال الدرس وراقب الجدول. ثم اختر 68 نقطة وانقل k من 1 إلى 41.</p>
+    <div class="sim" data-sim="knn"></div>
+    <p>نختار k فرديًا لتفادي التعادل، ونجرّب عدة قيم على validation. <b>المزايا:</b> بسيط ويصلح للتصنيف والانحدار (متوسط الجيران). <b>العيوب:</b> بطيء عند التوقع، يستهلك الذاكرة، يضعف مع الأبعاد الكثيرة، ويحتاج إلى التحجيم.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="nb">Naive Bayes: احتمالات تُضرب ببعضها</h2>
+    <p>نحسب لكل فئة: احتمالها المسبق (prior) مضروبًا في احتمال كل قيمة داخلها (likelihood)، ونختار الأكبر. وهو «ساذج» لأنه يفترض أن features مستقلة عن بعضها داخل كل فئة.</p>
+    <div class="m">\hat y=\arg\max_C\;P(C)\prod_j P(x_j\mid C)</div>
+    <p class="try">جرّب: مثال الدرس <bdi>(Sunny, Strong)</bdi>. ثم غيّر السطر 6 إلى Weak لتظهر مشكلة الصفر، ثم فعّل Laplace.</p>
+    <div class="sim" data-sim="nb"></div>
+    <div class="m">\text{Laplace: }P(x_j=v\mid C)=\frac{count(v,C)+1}{count(C)+V}</div>
+    <p><b>Gaussian NB</b> للقيم المستمرة، و<b>Multinomial NB</b> لعدد الكلمات، و<b>Bernoulli NB</b> لوجود الكلمة أو غيابها. سريع وممتاز للنصوص، لكن فرض الاستقلال نادرًا ما يصح.</p>
+  </section>
+  <section class="band">
+    <h2 id="lr">Logistic Regression: من خط إلى احتمال</h2>
+    <p>الانحدار الخطي قد يعطي −0.2 أو 1.3، وهذه ليست احتمالات. لذلك نمرّر الخط داخل Sigmoid الذي يحصره بين 0 و1، ثم نقارن بعتبة. ورغم اسمه فهو <b>مصنّف</b>.</p>
+    <div class="m">z=w^Tx+b,\qquad \sigma(z)=\frac{1}{1+e^{-z}},\qquad \hat y=1\ \text{if}\ \sigma(z)\ge 0.5</div>
+    <p class="try">جرّب: غيّر w لترى حدّة المنحنى، وb لتزيحه، والعتبة لتحرّك القرار.</p>
+    <div class="sim" data-sim="sig"></div>
+    <p>يتعلم بتصغير log-loss بواسطة Gradient descent. والعلاقة <span class="m">\ln\frac{p}{1-p}=w^Tx+b</span> خطية، ولهذا يكون الحد الفاصل مستقيمًا. في الطب نخفض العتبة حتى لا يفلت مريض.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="svm">SVM: أعرض شارع ممكن بين الفئتين</h2>
+    <p>خطوط كثيرة تفصل الفئتين. SVM يختار الذي يترك أكبر هامش من الجانبين. النقاط الملامسة للهامش هي <b>support vectors</b>، وهي وحدها تحدد الحد.</p>
+    <div class="eqs"><div class="m">\text{margin}=\frac{2}{\lVert w\rVert}</div><div class="m">\min\ \tfrac12\lVert w\rVert^2+C\sum\xi_i\quad s.t.\ y_i(w^Tx_i+b)\ge1-\xi_i</div></div>
+    <p class="try">جرّب: اسحب نقطة بعيدة (لا يتغير شيء)، ثم اسحب support vector. اختر «متداخلة» وغيّر C.</p>
+    <div class="sim" data-sim="svm"></div>
+    <p><b>Hard margin</b> لا يسمح بأي خطأ ويتطلب بيانات قابلة للفصل. <b>Soft margin</b> يسمح بالمخالفات بمقدار ξ: صفر = صحيحة وخارج الهامش، بين 0 و1 = صحيحة داخل الهامش، أكثر من 1 = خطأ.</p>
+    <h3>Kernel trick: إذا لم يكفِ المستوى، فاصعد بُعدًا</h3>
+    <p class="try">جرّب: ارفع البيانات ودوّر المشهد. ثم أعد التجربة مع XOR.</p>
+    <div class="sim" data-sim="kernel"></div>
+    <p>Kernel يفعل هذا ضمنيًا دون حساب الإحداثيات الجديدة. ابدأ بـ <bdi>linear</bdi>، وإن لم تنفصل البيانات فجرّب <bdi>RBF</bdi>. ومعامل <bdi>gamma</bdi> الكبير يعطي حدًا شديد التعرج (Overfitting).</p>
+  </section>
+  <section class="band">
+    <h2 id="tree">Decision Tree: سلسلة أسئلة نعم/لا</h2>
+    <p>تبدأ الشجرة بكل البيانات، وتختار السؤال الذي ينتج أنقى مجموعتين، ثم تكرر داخل كل مجموعة. نقيس عدم النقاء بـ Gini أو Entropy:</p>
+    <div class="eqs"><div class="m">Gini=1-\sum p_i^2</div><div class="m">H=-\sum p_i\log_2 p_i</div><div class="m">IG=H(D)-\sum_j\frac{|D_j|}{|D|}H(D_j)</div></div>
+    <p class="try">جرّب: مثالا الدرس. Attendance يفصل تمامًا (IG = 1)، وAssignments لا يفيد (IG = 0). ثم اصنع تقسيمك.</p>
+    <div class="sim" data-sim="imp"></div>
+    <p class="try">جرّب: زد max_depth وراقب دقة train ترتفع بينما تتوقف دقة test. المس أي عقدة لترى منطقتها.</p>
+    <div class="sim" data-sim="tree"></div>
+    <p>علاج Overfitting هنا هو <b>Pruning</b>. القبلي (pre-pruning): <code>max_depth</code> و<code>min_samples_split</code>. والبعدي (post-pruning): نبني الشجرة كاملة ثم نقص الفروع التي لا تفيد على validation. الخوارزميات: <b>ID3</b> (Entropy)، <b>C4.5</b> (Gain Ratio)، <b>CART</b> (Gini وتقسيم ثنائي، وهي المستعملة في sklearn).</p>
+  </section>
+  <section class="band tint">
+    <h2 id="perc">Perceptron: عصبون واحد يتعلم من أخطائه</h2>
+    <p>يحسب z، فإن كان <bdi>z ≥ 0</bdi> أجاب 1 وإلا 0. إن أصاب لا يتغير شيء، وإن أخطأ عدّل أوزانه:</p>
+    <div class="m">w\leftarrow w+\alpha(y-\hat y)x,\qquad b\leftarrow b+\alpha(y-\hat y)</div>
+    <p class="try">جرّب: شغّل OR خطوة بخطوة وقارن مع جدول الدرس، ثم XOR وشاهد كيف يدور دون نهاية.</p>
+    <div class="sim" data-sim="perc"></div>
+  </section>
+  <section class="band">
+    <h2 id="cm">Confusion matrix: ليست كل الأخطاء سواء</h2>
+    <p>الكلمة الثانية هي ما قاله النموذج، والأولى هل أصاب. <b>FP</b>: قال مريض وهو سليم (إنذار كاذب، Type I). <b>FN</b>: قال سليم وهو مريض (Type II).</p>
+    <p class="try">جرّب: حرّك العتبة، ثم اجعل نسبة المرضى 1% والعتبة 0.9 وقارن Accuracy مع Recall.</p>
+    <div class="sim" data-sim="cm"></div>
+    <div class="eqs"><div class="m">Accuracy=\frac{TP+TN}{all}</div><div class="m">Precision=\frac{TP}{TP+FP}</div><div class="m">Recall=\frac{TP}{TP+FN}</div><div class="m">Specificity=\frac{TN}{TN+FP}</div><div class="m">F_1=\frac{2PR}{P+R}</div></div>
+    <p>استعمل <b>Precision</b> حين يكلف الإنذار الكاذب (رسالة مهمة في Spam)، و<b>Recall</b> حين يكلف التفويت (سرطان، احتيال)، و<b>F1</b> حين يهم الاثنان. ومع عدة فئات: <b>Macro</b> متوسط بسيط (كل فئة سواء)، و<b>Weighted</b> متوسط موزون بحجم الفئة، و<b>Micro</b> يجمع كل الأمثلة أولًا.</p>
+  </section>
+  <section class="band tint">
+    <h2>الخوارزميات الست جنبًا إلى جنب</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>الخوارزمية</th><th>الفكرة</th><th>تحجيم؟</th><th>Hyperparameters</th><th>نقطة الضعف</th></tr></thead><tbody><tr><td><b>KNN</b></td><td>مسافة</td><td>نعم</td><td><bdi>k, distance, weights</bdi></td><td>بطيء عند التوقع</td></tr><tr><td><b>Naive Bayes</b></td><td>احتمالات</td><td>لا</td><td><bdi>variant, smoothing</bdi></td><td>فرض الاستقلال</td></tr><tr><td><b>Logistic Reg.</b></td><td>خطي + احتمال</td><td>نعم</td><td><bdi>C, penalty, threshold</bdi></td><td>حد خطي</td></tr><tr><td><b>SVM</b></td><td>أكبر هامش</td><td>نعم</td><td><bdi>C, kernel, gamma</bdi></td><td>بطيء مع البيانات الضخمة</td></tr><tr><td><b>Decision Tree</b></td><td>أسئلة متتالية</td><td>لا</td><td><bdi>max_depth, min_samples</bdi></td><td>Overfitting</td></tr><tr><td><b>Perceptron</b></td><td>عصبون خطي</td><td>نعم</td><td><bdi>α, epochs</bdi></td><td>لا يحل XOR</td></tr></tbody></table></div>
+    <details><summary>جواب الامتحان بالإنجليزية: Is accuracy alone sufficient?</summary><p dir="ltr">No. With imbalanced classes a model can reach high accuracy by always predicting the majority class. In cancer detection, recall of the malignant class is critical because a false negative is a missed cancer, so we also check the confusion matrix, precision, recall, specificity and F1.</p></details>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>الفصل 5</p><h1>نماذج كثيرة خير من واحد</h1><p dir="ltr">Ensemble Learning</p></header>
+  <section class="band">
+    <h2>Voting: بالأصوات أم بدرجة الثقة؟</h2>
+    <p>بدل طبيب واحد تستشير ثلاثة. الشرط أن يكونوا مختلفين، فلو كانوا نسخة واحدة لكرروا الخطأ نفسه. <b>Hard voting</b> يعدّ الأصوات، و<b>Soft voting</b> يحسب متوسط الاحتمالات. وفي الانحدار نأخذ متوسط التوقعات (Averaging)، بسيطًا أو موزونًا.</p>
+    <p class="try">جرّب: في مثال الدرس تختلف النتيجتان. اخفض ثقة M1 حتى تتفقا.</p>
+    <div class="sim" data-sim="vote"></div>
+  </section>
+  <section class="band tint">
+    <h2>Bagging: من شجرة متقلبة إلى غابة مستقرة</h2>
+    <p>نسحب من البيانات عدة عينات بحجمها مع الإرجاع (bootstrap)، وندرّب شجرة على كل عينة بالتوازي، ثم نجمع: تصويت للتصنيف ومتوسط للانحدار. <b>Random Forest</b> يضيف اختيار features عشوائية عند كل تقسيم لتختلف الأشجار أكثر.</p>
+    <p class="try">جرّب: الارتفاع هو نسبة الأشجار التي تصوّت «برتقالي». اضغط «ازرع الغابة» وراقب المدرّجات تصبح سطحًا ناعمًا.</p>
+    <div class="sim" data-sim="forest"></div>
+    <p>كل عينة تحوي نحو 63.2% من الأمثلة المختلفة. الباقي (36.8% تقريبًا، أي <span class="m">e^{-1}</span>) يسمى <b>Out-of-bag</b> ونستعمله للتقييم مجانًا.</p>
+  </section>
+  <section class="band">
+    <h2>Boosting: كل نموذج يصلح أخطاء من قبله</h2>
+    <p>هنا التدريب متسلسل. نبدأ بأوزان متساوية وقاعدة بسيطة جدًا (stump)، ثم نكبّر أوزان النقاط التي أخطأت فيها، فيركز عليها المصنّف التالي. القرار النهائي تصويت موزون.</p>
+    <div class="eqs"><div class="m">\varepsilon_t=\sum_{wrong}w_i</div><div class="m">\alpha_t=\tfrac12\ln\frac{1-\varepsilon_t}{\varepsilon_t}</div><div class="m">w_i\leftarrow w_i\,e^{\mp\alpha_t}\ \text{then normalize}</div><div class="m">H(x)=\operatorname{sign}\Big(\sum_t\alpha_t h_t(x)\Big)</div></div>
+    <p class="try">جرّب: أضف ثلاثة مصنّفات. الأول يخطئ في 3 من 10، فتجد ε = 0.3 وα = 0.424 كما في مثال الدرس.</p>
+    <div class="sim" data-sim="ada"></div>
+    <p>بعد كل تطبيع تحمل النقاط المخطئ فيها نصف الوزن الكلي بالضبط. من العائلة نفسها: <bdi>Gradient Boosting, XGBoost, LightGBM, CatBoost</bdi>.</p>
+    <p class="warn">تنبيه: في الشرائح ورد أن خطأ المصنّف الضعيف «أكبر من 50%». المقصود العكس: أقل من 50% بقليل، أي أفضل قليلًا من العشوائية، وهو ما تؤكده الشريحة التالية لها.</p>
+  </section>
+  <section class="band tint">
+    <h2>Bagging أم Boosting؟</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>المعيار</th><th>Bagging</th><th>Boosting</th></tr></thead><tbody><tr><td><b>التدريب</b></td><td>متوازٍ ومستقل</td><td>متسلسل، كل نموذج يعتمد على السابق</td></tr><tr><td><b>البيانات</b></td><td>عينات bootstrap</td><td>البيانات نفسها بأوزان متغيرة</td></tr><tr><td><b>الجمع</b></td><td>أغلبية أو متوسط</td><td>تصويت موزون بـ α</td></tr><tr><td><b>يخفّض</b></td><td>Variance</td><td>Bias أساسًا</td></tr><tr><td><b>النموذج القاعدي</b></td><td>أشجار عميقة</td><td>Stumps ضعيفة</td></tr><tr><td><b>الخطر</b></td><td>تفسير أصعب</td><td>حساس للضجيج والشواذ</td></tr></tbody></table></div>
+    <p><b>Stacking</b>: نماذج مختلفة، ثم meta-model يتعلم كيف يجمع توقعاتها.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: Bagging vs Boosting</summary><p dir="ltr"><b>Bagging</b> trains models independently and in parallel on bootstrap samples and combines them by majority vote or average; it mainly reduces variance (e.g. Random Forest). <b>Boosting</b> trains weak learners sequentially, increasing the weights of misclassified samples, and combines them by a weighted vote; it mainly reduces bias (e.g. AdaBoost).</p></details>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>الفصل 6</p><h1>العناقيد: مجموعات دون أجوبة</h1><p dir="ltr">Clustering</p></header>
+  <section class="band">
+    <h2>K-Means: خطوتان تتكرران</h2>
+    <p>لا توجد labels. نريد نقاطًا متشابهة داخل كل عنقود ومختلفة بين العناقيد. الخوارزمية: اختر K مركزًا عشوائيًا، <b>عيّن</b> كل نقطة لأقرب مركز، <b>انقل</b> كل مركز إلى متوسط نقاطه، وكرّر حتى يثبت التعيين.</p>
+    <div class="m">J=\sum_{k=1}^{K}\sum_{x\in C_k}\lVert x-\mu_k\rVert^2\qquad\text{(inertia)}</div>
+    <p class="try">جرّب: خطوة بخطوة مع K = 4. ثم أعد بمراكز عشوائية عدة مرات حتى تقع في Local optimum. ثم غيّر K وراقب الكوع.</p>
+    <div class="sim" data-sim="km"></div>
+    <ul><li><b>هل يتوقف؟</b> نعم: J لا ترتفع أبدًا، وعدد التقسيمات محدود.</li><li><b>هل يجد الأفضل؟</b> ليس دائمًا. الحل: <code>n_init</code>، أي عدة بدايات ونحتفظ بأصغر Inertia، أو k-means++.</li><li><b>كيف نختار K؟</b> Elbow أو Silhouette.</li><li><b>نقاط ضعفه:</b> K مسبقًا، حساس للبداية وللشواذ، عناقيد كروية متقاربة الحجم فقط، ويحتاج إلى التحجيم.</li></ul>
+    <h3>الحل باليد: النقاط <bdi>1, 2, 6, 8, 9, 15</bdi> مع <bdi>c₁ = 1, c₂ = 2</bdi></h3>
+    <div class="scroll"><table dir="ltr"><tr><th>iter</th><th>C₁</th><th>C₂</th><th>new c₁</th><th>new c₂</th></tr><tr><td>1</td><td>{1}</td><td>{2,6,8,9,15}</td><td>1</td><td>8</td></tr><tr><td>2</td><td>{1,2}</td><td>{6,8,9,15}</td><td>1.5</td><td>9.5</td></tr><tr class="hi"><td>3</td><td>{1,2}</td><td>{6,8,9,15}</td><td colspan="2">no change, J = 45.5</td></tr></table></div>
+  </section>
+  <section class="band tint">
+    <h2>Hierarchical: شجرة الدمج</h2>
+    <p>كل نقطة تبدأ عنقودًا وحدها، ثم ندمج أقرب عنقودين مرة بعد مرة حتى يبقى واحد. النتيجة <b>Dendrogram</b>، ونقطعه على الارتفاع الذي نريد دون تحديد K مسبقًا. و«الأقرب» له تعريفات: <b>Single</b> (أقرب زوج، عناقيد متطاولة)، <b>Complete</b> (أبعد زوج، عناقيد متراصة)، <b>Average</b>، <b>Centroid</b>.</p>
+    <p class="try">جرّب: اسحب خط القطع أو النقاط، وبدّل Linkage وقارن جدول الدمج.</p>
+    <div class="sim" data-sim="dend"></div>
+  </section>
+  <section class="band">
+    <h2>DBSCAN: العنقود هو الزحام</h2>
+    <p>العنقود منطقة كثيفة مهما كان شكلها. <b>Core</b>: لديه minPts نقطة على الأقل داخل eps (يعدّ نفسه). <b>Border</b>: قريب من Core لكنه ليس منهم. <b>Noise</b>: لا هذا ولا ذاك.</p>
+    <p class="try">جرّب: هلالان مع DBSCAN ثم K-Means. ثم «كثافتان»: هل تجد eps واحدًا يناسبهما؟</p>
+    <div class="sim" data-sim="db"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th></th><th>K-Means</th><th>Hierarchical</th><th>DBSCAN</th></tr></thead><tbody><tr><td><b>K مسبقًا؟</b></td><td>نعم</td><td>لا، نقطع الشجرة</td><td>لا، بل eps وminPts</td></tr><tr><td><b>الشكل</b></td><td>كروي</td><td>حسب linkage</td><td>أي شكل</td></tr><tr><td><b>الشواذ</b></td><td>حساس</td><td>Single حساس</td><td>يكتشفها</td></tr><tr><td><b>نقطة الضعف</b></td><td>البداية العشوائية</td><td>بطيء مع البيانات الكبيرة</td><td>كثافات مختلفة وأبعاد كثيرة</td></tr></tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>كيف نقيّم دون أجوبة؟</h2>
+    <div class="eqs"><div class="m">s(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}</div><div class="m">DBI=\frac1K\sum_i\max_{j\ne i}\frac{S_i+S_j}{M_{ij}}</div></div>
+    <p><b>Silhouette</b> بين −1 و1: a متوسط المسافة داخل عنقوده، وb متوسطها إلى أقرب عنقود آخر. القريب من 1 ممتاز، و0 على الحدود، والسالب في العنقود الخطأ. <b>Davies–Bouldin</b> يقارن التشتت الداخلي بالبعد بين المراكز، والأصغر أفضل.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: DBSCAN advantages over K-Means</summary><p dir="ltr">DBSCAN finds clusters of arbitrary shape, does not require the number of clusters in advance, and marks low-density points as noise. Its limits: it is sensitive to eps and minPts, struggles with clusters of very different densities, and degrades in high dimensions.</p></details>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>الفصل 7</p><h1>هل النموذج جيد فعلًا؟</h1><p dir="ltr">Model evaluation and validation</p></header>
+  <section class="band">
+    <h2>ثلاث مجموعات لثلاثة أدوار</h2>
+    <div class="parts" aria-label="70% تدريب، 15% تحقق، 15% اختبار"><div style="flex:70"><b>Training 70%</b><span>يتعلم parameters</span></div><div style="flex:22"><b>Validation 15%</b><span>نختار النموذج وhyperparameters</span></div><div style="flex:22"><b>Test 15%</b><span>مرة واحدة في النهاية</span></div></div>
+    <p>المسار: قسّم، درّب المرشحين على train، قارنهم على validation (مثلًا <bdi>KNN 86%, DT 83%, RF 91%</bdi>)، اضبط الأفضل، أعد تدريبه على train + validation، ثم اختبره مرة واحدة على test. وتقسيم واحد فقط له عيب: النتيجة تتغير إذا غيّرت التقسيم.</p>
+    <h2>Cross-validation: كل مثال يأخذ دوره في الاختبار</h2>
+    <p>نقسم البيانات إلى K أقسام، وندرّب K مرات، وفي كل مرة قسم مختلف للتحقق. النتيجة هي المتوسط. في كل جولة نبدأ نموذجًا جديدًا من الصفر لأنها تجربة مستقلة، بينما تبقى hyperparameters ثابتة.</p>
+    <p class="try">جرّب: قارن نسبة B بين K-Fold وStratified، ثم انظر إلى LOOCV وTime series.</p>
+    <div class="sim" data-sim="kfold"></div>
+    <p>وهناك أيضًا <b>Repeated K-Fold</b> (نكرر m مرة، فالمجموع K × m تدريبًا) و<b>Group K-Fold</b> (لا نفرّق أمثلة المجموعة الواحدة بين التدريب والتحقق). LOOCV مفيد مع البيانات الصغيرة جدًا، لكن 10000 مثال تعني 10000 تدريب.</p>
+  </section>
+  <section class="band tint">
+    <h2>Bias وVariance: خطآن متعاكسان</h2>
+    <p><b>Bias</b>: النموذج أبسط من الواقع فيخطئ دائمًا بالطريقة نفسها. <b>Variance</b>: النموذج شديد الحساسية، فإذا تغيرت العينة تغيّر كله. كل خط أزرق في الرسم نموذج دُرّب على عينة مختلفة.</p>
+    <p class="try">جرّب: الدرجة 1، ثم 9، ثم 4. ومع الدرجة 9 زد n وراقب منحنيي التعلم يقتربان.</p>
+    <div class="sim" data-sim="bv"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>الحالة</th><th>خطأ train</th><th>خطأ validation</th><th>العلاج</th></tr></thead><tbody><tr><td><b>Underfitting</b></td><td>مرتفع</td><td>مرتفع</td><td>نموذج أعقد، features أفضل، Regularization أقل، تدريب أطول</td></tr><tr><td><b>Good fit</b></td><td>منخفض</td><td>منخفض</td><td>احتفظ به</td></tr><tr><td><b>Overfitting</b></td><td>منخفض</td><td>مرتفع</td><td>بيانات أكثر، L1/L2، نموذج أبسط، Early stopping، Pruning، Dropout، Feature selection</td></tr></tbody></table></div>
+    <p>انتبه: فجوة صغيرة وحدها لا تكفي. يجب أن يكون الخطآن منخفضين أيضًا.</p>
+  </section>
+  <section class="band">
+    <h2>البحث عن أفضل hyperparameters</h2>
+    <p>كل نقطة على هذا السطح توليفة إعدادات، وارتفاعها نتيجة CV. لا نرى السطح في الواقع، وكل قياس يكلف تدريبًا كاملًا. <b>Grid search</b> يجرّب كل التوليفات، و<b>Random search</b> يختار عشوائيًا، و<b>Bayesian optimization</b> يبني نموذجًا احتماليًا ويقرر أين يقيس بعد ذلك. أما <b>Manual search</b> فبالخبرة: بسيط وقد يكون غير فعال.</p>
+    <p class="try">جرّب: الاستراتيجيات الثلاث بالميزانية نفسها (16 تجربة). السطح مصطنع للتوضيح.</p>
+    <div class="sim" data-sim="search"></div>
+    <p>مثال الحساب: <bdi>k ∈ {3, 5, 7}</bdi> ومسافتان = 6 توليفات. مع <code>cv=5</code> يصبح العدد 30 تدريبًا.</p>
+    <details><summary>جواب الامتحان بالإنجليزية: Why cross-validation?</summary><p dir="ltr">Cross-validation is a resampling technique that estimates generalization performance. The data is split into K folds; the model is trained K times, each time using a different fold for validation and the other K−1 for training, and the scores are averaged. It gives a more reliable estimate and reduces dependence on one particular split.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="7"></section>
+</main>
+
+<!-- ============ 8 ============ -->
+<main id="ch8" class="view" hidden>
+  <header class="head"><p>الفصل 8</p><h1>هندسة الخصائص وتقليص الأبعاد</h1><p dir="ltr">Feature Engineering &amp; PCA</p></header>
+  <section class="band">
+    <h2>أعمدة أفضل تساوي نموذجًا أفضل</h2>
+    <div class="map"><div><h3>Feature creation</h3><p>أعمدة جديدة من القديمة: log وx² و√x و1/x، والتفاعل <bdi>x₁·x₂</bdi>، وكثيرات الحدود <bdi>(x₁, x₂, x₁², x₁x₂, x₂²)</bdi>، والتجميع (متوسط الإنفاق الشهري)، والتاريخ والوقت، وخبرة المجال.</p></div><div><h3>Feature selection</h3><p>نحتفظ ببعض الأعمدة الأصلية ونحذف الباقي. لا ينشأ تمثيل جديد، فيبقى التفسير سهلًا.</p></div><div><h3>Feature extraction</h3><p>نحوّل البيانات إلى تمثيل جديد: HOG وCNN للصور، وTF-IDF وembeddings للنصوص، وMFCC للصوت، وPCA للأرقام.</p></div></div>
+    <p>رأيت قوة feature واحدة في <a href="#ch4">محاكاة Kernel</a>: بإضافة <bdi>x₁·x₂</bdi> صار XOR قابلًا للفصل.</p>
+    <h3>ثلاث طرق لاختيار الأعمدة</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>الطريقة</th><th>كيف تعمل</th><th>أمثلة</th></tr></thead><tbody><tr><td><b>Filter</b></td><td>معيار إحصائي مستقل عن النموذج، سريع</td><td><bdi>Variance threshold, correlation, Chi-square, ANOVA, mutual information</bdi></td></tr><tr><td><b>Wrapper</b></td><td>تدرّب نموذجًا على كل مجموعة أعمدة، أبطأ</td><td><bdi>RFE</bdi></td></tr><tr><td><b>Embedded</b></td><td>الاختيار جزء من التدريب نفسه</td><td><bdi>Lasso, Decision Trees, Random Forest importance</bdi></td></tr></tbody></table></div>
+    <p>الاختيار يتم على train فقط، وإلا فهو Data leakage.</p>
+  </section>
+  <section class="band tint">
+    <h2>لعنة الأبعاد: حين يصبح الجميع بعيدين</h2>
+    <p>صورة ملونة <bdi>1800×1200</bdi> فيها نحو 6.5 مليون عمود. كلما زادت الأبعاد تفرقت البيانات وتشابهت المسافات.</p>
+    <p class="try">جرّب: انقل d من 2 إلى 1000. ما الفرق بين أقرب جار وأبعد نقطة؟</p>
+    <div class="sim" data-sim="curse"></div>
+    <p>لهذا نقلّص الأبعاد: حساب أسرع، Overfitting أقل، حذف التكرار والضجيج، ورسم ممكن في 2D أو 3D.</p>
+  </section>
+  <section class="band">
+    <h2>PCA: أين نضع المصباح ليكون الظل أوسع؟</h2>
+    <p>نريد اتجاهًا واحدًا w نسقط عليه النقاط ونحتفظ بأكبر قدر من المعلومات. المعلومات هنا هي التباين: <span class="m">Var(z)=w^T\Sigma w</span>. والاتجاه الأفضل هو eigenvector صاحب أكبر eigenvalue.</p>
+    <p class="try">جرّب: أدر الاتجاه بيدك وابحث عن أكبر تباين. هذه نقاط مثال الدرس الثماني.</p>
+    <div class="sim" data-sim="pca2"></div>
+    <h3>الخطوات في الامتحان</h3>
+    <ol class="flow"><li><b>Standardize</b>خصوصًا إذا اختلفت الوحدات.</li><li><b>Center</b>اطرح المتوسط. هنا <bdi>μ = (5, 5)</bdi>.</li><li><b>Covariance</b><bdi>Σ = [[6.25, 4.25], [4.25, 3.5]]</bdi></li><li><b>Eigenvalues</b>من <bdi>det(Σ − λI) = 0</bdi>: <bdi>λ₁ = 9.34, λ₂ = 0.41</bdi></li><li><b>اختر K</b><bdi>PoV = 9.34 / 9.75 = 95.8%</bdi>، يكفي مكوّن واحد.</li><li><b>Project</b><bdi>y = Uᵀ(x − μ)</bdi></li></ol>
+    <p>هنا قسمنا على n كما في مثال الدرس. لو قسمت على n − 1 (sample covariance) لتغيرت قيم λ، لا الاتجاهات ولا PoV.</p>
+  </section>
+  <section class="band tint">
+    <h2>من ثلاثة أبعاد إلى اثنين دون خسارة تذكر</h2>
+    <p class="try">جرّب: اختر K = 2 ودوّر المشهد لترى النقاط على مستوى واحد، ثم K = 1.</p>
+    <div class="sim" data-sim="pca3"></div>
+    <div class="m">PoV=\frac{\lambda_1+\dots+\lambda_k}{\lambda_1+\dots+\lambda_d}\qquad\text{stop at PoV}>0.9\ \text{or at the scree-plot elbow}</div>
+    <div class="two"><div><h3>PCA <bdi>(unsupervised)</bdi></h3><p>تعظّم التباين المحفوظ ولا تنظر إلى الفئات.</p></div><div><h3>LDA <bdi>(supervised)</bdi></h3><p>تعظّم الفصل بين الفئات. أما PLS فتعظّم الارتباط مع الهدف في الانحدار.</p></div></div>
+    <details><summary>جواب الامتحان بالإنجليزية: What is PCA?</summary><p dir="ltr">PCA is an unsupervised linear dimensionality-reduction technique. It projects the data onto the orthogonal directions of maximum variance, which are the eigenvectors of the covariance matrix with the largest eigenvalues. Each eigenvalue equals the variance along its direction. Features should be scaled first.</p></details>
+    <p class="warn">عنوان الفصل يذكر Anomaly detection، لكن ملف الشرائح ينتهي عند PCA. راجع أستاذك إن كانت مطلوبة. وأقرب ما درسته إليها هو Noise في <a href="#ch6">DBSCAN</a>.</p>
+  </section>
+  <section class="band quiz" data-quiz="8"></section>
+</main>
+
+<footer class="foot"><p>كل الخوارزميات في هذه الصفحة تُحسب مباشرة في متصفحك. البيانات خارج أمثلة الدرس مولّدة للتوضيح.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../lang.js"></script>
+<script src="lib.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

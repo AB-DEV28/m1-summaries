@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Advanced Networks through Simulation</title>
+<meta name="description" content="Interactive advanced networking course in English: subnetting, VLSM, VLANs, static routing, RIP, TCP and congestion control, with a small Cisco command-line lab for the Labs, a subnetting trainer, 3D scenes, simulations and quizzes with instant correction.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">Networks by Simulation</a><nav class="scroll" id="nav" aria-label="Lessons"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>Nobody has the map, yet packets arrive</h1>
+      <p>Each router knows only its neighbors, and still the packet finds the shortest path. Change the cost of a link or cut it, and watch the path change.</p>
+      <a class="start" href="#ch1">Start with lesson 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>Seven lessons and a lab</h2>
+    <p>In each lesson: the idea in simple words, then a simulation with the same numbers as the slides, then questions with instant correction.</p>
+    <div id="toc"></div>
+    <div class="ask">
+      <div><b><a href="#cisco">Cisco lab</a></b>Type the commands of Labs 2, 3 and 4 and try ping, without Packet Tracer.</div>
+      <div><b><a href="#trainer">Subnetting trainer</a></b>Endless questions with new numbers, like the exam questions.</div>
+      <div><b><a href="#lab2">Lab 02 solved</a></b>Exercises 1 and 2 step by step.</div>
+    </div>
+  </section>
+  <section class="band tint">
+    <h2>Exam formulas in one place</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Formula</th><th>Example</th></tr></thead><tbody>
+      <tr><td><b>How many bits do I borrow?</b></td><td><bdi dir="ltr">2ⁿ ≥ number of subnets</bdi></td><td>10 subnets: <bdi dir="ltr">n = 4</bdi></td></tr>
+      <tr><td><b>How many hosts per subnet?</b></td><td><bdi dir="ltr">2ʰ − 2</bdi></td><td><bdi dir="ltr">/28: 14</bdi></td></tr>
+      <tr><td><b>Where does the next subnet start?</b></td><td><bdi dir="ltr">256 − mask byte</bdi></td><td><bdi dir="ltr">256 − 240 = 16</bdi></td></tr>
+      <tr><td><b>Shortest path</b></td><td><bdi dir="ltr">Dₓ(y) = min { c(x,v) + Dᵥ(y) }</bdi></td><td><bdi dir="ltr">min{7, 4, 8} = 4</bdi></td></tr>
+      <tr><td><b>Acknowledgment number</b></td><td><bdi dir="ltr">ACK = Seq + data bytes</bdi></td><td><bdi dir="ltr">92 + 8 = 100</bdi></td></tr>
+      <tr><td><b>Receive window</b></td><td><bdi dir="ltr">rwnd = RcvBuffer − (Rcvd − Read)</bdi></td><td><bdi dir="ltr">64 − (50 − 20) = 34</bdi></td></tr>
+      <tr><td><b>Starting rate</b></td><td><bdi dir="ltr">MSS / RTT</bdi></td><td><bdi dir="ltr">4000 bits / 0.2 s = 20 kbps</bdi></td></tr>
+      <tr><td><b>After a loss</b></td><td><bdi dir="ltr">ssthresh = cwnd / 2</bdi></td><td><bdi dir="ltr">12 → 6</bdi></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>Lesson 1</p><h1>Subnetting: the mask bit by bit</h1><p dir="ltr">Network Layer: Subnetting</p></header>
+  <section class="band">
+    <h2>One address, two pieces of information</h2>
+    <p>An IP address has a network part and a host part, and the mask says where the boundary is: a 1 bit in the mask means “network”, and a 0 bit means “host”. To find the network we AND the address with the mask.</p>
+    <p class="try">Try it: move the mask length with the address <bdi dir="ltr">192.168.0.109</bdi>, and see when the Net ID changes.</p>
+    <div class="sim" data-sim="mask"></div>
+  </section>
+  <section class="band tint">
+    <h2>256 addresses in front of you</h2>
+    <p>Borrowing means taking bits from the host part and giving them to the network. Each bit doubles the number of subnets, halves their size, and wastes two more addresses in every new subnet.</p>
+    <p class="try">Try it: the lesson example (10 subnets) needs 4 bits. Pick 3, then 4, and count.</p>
+    <div class="sim" data-sim="space"></div>
+  </section>
+  <section class="band" id="trainer">
+    <h2>Exam trainer</h2>
+    <p>Five steps are enough for any question: the mask, then the step (256 minus the mask byte), then the largest multiple that does not exceed the address, then the broadcast (one before the next subnet), then the first and last host.</p>
+    <div class="sim" data-sim="drill"></div>
+  </section>
+  <section class="band tint" id="lab2">
+    <h2>Lab 02, part 1 solved</h2>
+    <details class="sol"><summary>Exercise 1</summary><div>
+      <p><b>1.</b> Eight subnets: <bdi dir="ltr">2³ = 8</bdi>, so 3 bits, and the new mask is <bdi dir="ltr">/27</bdi>.</p>
+      <p><b>2.</b> At least 12 subnets from <bdi dir="ltr">172.16.0.0/16</bdi>: three bits give only 8, so we borrow 4 (<bdi dir="ltr">2⁴ = 16</bdi>). The mask is <bdi dir="ltr">/20 = 255.255.240.0</bdi>.</p>
+      <p><b>3.</b> Five bits from a <bdi dir="ltr">/24</bdi>: <bdi dir="ltr">2⁵ = 32</bdi> subnets, and 3 bits remain for hosts: <bdi dir="ltr">2³ − 2 = 6</bdi>.</p></div></details>
+    <details class="sol"><summary>Exercise 2: <bdi dir="ltr">192.168.10.0/24</bdi> into at least 5 subnets</summary><div>
+      <p>We borrow <b>3 bits</b> (<bdi dir="ltr">2² = 4 &lt; 5</bdi>). The mask is <bdi dir="ltr">255.255.255.224</bdi>, and the step is <bdi dir="ltr">256 − 224 = 32</bdi>.</p>
+      <div class="scroll"><table dir="ltr"><tr><th>Subnet</th><th>Net ID</th><th>First host</th><th>Last host</th><th>Broadcast</th></tr><tr><td>0</td><td>192.168.10.0</td><td>.1</td><td>.30</td><td>.31</td></tr><tr><td>1</td><td>192.168.10.32</td><td>.33</td><td>.62</td><td>.63</td></tr><tr><td>2</td><td>192.168.10.64</td><td>.65</td><td>.94</td><td>.95</td></tr><tr><td>3</td><td>192.168.10.96</td><td>.97</td><td>.126</td><td>.127</td></tr></table></div></div></details>
+    <details class="sol"><summary>Part 2: why does ping fail between the departments?</summary><div><p>Four subnets need two bits: <bdi dir="ltr">/26 = 255.255.255.192</bdi>. So HR gets the address <bdi dir="ltr">192.168.50.1</bdi>, Sales gets <bdi dir="ltr">192.168.50.65</bdi>, and IT gets <bdi dir="ltr">192.168.50.129</bdi>.</p><p>The computers are on one switch but in different subnets. A computer compares the destination with its mask, finds it outside its own subnet, looks for a Default Gateway and finds none. A Layer 2 switch does not read IP and does not route. The solution: a router. <a href="#cisco">Try it in the lab</a>.</p></div></details>
+    <details><summary>Model exam answer: why 2ʰ − 2?</summary><div dir="ltr"><p>In every subnet two addresses cannot be assigned to hosts: the address whose host bits are all 0 is the <b>subnet (network) address</b>, and the address whose host bits are all 1 is the <b>broadcast address</b>. With h host bits there are 2ʰ addresses, so 2ʰ − 2 are usable.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>Lesson 2</p><h1>VLSM: each subnet gets its own size</h1><p dir="ltr">Variable Length Subnet Mask</p></header>
+  <section class="band">
+    <h2>Do not give 30 addresses to a link that needs 2</h2>
+    <p>In ordinary subnetting all subnets have the same size, so the size is set by the largest one and the rest is wasted. In VLSM we ask for the <b>number of hosts</b> in each subnet, and give it the smallest mask that is enough.</p>
+    <ol class="rules"><li>Sort the subnets from largest to smallest.</li><li>For each subnet: the smallest h such that <bdi dir="ltr">2ʰ − 2 ≥ hosts</bdi>.</li><li>The mask is <bdi dir="ltr">/(32 − h)</bdi>, and it starts where the previous one ended.</li></ol>
+    <p class="try">Try it: the lesson example step by step, then type your own numbers. And do not forget the links between routers: each link is a subnet of two hosts.</p>
+    <div class="sim" data-sim="vlsm"></div>
+    <p class="warn"><b>Two mistakes on slides 28 and 29:</b> the first host of the subnet <bdi dir="ltr">192.168.10.224</bdi> is written <bdi dir="ltr">.223</bdi>, but the correct one is <bdi dir="ltr">.225</bdi> (address 223 is the broadcast of the previous subnet). And splitting a subnet is called supernetting there, but it is really <b>subnetting</b> again. Supernetting is the opposite: joining small networks into one larger network.</p>
+    <details><summary>Model exam answer: VLSM and CIDR</summary><div dir="ltr"><p><b>VLSM</b> allows subnets of the same network to use different mask lengths, so each subnet receives just enough addresses. We start with the subnet that needs the most hosts. <b>CIDR</b> applies the same idea on the Internet scale: networks are described by a prefix length instead of a class, and can be aggregated. The routing protocol must carry the mask in its updates (RIPv2, OSPF, EIGRP, IS-IS); <b>RIPv1 does not</b>, so it cannot be used with VLSM.</p></div></details>
+  </section>
+  <section class="band tint quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>Lesson 3</p><h1>VLANs: one switch acting like three</h1><p dir="ltr">Lab 03: The VLANs</p></header>
+  <section class="band">
+    <h2>Who hears a broadcast?</h2>
+    <p>A switch repeats broadcast messages on all its ports. With VLANs it repeats them only on the ports of <b>the same VLAN</b>, so each department is isolated without buying a new device. Your files have no theory lesson on VLANs, so I built this explanation from Lab 03.</p>
+    <p class="try">Try it: send from Laptop0 before VLANs and after. Then send from Laptop2.</p>
+    <div class="sim" data-sim="vlan"></div>
+    <p>Answer to the question of exercise 1: <b>3 broadcast domains</b>. To check: <code>show vlan brief</code>, or send a ping to the broadcast address in Simulation mode and see who receives it. (Unused ports stay in VLAN 1, which is a fourth domain with no hosts in it.)</p>
+  </section>
+  <section class="band tint">
+    <h2>Trunk: one cable for all the VLANs</h2>
+    <p>An <b>access</b> port is for a computer and belongs to one VLAN. A <b>trunk</b> port is between two switches, and adds to every frame an 802.1Q tag holding the VLAN number.</p>
+    <p class="try">Try it: an access link first, then a trunk, then change the destination to VLAN 20.</p>
+    <div class="sim" data-sim="trunk"></div>
+    <p class="warn"><b>Watch out in Lab 03, exercise 2:</b> the diagram has only PC0 in VLAN 10 and PC1 in VLAN 20. Even with a correct trunk, ping between them will fail, <b>and that is the correct behavior</b>. To check that the trunk works, add a computer in VLAN 10 on Switch2.</p>
+  </section>
+  <section class="band">
+    <h2>Router-on-a-stick: from one VLAN to another</h2>
+    <p>Each VLAN is a different network, so a router is required. Instead of one cable per VLAN we use a single trunk cable, and the router has a subinterface for each VLAN.</p>
+    <p class="try">Try it: follow the packet from PC-Admin to PC-Lab, and watch what changes at each step.</p>
+    <div class="sim" data-sim="roas"></div>
+    <details class="sol"><summary>Exercise 3 calculations</summary><div><p>16 subnets need 4 bits: <bdi dir="ltr">/16 + 4 = /20</bdi>, the mask is <bdi dir="ltr">255.255.240.0</bdi>, and the step is <bdi dir="ltr">256 − 240 = 16</bdi> in the third byte.</p><div class="scroll"><table dir="ltr"><tr><th>VLAN</th><th>Net ID</th><th>First (PC)</th><th>Last (gateway)</th><th>Broadcast</th></tr><tr><td>10 Admin</td><td>10.10.16.0</td><td>10.10.16.1</td><td>10.10.31.254</td><td>10.10.31.255</td></tr><tr><td>20 Lab</td><td>10.10.32.0</td><td>10.10.32.1</td><td>10.10.47.254</td><td>10.10.47.255</td></tr></table></div></div></details>
+    <p><a href="#cisco">Type the configuration yourself in the Cisco lab</a></p>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>Lesson 4</p><h1>Routing table and static routes</h1><p dir="ltr">Routing table and static routing</p></header>
+  <section class="band">
+    <h2>How does a router choose?</h2>
+    <p>Each line of the table says: “to reach this network, send to this neighbor”. The router takes the destination address, ANDs it with the mask of each line, then picks among the matching lines <b>the one with the longest mask</b>.</p>
+    <p class="try">Try it: change the destination, then delete the default route and send to <bdi dir="ltr">8.8.8.8</bdi>. (I extended the table of slide 13 with two lines.)</p>
+    <div class="sim" data-sim="lpm"></div>
+    <div class="map"><div><h3>Connected (C)</h3><p>A network on an interface of the router itself. It appears on its own when you give the interface an address and turn it on.</p></div><div><h3>Static (S)</h3><p>Typed by hand by the administrator. Simple and safe, but it does not adapt if a link goes down.</p></div><div><h3>Dynamic (R, O…)</h3><p>The router learns it from its neighbors through a protocol such as RIP or OSPF.</p></div></div>
+    <p class="warn"><b>Mistakes in the slides:</b> slide 13 explains the gateway <bdi dir="ltr">192.168.0.1</bdi> and the interface <bdi dir="ltr">192.168.0.100</bdi>, but the table next to it has <bdi dir="ltr">192.168.1.1</bdi> and <bdi dir="ltr">192.168.1.10</bdi>. And slide 18 has an <b>impossible</b> table: reaching C via B costs 2, although reaching B itself costs 5.</p>
+  </section>
+  <section class="band tint">
+    <h2>Lab 04 (1): the way there and the way back</h2>
+    <p>PC1 — R1 — R2 — R3 — PC2. For ping to succeed, the message must arrive <b>and the reply must come back</b>. And each router knows only its connected networks until you tell it about the rest.</p>
+    <p class="try">Try it: delete one route at a time and predict the result before you look.</p>
+    <div class="sim" data-sim="stat"></div>
+    <p><b>next-hop or exit-interface?</b> The first gives the neighbor’s address (<code>10.0.12.2</code>), and the second the interface name (<code>Serial0/0/0</code>). The second suits serial links because there is only one device at the other end. On Ethernet, use next-hop.</p>
+    <p class="warn"><b>Watch out in Lab 04:</b> it says “<bdi dir="ltr">3-hop path</bdi>”. There are indeed three routers, but tracert will show <b>4 lines</b>, because PC2 itself appears on the last line.</p>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>Lesson 5</p><h1>Distance Vector and RIP</h1><p dir="ltr">Routing protocols, part 1</p></header>
+  <section class="band">
+    <h2>The Bellman-Ford equation in plain words</h2>
+    <p>“My shortest path to z = the cheapest neighbor, after I add the cost of reaching it to what it says about z.” I do not need to see the network, asking my neighbors is enough.</p>
+    <p class="try">Try it: raise the cost of <bdi dir="ltr">x–y</bdi> until the next hop at u changes.</p>
+    <div class="sim" data-sim="bf"></div>
+  </section>
+  <section class="band tint">
+    <h2>Three nodes exchanging tables</h2>
+    <p>Each node sends its vector to its neighbors, then recalculates, then sends again <b>only if something changed</b>. When nothing changes, the network goes quiet.</p>
+    <p class="try">Try it: the lesson example (2, 1, 7). How did <bdi dir="ltr">x → z</bdi> come to cost 3 instead of 7?</p>
+    <div class="sim" data-sim="xyz"></div>
+  </section>
+  <section class="band">
+    <h2>The A, B, C, D example from T = 0 to T = 3</h2>
+    <p>Here each router stores the cost to every destination <b>via each neighbor</b>. Green is the shortest path, yellow is a new path, gray is not a neighbor, and red is a meaningless cell.</p>
+    <p class="try">Try it: follow <bdi dir="ltr">A → D</bdi>: empty, then 28 via C, then 10 via B.</p>
+    <div class="sim" data-sim="abcd"></div>
+    <p>The slide is titled “RIP”, but the costs 23 and 28 do not exist in real RIP: its metric is the <b>hop count</b>, with a maximum of 15. The example is for distance vector algorithms in general.</p>
+  </section>
+  <section class="band tint">
+    <h2>Count to infinity</h2>
+    <p>Good news spreads fast, and bad news slowly. A link goes down, then each router believes old news from its neighbor, while that neighbor was relying on this very router.</p>
+    <p class="try">Try it: the triangle with no protection, and watch the count go from 4 to 11 as on slide 51. Then the chain with split horizon.</p>
+    <div class="sim" data-sim="count"></div>
+    <div class="map"><div><h3>Maximum limit</h3><p>16 means “does not exist”. It stops the counting, but it rules out networks whose diameter is more than 15 hops.</p></div><div><h3>Split horizon</h3><p>Do not advertise a route on the interface you learned it from.</p></div><div><h3>Poison reverse</h3><p>Advertise it on that interface, but with cost 16, so that no doubt remains.</p></div></div>
+    <p>The simulation is a simplified synchronous model: everyone sends at the same moment. In reality the timings differ, and there are also triggered updates that spread bad news faster.</p>
+  </section>
+  <section class="band">
+    <h2>Lab 04 (2): where do we disable split horizon?</h2>
+    <p>The handout asks to disable it on <b>R2</b> to see the loop. Think first: who sends the old news back?</p>
+    <div class="sim" data-sim="rip3"></div>
+    <h3>Three notes on the Lab 04 (2) handout</h3>
+    <ul class="fix">
+      <li><b>Disabled on the wrong device.</b> R3 is the one that advertises <bdi dir="ltr">192.168.10.0</bdi> back to R2, so <code>no ip split-horizon</code> must go on Serial0/0/0 of <b>R3</b>. Even then you may not see the loop, because R2 immediately sends an update with cost 16.</li>
+      <li><b>Calculation mistake in Cycle 2:</b> it says <bdi dir="ltr">1 + 1 = 1 hop</bdi>. The correct answer is <b>2</b>, and the handout itself confirms it on the next line: <bdi dir="ltr">[120/2]</bdi>.</li>
+      <li><b>In debug you will see metric 1, not 0:</b> the sending router adds the hop before sending. So the vector <bdi dir="ltr">[192.168.10.0: 0]</bdi> in the handout is theoretical, and the final result is the same.</li>
+    </ul>
+    <details><summary>Model exam answer: distance vector, count to infinity</summary><div dir="ltr"><p>The DV algorithm is <b>distributed</b> (each node uses only information received from its neighbours), <b>iterative</b> (it continues until no more updates are exchanged) and <b>asynchronous</b> (nodes do not operate in lockstep).</p><p><b>Count to infinity</b>: after a failure, a router may accept an old route from a neighbour whose path goes through the router itself. The two keep increasing the metric until it reaches the maximum (16 in RIP). Split horizon prevents a route from being advertised back on the interface it was learned from; poison reverse advertises it with an infinite metric. Both prevent loops between <b>two</b> routers, not every longer loop.</p></div></details>
+    <div class="scroll"><table class="stack"><thead><tr><th>Family</th><th>Where?</th><th>Example</th><th>What do they exchange?</th></tr></thead><tbody>
+      <tr><td><b>Distance vector</b></td><td>Inside an AS (IGP)</td><td>RIP</td><td>The distance vector, with neighbors only</td></tr>
+      <tr><td><b>Link state</b></td><td>Inside an AS (IGP)</td><td>OSPF</td><td>The state of the links, with everyone</td></tr>
+      <tr><td><b>Path vector</b></td><td>Between autonomous systems (EGP)</td><td>BGP</td><td>The whole path</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="band tint quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>Lesson 6</p><h1>Transport layer: TCP</h1><p dir="ltr">Transport Layer</p></header>
+  <section class="band">
+    <h2>From host to host, then from program to program</h2>
+    <p>IP delivers the packet to the computer, but a computer runs dozens of programs. The transport layer completes the trip to the right program, using port numbers (0 to 65535, and the first ones up to 1023 are reserved: HTTP on 80 and FTP on 21).</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>UDP</th><th>TCP</th></tr></thead><tbody>
+      <tr><td><b>Delivery to the program and error detection</b></td><td>Yes</td><td>Yes</td></tr>
+      <tr><td><b>Reliable, in-order delivery</b></td><td>No</td><td>Yes: Seq, ACK and a timer</td></tr>
+      <tr><td><b>Connection set up first</b></td><td>No</td><td>Yes, between two ends only</td></tr>
+      <tr><td><b>Flow control and Congestion control</b></td><td>No</td><td>Yes</td></tr>
+    </tbody></table></div>
+    <p class="try">Try it: send DATA from the second client before SYN, then after it. And notice that two clients use the same port 26145.</p>
+    <div class="sim" data-sim="demux"></div>
+  </section>
+  <section class="band tint">
+    <h2>Seq and ACK: counting bytes, not messages</h2>
+    <p>The user types the letter C in Telnet, the computer sends it, and the server sends it back so it appears on the screen. Just three messages, and they contain everything.</p>
+    <p class="try">Try it: change the number of bytes from 1 to 5, and predict the four numbers before you look.</p>
+    <div class="sim" data-sim="seq"></div>
+  </section>
+  <section class="band">
+    <h2>A message got lost, so what happens?</h2>
+    <p>The sender starts a timer. If no ACK arrives in time, it retransmits.</p>
+    <div class="sim" data-sim="rdt"></div>
+  </section>
+  <section class="band tint">
+    <h2>FDM and TDM: one channel for four</h2>
+    <p>This is another kind of multiplexing, at the <b>signal</b> level (physical layer), so do not confuse it with TCP ports. The question: how do we divide the channel, by frequency or by time?</p>
+    <p class="try">Try it: compare the empty slots in Synchronous and Asynchronous.</p>
+    <div class="sim" data-sim="mux"></div>
+    <p class="warn"><b>Watch out:</b> slides 37 and 38 use <b>the same picture</b> for both types. The picture is correct only for the synchronous one: the order A, B, C, D is fixed. The asynchronous one has no fixed order.</p>
+    <details><summary>Model exam answer: multiplexing and TCP demultiplexing</summary><div dir="ltr"><p><b>Multiplexing</b>: gathering data from different sockets at the source, adding a header to each chunk to create segments, and passing them to the network layer. <b>Demultiplexing</b>: delivering the data of a received segment to the correct socket.</p><p>A TCP connection socket is identified by the <b>4-tuple</b> (source IP, source port, destination IP, destination port). Two clients may therefore use the same source port with the same server: their IP addresses differ.</p></div></details>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>Lesson 7</p><h1>Flow and congestion</h1><p dir="ltr">Flow control and congestion control</p></header>
+  <section class="band">
+    <h2>Flow control: do not flood the receiver</h2>
+    <p>B has a receive buffer, and the application reads from it whenever it likes. In every message B tells the sender how much space is left: <bdi dir="ltr">rwnd</bdi>. And A makes sure the unacknowledged data never exceeds this number.</p>
+    <p class="try">Try it: send 12 and read 6. Then turn flow control off.</p>
+    <div class="sim" data-sim="flow"></div>
+  </section>
+  <section class="band tint">
+    <h2>The cost of congestion</h2>
+    <p>Here the problem is in the network, not the receiver. Two senders share a link of capacity R, so each one gets R/2. What happens as they approach it?</p>
+    <p class="try">Try it: the four scenarios, and read “Reaches the receiver” at 0.5R.</p>
+    <div class="sim" data-sim="cong"></div>
+    <p><b>Scenario 3</b> (four senders and two-hop paths) adds a fourth cost: when a packet is dropped at the second router, all the work the <b>first</b> one did to deliver it is wasted.</p>
+    <p>Curve 2b is drawn with a function I chose that passes through the values given in the lesson (R/3 at R/2), and the shape in between is approximate.</p>
+  </section>
+  <section class="band">
+    <h2>TCP searches for the right rate</h2>
+    <p>Nobody tells TCP the state of the network (end-to-end), so it works it out: an ACK arriving means “speed up”, and a loss means “slow down”.</p>
+    <div class="map"><div><h3>Slow start</h3><p>Starts at 1 MSS and doubles every RTT, until it reaches ssthresh.</p></div><div><h3>Congestion avoidance</h3><p>After ssthresh it grows by only 1 MSS every RTT.</p></div><div><h3>Fast recovery</h3><p>In Reno: after 3 duplicate ACKs it continues from half instead of going back to 1.</p></div></div>
+    <p class="try">Try it: tap any round in the chart to put a loss there. Compare 3 duplicate ACKs with a timeout.</p>
+    <div class="sim" data-sim="cwnd"></div>
+    <p class="warn"><b>Two contradicting slides:</b> after a loss at <bdi dir="ltr">cwnd = 12</bdi>, Reno restarts from <b>6</b> on slide 83, and from <b>9</b> on slide 85. Both have a reason: 6 is ssthresh (the simplified model), and 9 is <bdi dir="ltr">6 + 3</bdi>, because fast recovery adds 1 MSS for each duplicate ACK. Ask your instructor which one is wanted in the exam. Also, the numbers went missing from the text of slide 85: cwnd was <bdi dir="ltr">12 MSS</bdi>, and ssthresh becomes <bdi dir="ltr">6 MSS</bdi>.</p>
+    <details><summary>Model exam answer: Tahoe vs Reno, timeout vs 3 dup ACKs</summary><div dir="ltr"><p>After a <b>timeout</b>, both versions set ssthresh = cwnd/2 and cwnd = 1 MSS, then restart slow start. After <b>three duplicate ACKs</b>, TCP Tahoe behaves in the same way, while TCP Reno sets ssthresh = cwnd/2, continues from about ssthresh and enters fast recovery, because duplicate ACKs show that the network still delivers segments.</p><p><b>Flow control</b> protects the receiver’s buffer (rwnd); <b>congestion control</b> protects the network (cwnd). The sender respects both: LastByteSent − LastByteAcked ≤ min(cwnd, rwnd).</p></div></details>
+  </section>
+  <section class="band tint quiz" data-quiz="7"></section>
+</main>
+
+<!-- ============ 8 ============ -->
+<main id="ch8" class="view" hidden>
+  <header class="head"><p>The lab</p><h1>Cisco lab: Labs 2, 3 and 4</h1><p dir="ltr">A small Packet Tracer in the page</p></header>
+  <section class="band" id="cisco">
+    <h2>Type the commands as if you were at the device</h2>
+    <p>Tap a device, type its commands, and try ping. The list ticks itself as you finish each task. A green line is a working link, and a dashed one is a link that is down. What you type stays saved in your browser.</p>
+    <div class="sim" data-sim="cli"></div>
+    <p>This is a small simulator I wrote for the commands of these Labs, not a full Cisco IOS. The same configuration is what you would type in Packet Tracer, but I have not tested it there. On a computer in Packet Tracer use IP Configuration, or <code>ipconfig</code> as here.</p>
+    <h3>Map of the modes</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>You see</th><th>You are in</th><th>To enter</th><th>You type here</th></tr></thead><tbody>
+      <tr><td><b dir="ltr">R1&gt;</b></td><td>User</td><td>The start</td><td><code>ping</code> <code>show</code></td></tr>
+      <tr><td><b dir="ltr">R1#</b></td><td>Privileged</td><td><code>enable</code></td><td><code>show running-config</code></td></tr>
+      <tr><td><b dir="ltr">R1(config)#</b></td><td>Global config</td><td><code>configure terminal</code></td><td><code>ip route</code> <code>vlan 10</code></td></tr>
+      <tr><td><b dir="ltr">R1(config-if)#</b></td><td>Interface</td><td><code>interface g0/0</code></td><td><code>ip address</code> <code>no shutdown</code></td></tr>
+      <tr><td><b dir="ltr">R1(config-router)#</b></td><td>RIP</td><td><code>router rip</code></td><td><code>network 192.168.10.0</code></td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>If ping fails: check in this order</h2>
+    <ol class="rules"><li>Are the computer’s address, mask and gateway correct? (<code>ipconfig</code>)</li><li>Are the interfaces up/up? (<code>show ip interface brief</code>)</li><li>Does the serial link have a clock rate on the DCE end?</li><li>Is the port in the right VLAN? (<code>show vlan brief</code>)</li><li>Is the trunk working? (<code>show interfaces trunk</code>)</li><li>Is there a route <b>there</b>? (<code>show ip route</code>)</li><li>Is there a route <b>back</b>?</li></ol>
+    <h2>The solutions as text</h2>
+    <p>Try in the lab first. These are for revision or for copying into Packet Tracer.</p>
+    <details class="sol"><summary>Lab 02 (2): three departments</summary><div><div class="code" data-code="l2"></div></div></details>
+    <details class="sol"><summary>Lab 03 (1): VLANs</summary><div><div class="code" data-code="l31"></div></div></details>
+    <details class="sol"><summary>Lab 03 (2): trunk</summary><div><div class="code" data-code="l32"></div></div></details>
+    <details class="sol"><summary>Lab 03 (3): router-on-a-stick</summary><div><div class="code" data-code="l33"></div></div></details>
+    <details class="sol"><summary>Lab 04 (1): static routing</summary><div><div class="code" data-code="l41"></div></div></details>
+    <details class="sol"><summary>Lab 04 (2): RIPv1</summary><div><div class="code" data-code="l42"></div></div></details>
+  </section>
+  <section class="band quiz" data-quiz="8"></section>
+</main>
+
+<footer class="foot"><p>Built from the lessons and Labs of the Advanced Networks course. The examples use the numbers of the slides; the explanations and simulations were added for revision.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lang.js"></script>
+<script src="lib.js"></script>
+<script src="kit.js"></script>
+<script src="../net.js"></script>
+<script src="ios.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

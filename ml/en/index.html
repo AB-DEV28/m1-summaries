@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Machine Learning by Simulation</title>
+<meta name="description" content="Interactive walkthrough of a Machine Learning course in eight chapters: fundamentals, preprocessing, regression, classification, Ensemble, Clustering, evaluation, feature engineering and PCA. The student plays with simulations and 3D scenes and solves exercises with instant feedback. Interactive machine learning course with 3D simulations and quizzes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="#home" class="brand">Machine Learning by Simulation</a><nav class="scroll" id="nav" aria-label="Chapters"></nav></header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <div class="intro">
+      <h1>Learning is going down toward the least error</h1>
+      <p>Here the height is the model’s error, and the ball is its parameters. At each step the ball moves down the slope, and this is how most models are trained. Change the step size and watch what happens.</p>
+      <a class="start" href="#ch1">Start with chapter 1</a>
+    </div>
+    <div class="sim" data-sim="hero"></div>
+  </section>
+  <section class="band">
+    <h2>The whole course in eight chapters</h2>
+    <p>Each chapter has: the idea in simple terms, then a simulation you try yourself, then a model answer as you would write it in the exam, then exercises with instant feedback. The technical terms are the same ones used in the lectures and the exam.</p>
+    <div id="toc"></div>
+  </section>
+  <section class="band tint">
+    <h2>Which type of learning do you need?</h2>
+    <div class="map">
+      <div><h3>You have the answers <bdi>(labels)</bdi></h3><p><b>Supervised learning</b></p><p>Output is a number: <a href="#ch3">Regression</a><br>Output is a class: <a href="#ch4">Classification</a><br>Several models together: <a href="#ch5">Ensemble</a></p></div>
+      <div><h3>You only have the data</h3><p><b>Unsupervised learning</b></p><p>Finding groups: <a href="#ch6">Clustering</a><br>Reducing columns: <a href="#ch8">PCA</a><br>Whoever buys A buys B: Association rules</p></div>
+      <div><h3>You have reward and punishment</h3><p><b>Reinforcement learning</b></p><p>An Agent tries things inside an Environment and learns the best Policy. <a href="#ch1">See it in chapter 1</a></p></div>
+    </div>
+    <p>And in all cases: <a href="#ch2">clean the data</a> before the model, and do an <a href="#ch7">honest evaluation</a> after it.</p>
+  </section>
+</main>
+
+<!-- ============ 1 ============ -->
+<main id="ch1" class="view" hidden>
+  <header class="head"><p>Chapter 1</p><h1>Machine Learning Fundamentals</h1><p dir="ltr">Introduction &amp; Fundamentals</p></header>
+  <section class="band">
+    <h2>We do not write the rules, we extract them from examples</h2>
+    <p>In traditional programming you write the rules yourself: data + rules → answers. In Machine Learning you give the machine data with its answers, and it extracts the rules. The extracted rules are called a <b>model</b>. We need this when writing the rules is impossible: sound, faces, recommendations.</p>
+    <p class="try">Try it: separate the normal messages from Spam by hand, then let the machine do it and compare. The circled points are the errors.</p>
+    <div class="sim" data-sim="rules"></div>
+    <p>What you just saw covers all the basic vocabulary: each point is an <b>instance</b>, the two axes are <b>features</b>, the color is the <b>label</b>, the angle and offset of the line are <b>parameters</b>, and searching for them is <b>training</b>.</p>
+    <details><summary>Exam answer: definition of ML</summary><div dir="ltr"><p><b>Arthur Samuel (1959):</b> the field of study that gives computers the ability to learn without being explicitly programmed.</p><p><b>Tom Mitchell (1997):</b> a program learns from experience <b>E</b> with respect to tasks <b>T</b> and performance measure <b>P</b> if its performance at T, as measured by P, improves with E.</p><p><b>Spam filter:</b> T = classify emails; E = labeled emails; P = % correctly classified.</p></div></details>
+  </section>
+  <section class="band tint">
+    <h2>The vocabulary that always gets asked</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Term</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+      <tr><td><b>Algorithm / Model</b></td><td>The algorithm is the way of learning, and the model is its result.</td><td>Linear Regression is an algorithm, and <bdi>ŷ = 2.1 + 1.3x</bdi> is a model</td></tr>
+      <tr><td><b>Parameter / Hyperparameter</b></td><td>The machine learns the first from the data, and you choose the second before training.</td><td><bdi>w, b</bdi> vs. <bdi>k, α, max_depth, C</bdi></td></tr>
+      <tr><td><b>Training / Inference</b></td><td>Training builds the model, and Inference uses it on new data.</td><td>Learn the prices, then predict the price of your apartment</td></tr>
+      <tr><td><b>Loss function</b></td><td>A number that measures how far the prediction is from the truth. Training makes it smaller.</td><td><bdi>(y − ŷ)²</bdi></td></tr>
+      <tr><td><b>Generalization</b></td><td>Performing well on data the model has not seen. This is the real goal.</td><td><bdi>train 99%, test 72%</bdi> means Overfitting</td></tr>
+      <tr><td><b>Biological learning</b></td><td>Four properties of natural learning.</td><td><bdi>Experience, Generalization, Retention, Adaptation</bdi></td></tr>
+    </tbody></table></div>
+    <p>How the fields relate: Deep Learning is part of ML, and ML is part of AI. Data Science is a broader umbrella that uses ML as a tool to extract knowledge from data.</p>
+  </section>
+  <section class="band">
+    <h2>Three types of learning</h2>
+    <p>Ask two questions: do I have labels? And is the output a number or a class? There is also an in-between type, <b>Semi-supervised</b>: a few labeled examples with many unlabeled ones.</p>
+    <p class="try">Try it: classify these problems.</p>
+    <div class="sim" data-sim="types"></div>
+  </section>
+  <section class="band tint">
+    <h2>Reinforcement learning, step by step</h2>
+    <p>The cube (Agent) knows nothing about the board. It moves (Action) from one cell to another (State) and receives a Reward: +10 at the goal, −10 in the hole, −0.1 for each step. The height of each cell is the value it has learned for it, and the arrow is the best move from that cell.</p>
+    <p class="try">Try it: train 100 episodes, then “Play with the best policy”. Repeat the experiment with ε = 0 (no exploration) and with ε = 1 (completely random).</p>
+    <div class="sim" data-sim="rl"></div>
+  </section>
+  <section class="band">
+    <h2>The path of any ML project</h2>
+    <ol class="flow"><li><b>Data collection</b>Records, Kaggle and UCI, APIs, manual labeling. Good representation matters more than size.</li><li><b>Preprocessing</b>Missing values, outliers, scaling, encoding, duplicates.</li><li><b>Feature engineering</b>From birth date to age, and from price and area to price per square meter.</li><li><b>Model selection</b>Depends on the type of problem, the data size, speed and noise.</li><li><b>Training</b>Predict, measure the error, adjust the parameters, repeat.</li><li><b>Evaluation</b>Does the model generalize to new data?</li></ol>
+    <div class="two"><div><h3>Use ML if</h3><ul><li>The problem is too complex to write its rules</li><li>It keeps changing</li><li>It is about perception: images or sound</li><li>The phenomenon is not well studied, the goal is clear, and the cost is reasonable</li></ul></div><div><h3>Do not use it if</h3><ul><li>Every decision must be explained</li><li>The cost of a mistake is very high</li><li>The data is hard to get or time is very short</li><li>A simple rule or a complete lookup table is enough at a lower cost</li></ul></div></div>
+    <details><summary>Important dates</summary><ul class="dates"><li><b>1943</b> McCulloch &amp; Pitts: the first mathematical model of a neuron</li><li><b>1950</b> Turing Test</li><li><b>1956</b> Dartmouth conference: the birth of the term AI</li><li><b>1957</b> Rosenblatt: Perceptron</li><li><b>1967</b> Nearest neighbor</li><li><b>1997</b> Deep Blue beats the chess champion</li><li><b>2006</b> Hinton: the term Deep learning</li><li><b>2016</b> AlphaGo</li></ul></details>
+  </section>
+  <section class="band tint quiz" data-quiz="1"></section>
+</main>
+
+<!-- ============ 2 ============ -->
+<main id="ch2" class="view" hidden>
+  <header class="head"><p>Chapter 2</p><h1>Preparing the data</h1><p dir="ltr">Data Preprocessing</p></header>
+  <section class="band">
+    <h2>Bad data gives a bad model</h2>
+    <p>The rule is Garbage in, garbage out. Before any model, look for the problems. This table has four problems:</p>
+    <div class="scroll"><table dir="ltr" class="issue"><tr><th>Age</th><th>Salary</th><th>City</th><th>Purchased</th></tr><tr><td>25</td><td>40000</td><td>M'sila</td><td>Yes</td></tr><tr><td>32</td><td class="bad">(empty)</td><td>Algiers</td><td>No</td></tr><tr><td>29</td><td>45000</td><td>Sétif</td><td>Yes</td></tr><tr><td class="bad">250</td><td>50000</td><td>M'sila</td><td>No</td></tr></table></div>
+    <ul><li><b>Missing value</b>: a missing salary.</li><li><b>Outlier</b>: an age of 250 years. Fix it, delete it, or apply log, and keep it if it is real (fraud, for example).</li><li><b>Categorical</b>: City and Purchased are text and need encoding.</li><li><b>Different scales</b>: age is in the tens and salary in the tens of thousands.</li></ul>
+    <p>Also add: Noise (handled with binning), inconsistency (<bdi>Algiers / algiers / Alger</bdi>), and duplicates. Do not delete every duplicate automatically: two different travelers may have the same values, so check the identifier (ID).</p>
+  </section>
+  <section class="band tint">
+    <h2>Missing values: why is the median safer than the mean?</h2>
+    <p>The mean adds up all the values, so a single huge value drags it toward itself. The median only looks at the order, so it is not affected.</p>
+    <p class="try">Try it: drag the orange diamond to the right and watch the two lines.</p>
+    <div class="sim" data-sim="median"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>When</th><th>Watch out</th></tr></thead><tbody><tr><td><b>Drop rows</b></td><td>Few incomplete rows</td><td>We lose information</td></tr><tr><td><b>Drop the column</b></td><td>Most of it is missing (Cabin in Titanic: about 77%)</td><td>We lose a whole feature</td></tr><tr><td><b>Mean</b></td><td>Numeric without outliers</td><td>Sensitive to outliers and reduces variance</td></tr><tr><td><b>Median</b></td><td>Numeric with outliers</td><td>The safe choice</td></tr><tr><td><b>Mode</b></td><td>Categorical (Embarked)</td><td>The most frequent category</td></tr><tr><td><b>KNN imputer</b></td><td>When accuracy matters</td><td>Heavier to compute</td></tr></tbody></table></div>
+  </section>
+  <section class="band">
+    <h2>Turning text into numbers without inventing an order</h2>
+    <p>Label encoding gives each city a number, so the model thinks 2 is bigger than 0. One-hot gives each city its own axis, so they all become equally far apart.</p>
+    <p class="try">Try it: switch between the three methods and compare the distances <bdi>d</bdi> between the cities.</p>
+    <div class="sim" data-sim="onehot"></div>
+    <p>The rule: <b>One-hot</b> for categories without order (Nominal), <b>Ordinal encoding</b> for ordered ones (<bdi>Poor &lt; Average &lt; Good</bdi>), <b>Label encoding</b> for the target y, and <b>Binary encoding</b> when there are many categories (8 categories in 3 columns).</p>
+  </section>
+  <section class="band tint">
+    <h2>Scaling: so that income does not swallow age</h2>
+    <p>Income is in the tens of thousands and age is in the tens. A difference of 1000 DZD beats a difference of 30 years when computing distance, even though age is what matters here.</p>
+    <p class="try">Try it: look at the neighbors with no scaling, then choose Z-score. Drag the diamond too.</p>
+    <div class="sim" data-sim="scale"></div>
+    <div class="eqs"><div class="m">\text{Min-Max: } x'=\frac{x-\min}{\max-\min}</div><div class="m">\text{Z-score: } z=\frac{x-\mu}{\sigma}</div><div class="m">\text{Robust: } x'=\frac{x-\text{median}}{\text{IQR}}</div><div class="m">\text{MaxAbs: } x'=\frac{x}{\max|x|}</div></div>
+    <div class="two"><div><h3>Need scaling</h3><p>KNN, K-Means, DBSCAN and SVM (distances), Logistic Regression, Perceptron and neural networks (gradient), PCA and LDA (variance).</p></div><div><h3>Do not need it</h3><p>Decision Tree and Random Forest: each split compares one feature with a threshold, and scaling does not change the order of the values.</p></div></div>
+    <details><summary>Exam answer: Why scale before KNN?</summary><p dir="ltr">KNN uses distances, so features with larger ranges dominate the distance. Scaling puts all features on a comparable scale so each one contributes fairly.</p></details>
+  </section>
+  <section class="band">
+    <h2>Data leakage: seeing the exam before its time</h2>
+    <p>Data leakage happens when information from test gets into training, so the results look excellent and then the model collapses in real life. Its most common form: <code>scaler.fit_transform(X)</code> before the split.</p>
+    <p class="try">Try it: change where <code>fit</code> happens and watch the mean.</p>
+    <div class="sim" data-sim="leak"></div>
+    <pre dir="ltr">X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)   # 1. split first
+scaler.fit(X_train)                                     # 2. learn mean/std on train only
+X_train = scaler.transform(X_train)
+X_test  = scaler.transform(X_test)                      # 3. only transform test</pre>
+    <p><code>stratify=y</code> keeps the class proportions in both parts, and <code>random_state</code> fixes the split so the experiment can be reproduced. A <b>Pipeline</b> protects you automatically: every step does <code>fit</code> on train only.</p>
+  </section>
+  <section class="band tint">
+    <h2>Imbalanced classes: 99% accuracy and no use</h2>
+    <p>If 1% of transactions are fraud, a model that always says Normal has 99% accuracy and detects nothing.</p>
+    <p class="try">Try it: the three methods, and notice where the new SMOTE points come from.</p>
+    <div class="sim" data-sim="smote"></div>
+    <p>There are also two solutions that do not change the data: suitable metrics (<bdi>Precision, Recall, F1</bdi>) and <code>class_weight="balanced"</code>. <b>Never balance before the split</b>: test must keep its original distribution.</p>
+  </section>
+  <section class="band quiz" data-quiz="2"></section>
+</main>
+
+<!-- ============ 3 ============ -->
+<main id="ch3" class="view" hidden>
+  <header class="head"><p>Chapter 3</p><h1>Regression: predicting a number</h1><p dir="ltr">Regression</p></header>
+  <section class="band">
+    <h2>The best line is the one that minimizes the squared errors</h2>
+    <p>We look for a line <span class="m">\hat y = w_0 + w_1 x</span>. The error of each point (residual) is <span class="m">e_i = y_i-\hat y_i</span>. We do not add the errors directly because positives cancel negatives, so we add their squares. Each orange square in the plot is literally <span class="m">e_i^2</span>.</p>
+    <p class="try">Try it: make the total area smaller by hand, then press “Find the best line”. Drag a point far away to see the effect of an outlier.</p>
+    <div class="sim" data-sim="ls"></div>
+    <div class="eqs"><div class="m">w_1=\frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sum (x_i-\bar x)^2}</div><div class="m">w_0=\bar y-w_1\bar x</div></div>
+    <h3>Solving the lecture example by hand</h3>
+    <div class="scroll"><table dir="ltr"><tr><th>x</th><th>y</th><th>x−x̄</th><th>y−ȳ</th><th>product</th><th>(x−x̄)²</th><th>ŷ</th><th>e²</th></tr><tr><td>1</td><td>2</td><td>−1.5</td><td>−1.75</td><td>2.625</td><td>2.25</td><td>2.7</td><td>0.49</td></tr><tr><td>2</td><td>4</td><td>−0.5</td><td>0.25</td><td>−0.125</td><td>0.25</td><td>3.4</td><td>0.36</td></tr><tr><td>3</td><td>5</td><td>0.5</td><td>1.25</td><td>0.625</td><td>0.25</td><td>4.1</td><td>0.81</td></tr><tr><td>4</td><td>4</td><td>1.5</td><td>0.25</td><td>0.375</td><td>2.25</td><td>4.8</td><td>0.64</td></tr><tr class="hi"><td>x̄=2.5</td><td>ȳ=3.75</td><td></td><td></td><td>3.5</td><td>5</td><td></td><td>2.3</td></tr></table></div>
+    <div class="m">w_1=\tfrac{3.5}{5}=0.7,\quad w_0=3.75-0.7\times2.5=2,\quad R^2=1-\tfrac{2.3}{4.75}=0.516</div>
+  </section>
+  <section class="band tint">
+    <h2>How do we measure the error?</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Metric</th><th>Formula</th><th>How to read it</th></tr></thead><tbody><tr><td><b>MSE</b></td><td><span class="m">\frac1n\sum(y_i-\hat y_i)^2</span></td><td>Punishes large errors heavily, and its unit is squared</td></tr><tr><td><b>RMSE</b></td><td><span class="m">\sqrt{MSE}</span></td><td>Same unit as y, easy to interpret</td></tr><tr><td><b>MAE</b></td><td><span class="m">\frac1n\sum|y_i-\hat y_i|</span></td><td>Less sensitive to outliers</td></tr><tr><td><b>R²</b></td><td><span class="m">1-\frac{\sum(y_i-\hat y_i)^2}{\sum(y_i-\bar y)^2}</span></td><td>1 = perfect, 0 = same as always predicting the mean, negative = worse than the mean</td></tr></tbody></table></div>
+  </section>
+  <section class="band">
+    <h2>Gradient descent: walking down in the fog</h2>
+    <p>You are on a mountain in the fog and you want to reach the valley. You feel the slope under your feet and step against it. Your position is <span class="m">(w_0,w_1)</span>, the height is the error J, and the step length is α.</p>
+    <div class="m">w_j := w_j-\alpha\frac{\partial J}{\partial w_j},\qquad \frac{\partial J}{\partial w_0}=-\frac2n\sum(y_i-\hat y_i),\qquad \frac{\partial J}{\partial w_1}=-\frac2n\sum(y_i-\hat y_i)x_i</div>
+    <p class="try">Try in this order: α = 0.05, then 0.13 with raw x (it diverges), then choose “After Standardization” with α = 0.3 and notice the speed.</p>
+    <div class="sim" data-sim="gd"></div>
+    <p>Before scaling, the surface is a long narrow valley, so the model drops quickly to the valley floor and then crawls. After scaling it becomes a round bowl, so it goes straight to the middle. This is another reason to scale.</p>
+  </section>
+  <section class="band tint">
+    <h2>More than one feature: the line becomes a plane</h2>
+    <p>In Multiple Linear Regression we write <span class="m">\hat y=w_0+w_1x_1+\dots+w_px_p</span>, or with matrices <span class="m">\hat y=Xw</span>. With two variables the model is a plane in space.</p>
+    <p class="try">Try it: bring the plane closer to the points by hand (the orange bars are the errors), then apply the direct solution. The data is generated for illustration.</p>
+    <div class="sim" data-sim="plane"></div>
+    <div class="m">w=(X^TX)^{-1}X^Ty \qquad\text{(normal equation)}</div>
+    <p>So there are two ways to find w: a direct <b>analytical solution</b> with this formula, or <b>iterative optimization</b> such as Gradient descent.</p>
+  </section>
+  <section class="band">
+    <h2>A more complex curve does not mean a better model</h2>
+    <p>Polynomial regression is linear regression on transformed features: x, x², x³… The higher the degree d, the closer the curve gets to the training points, until it memorizes the noise itself. Regularization holds it back by adding a penalty on large coefficients:</p>
+    <div class="m">J(w)=\frac1n\sum(y_i-\hat y_i)^2+\lambda\,\Omega(w),\qquad \Omega_{Ridge}=\sum w_j^2,\qquad \Omega_{Lasso}=\sum|w_j|</div>
+    <p class="try">Try it: start with degree 9 (Overfitting), then turn on Ridge, then Lasso, and watch the coefficient bars: which one reaches exactly zero?</p>
+    <div class="sim" data-sim="poly"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>Its effect</th></tr></thead><tbody><tr><td><b>Ridge (L2)</b></td><td>Shrinks the coefficients toward zero but never reaches it. Good with correlated features.</td></tr><tr><td><b>Lasso (L1)</b></td><td>Shrinks and makes some of them exactly zero, so it also does Feature selection.</td></tr><tr><td><b>Elastic Net</b></td><td>Combines L1 and L2.</td></tr><tr><td><b><bdi>λ = 0</bdi></b></td><td>Ordinary regression. A very large λ gives Underfitting. (It is called <code>alpha</code> in sklearn.)</td></tr></tbody></table></div>
+    <details><summary>Exam answer: Overfitting and regularization</summary><p dir="ltr"><b>Overfitting:</b> the model learns the training data too closely, including noise, so it has low training error but high test error. <b>Regularization</b> controls model complexity by adding a penalty on large coefficients to the loss function. <b>Ridge</b> shrinks coefficients without reaching zero; <b>Lasso</b> can set some exactly to zero, performing feature selection.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="3"></section>
+</main>
+
+<!-- ============ 4 ============ -->
+<main id="ch4" class="view" hidden>
+  <header class="head"><p>Chapter 4</p><h1>Classification: predicting a class</h1><p dir="ltr">Classification</p></header>
+  <section class="band">
+    <p class="lead">Here the output is a class, not a number. <b>Binary</b>: two classes. <b>Multiclass</b>: one class out of several (a digit from 0 to 9). <b>Multilabel</b>: several classes at once (a picture with a person and a car). You will see six algorithms, then how to evaluate them.</p>
+    <h2 id="knn">KNN: tell me who your neighbors are and I will tell you who you are</h2>
+    <p>There is no real training: the model only stores the data (lazy learner). At prediction time it computes the distance to all points, takes the k nearest, and the majority decides.</p>
+    <div class="eqs"><div class="m">d_{Euclid}=\sqrt{\sum_j (x_j-z_j)^2}</div><div class="m">d_{Manhattan}=\sum_j|x_j-z_j|</div><div class="m">d_{Minkowski}=\Big(\sum_j|x_j-z_j|^p\Big)^{1/p}</div></div>
+    <p class="try">Try it: drag Q in the lecture example and watch the table. Then choose 68 points and move k from 1 to 41.</p>
+    <div class="sim" data-sim="knn"></div>
+    <p>We choose an odd k to avoid ties, and try several values on validation. <b>Pros:</b> simple and works for classification and regression (the average of the neighbors). <b>Cons:</b> slow at prediction, uses a lot of memory, gets weaker with many dimensions, and needs scaling.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="nb">Naive Bayes: probabilities multiplied together</h2>
+    <p>For each class we compute its prior probability multiplied by the probability of each value inside it (likelihood), and pick the largest. It is “naive” because it assumes the features are independent of each other inside each class.</p>
+    <div class="m">\hat y=\arg\max_C\;P(C)\prod_j P(x_j\mid C)</div>
+    <p class="try">Try it: the lecture example <bdi>(Sunny, Strong)</bdi>. Then change row 6 to Weak to show the zero problem, then turn on Laplace.</p>
+    <div class="sim" data-sim="nb"></div>
+    <div class="m">\text{Laplace: }P(x_j=v\mid C)=\frac{count(v,C)+1}{count(C)+V}</div>
+    <p><b>Gaussian NB</b> is for continuous values, <b>Multinomial NB</b> for word counts, and <b>Bernoulli NB</b> for whether a word is present or absent. Fast and excellent for text, but the independence assumption is rarely true.</p>
+  </section>
+  <section class="band">
+    <h2 id="lr">Logistic Regression: from a line to a probability</h2>
+    <p>Linear regression may give −0.2 or 1.3, and these are not probabilities. So we pass the line through a Sigmoid that squeezes it between 0 and 1, then compare with a threshold. Despite its name, it is a <b>classifier</b>.</p>
+    <div class="m">z=w^Tx+b,\qquad \sigma(z)=\frac{1}{1+e^{-z}},\qquad \hat y=1\ \text{if}\ \sigma(z)\ge 0.5</div>
+    <p class="try">Try it: change w to see how steep the curve is, b to shift it, and the threshold to move the decision.</p>
+    <div class="sim" data-sim="sig"></div>
+    <p>It learns by minimizing log-loss with Gradient descent. The relation <span class="m">\ln\frac{p}{1-p}=w^Tx+b</span> is linear, which is why the decision boundary is straight. In medicine we lower the threshold so that no patient slips through.</p>
+  </section>
+  <section class="band tint">
+    <h2 id="svm">SVM: the widest possible street between the two classes</h2>
+    <p>Many lines separate the two classes. SVM picks the one that leaves the largest margin on both sides. The points touching the margin are the <b>support vectors</b>, and they alone determine the boundary.</p>
+    <div class="eqs"><div class="m">\text{margin}=\frac{2}{\lVert w\rVert}</div><div class="m">\min\ \tfrac12\lVert w\rVert^2+C\sum\xi_i\quad s.t.\ y_i(w^Tx_i+b)\ge1-\xi_i</div></div>
+    <p class="try">Try it: drag a faraway point (nothing changes), then drag a support vector. Choose “Overlapping” and change C.</p>
+    <div class="sim" data-sim="svm"></div>
+    <p><b>Hard margin</b> allows no errors and requires separable data. <b>Soft margin</b> allows violations measured by ξ: zero = correct and outside the margin, between 0 and 1 = correct but inside the margin, more than 1 = an error.</p>
+    <h3>Kernel trick: if a plane is not enough, go up one dimension</h3>
+    <p class="try">Try it: lift the data and rotate the scene. Then repeat the experiment with XOR.</p>
+    <div class="sim" data-sim="kernel"></div>
+    <p>A Kernel does this implicitly without computing the new coordinates. Start with <bdi>linear</bdi>, and if the data does not separate, try <bdi>RBF</bdi>. A large <bdi>gamma</bdi> gives a very wiggly boundary (Overfitting).</p>
+  </section>
+  <section class="band">
+    <h2 id="tree">Decision Tree: a chain of yes/no questions</h2>
+    <p>The tree starts with all the data, chooses the question that produces the two purest groups, then repeats inside each group. We measure impurity with Gini or Entropy:</p>
+    <div class="eqs"><div class="m">Gini=1-\sum p_i^2</div><div class="m">H=-\sum p_i\log_2 p_i</div><div class="m">IG=H(D)-\sum_j\frac{|D_j|}{|D|}H(D_j)</div></div>
+    <p class="try">Try it: the two lecture examples. Attendance separates perfectly (IG = 1), and Assignments is useless (IG = 0). Then make your own split.</p>
+    <div class="sim" data-sim="imp"></div>
+    <p class="try">Try it: increase max_depth and watch train accuracy rise while test accuracy stalls. Tap any node to see its region.</p>
+    <div class="sim" data-sim="tree"></div>
+    <p>The cure for Overfitting here is <b>Pruning</b>. Pre-pruning: <code>max_depth</code> and <code>min_samples_split</code>. Post-pruning: we build the full tree, then cut the branches that do not help on validation. The algorithms: <b>ID3</b> (Entropy), <b>C4.5</b> (Gain Ratio), <b>CART</b> (Gini with binary splits, the one used in sklearn).</p>
+  </section>
+  <section class="band tint">
+    <h2 id="perc">Perceptron: a single neuron that learns from its mistakes</h2>
+    <p>It computes z, and if <bdi>z ≥ 0</bdi> it answers 1, otherwise 0. If it is right, nothing changes, and if it is wrong, it updates its weights:</p>
+    <div class="m">w\leftarrow w+\alpha(y-\hat y)x,\qquad b\leftarrow b+\alpha(y-\hat y)</div>
+    <p class="try">Try it: run OR step by step and compare with the lecture table, then XOR and watch it go around forever.</p>
+    <div class="sim" data-sim="perc"></div>
+  </section>
+  <section class="band">
+    <h2 id="cm">Confusion matrix: not all errors are equal</h2>
+    <p>The second word is what the model said, and the first is whether it was right. <b>FP</b>: it said sick but the person is healthy (false alarm, Type I). <b>FN</b>: it said healthy but the person is sick (Type II).</p>
+    <p class="try">Try it: move the threshold, then set the share of sick people to 1% and the threshold to 0.9, and compare Accuracy with Recall.</p>
+    <div class="sim" data-sim="cm"></div>
+    <div class="eqs"><div class="m">Accuracy=\frac{TP+TN}{all}</div><div class="m">Precision=\frac{TP}{TP+FP}</div><div class="m">Recall=\frac{TP}{TP+FN}</div><div class="m">Specificity=\frac{TN}{TN+FP}</div><div class="m">F_1=\frac{2PR}{P+R}</div></div>
+    <p>Use <b>Precision</b> when a false alarm is costly (an important message in Spam), <b>Recall</b> when a miss is costly (cancer, fraud), and <b>F1</b> when both matter. With several classes: <b>Macro</b> is a simple average (all classes equal), <b>Weighted</b> is an average weighted by class size, and <b>Micro</b> pools all the examples first.</p>
+  </section>
+  <section class="band tint">
+    <h2>The six algorithms side by side</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Algorithm</th><th>Idea</th><th>Scaling?</th><th>Hyperparameters</th><th>Weak point</th></tr></thead><tbody><tr><td><b>KNN</b></td><td>Distance</td><td>Yes</td><td><bdi>k, distance, weights</bdi></td><td>Slow at prediction</td></tr><tr><td><b>Naive Bayes</b></td><td>Probabilities</td><td>No</td><td><bdi>variant, smoothing</bdi></td><td>Independence assumption</td></tr><tr><td><b>Logistic Reg.</b></td><td>Linear + probability</td><td>Yes</td><td><bdi>C, penalty, threshold</bdi></td><td>Linear boundary</td></tr><tr><td><b>SVM</b></td><td>Largest margin</td><td>Yes</td><td><bdi>C, kernel, gamma</bdi></td><td>Slow with huge data</td></tr><tr><td><b>Decision Tree</b></td><td>Successive questions</td><td>No</td><td><bdi>max_depth, min_samples</bdi></td><td>Overfitting</td></tr><tr><td><b>Perceptron</b></td><td>Linear neuron</td><td>Yes</td><td><bdi>α, epochs</bdi></td><td>Cannot solve XOR</td></tr></tbody></table></div>
+    <details><summary>Exam answer: Is accuracy alone sufficient?</summary><p dir="ltr">No. With imbalanced classes a model can reach high accuracy by always predicting the majority class. In cancer detection, recall of the malignant class is critical because a false negative is a missed cancer, so we also check the confusion matrix, precision, recall, specificity and F1.</p></details>
+  </section>
+  <section class="band quiz" data-quiz="4"></section>
+</main>
+
+<!-- ============ 5 ============ -->
+<main id="ch5" class="view" hidden>
+  <header class="head"><p>Chapter 5</p><h1>Many models are better than one</h1><p dir="ltr">Ensemble Learning</p></header>
+  <section class="band">
+    <h2>Voting: by votes or by confidence?</h2>
+    <p>Instead of one doctor you consult three. The condition is that they are different, because if they were copies they would repeat the same mistake. <b>Hard voting</b> counts the votes, and <b>Soft voting</b> averages the probabilities. In regression we average the predictions (Averaging), either simple or weighted.</p>
+    <p class="try">Try it: in the lecture example the two results differ. Lower the confidence of M1 until they agree.</p>
+    <div class="sim" data-sim="vote"></div>
+  </section>
+  <section class="band tint">
+    <h2>Bagging: from an unstable tree to a stable forest</h2>
+    <p>We draw several samples from the data, each of the same size, with replacement (bootstrap), train a tree on each sample in parallel, then combine: voting for classification and averaging for regression. <b>Random Forest</b> adds a random choice of features at each split so that the trees differ even more.</p>
+    <p class="try">Try it: the height is the fraction of trees that vote “orange”. Press “Plant the forest” and watch the steps turn into a smooth surface.</p>
+    <div class="sim" data-sim="forest"></div>
+    <p>Each sample contains about 63.2% of the distinct examples. The rest (about 36.8%, that is <span class="m">e^{-1}</span>) is called <b>Out-of-bag</b>, and we use it for evaluation for free.</p>
+  </section>
+  <section class="band">
+    <h2>Boosting: each model fixes the errors of the ones before it</h2>
+    <p>Here training is sequential. We start with equal weights and a very simple rule (stump), then increase the weights of the points it got wrong, so the next classifier focuses on them. The final decision is a weighted vote.</p>
+    <div class="eqs"><div class="m">\varepsilon_t=\sum_{wrong}w_i</div><div class="m">\alpha_t=\tfrac12\ln\frac{1-\varepsilon_t}{\varepsilon_t}</div><div class="m">w_i\leftarrow w_i\,e^{\mp\alpha_t}\ \text{then normalize}</div><div class="m">H(x)=\operatorname{sign}\Big(\sum_t\alpha_t h_t(x)\Big)</div></div>
+    <p class="try">Try it: add three classifiers. The first gets 3 out of 10 wrong, so you find ε = 0.3 and α = 0.424, as in the lecture example.</p>
+    <div class="sim" data-sim="ada"></div>
+    <p>After each normalization, the misclassified points carry exactly half of the total weight. From the same family: <bdi>Gradient Boosting, XGBoost, LightGBM, CatBoost</bdi>.</p>
+    <p class="warn">Note: the slides say the error of a weak classifier is “greater than 50%”. The intended meaning is the opposite: slightly less than 50%, that is, a bit better than random guessing, which the following slide confirms.</p>
+  </section>
+  <section class="band tint">
+    <h2>Bagging or Boosting?</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Criterion</th><th>Bagging</th><th>Boosting</th></tr></thead><tbody><tr><td><b>Training</b></td><td>Parallel and independent</td><td>Sequential, each model depends on the previous one</td></tr><tr><td><b>Data</b></td><td>Bootstrap samples</td><td>Same data with changing weights</td></tr><tr><td><b>Combining</b></td><td>Majority or average</td><td>Vote weighted by α</td></tr><tr><td><b>Reduces</b></td><td>Variance</td><td>Mainly Bias</td></tr><tr><td><b>Base model</b></td><td>Deep trees</td><td>Weak stumps</td></tr><tr><td><b>Risk</b></td><td>Harder to interpret</td><td>Sensitive to noise and outliers</td></tr></tbody></table></div>
+    <p><b>Stacking</b>: different models, then a meta-model that learns how to combine their predictions.</p>
+    <details><summary>Exam answer: Bagging vs Boosting</summary><p dir="ltr"><b>Bagging</b> trains models independently and in parallel on bootstrap samples and combines them by majority vote or average; it mainly reduces variance (e.g. Random Forest). <b>Boosting</b> trains weak learners sequentially, increasing the weights of misclassified samples, and combines them by a weighted vote; it mainly reduces bias (e.g. AdaBoost).</p></details>
+  </section>
+  <section class="band quiz" data-quiz="5"></section>
+</main>
+
+<!-- ============ 6 ============ -->
+<main id="ch6" class="view" hidden>
+  <header class="head"><p>Chapter 6</p><h1>Clustering: groups without answers</h1><p dir="ltr">Clustering</p></header>
+  <section class="band">
+    <h2>K-Means: two steps that repeat</h2>
+    <p>There are no labels. We want points that are similar inside each cluster and different between clusters. The algorithm: pick K random centers, <b>assign</b> each point to the nearest center, <b>move</b> each center to the mean of its points, and repeat until the assignment stops changing.</p>
+    <div class="m">J=\sum_{k=1}^{K}\sum_{x\in C_k}\lVert x-\mu_k\rVert^2\qquad\text{(inertia)}</div>
+    <p class="try">Try it: step by step with K = 4. Then restart with random centers several times until you fall into a Local optimum. Then change K and watch the elbow.</p>
+    <div class="sim" data-sim="km"></div>
+    <ul><li><b>Does it stop?</b> Yes: J never goes up, and the number of possible partitions is finite.</li><li><b>Does it find the best?</b> Not always. The fix: <code>n_init</code>, that is, several starts and we keep the smallest Inertia, or k-means++.</li><li><b>How do we choose K?</b> Elbow or Silhouette.</li><li><b>Weak points:</b> K is needed in advance, sensitive to the start and to outliers, only spherical clusters of similar size, and it needs scaling.</li></ul>
+    <h3>Solving by hand: the points <bdi>1, 2, 6, 8, 9, 15</bdi> with <bdi>c₁ = 1, c₂ = 2</bdi></h3>
+    <div class="scroll"><table dir="ltr"><tr><th>iter</th><th>C₁</th><th>C₂</th><th>new c₁</th><th>new c₂</th></tr><tr><td>1</td><td>{1}</td><td>{2,6,8,9,15}</td><td>1</td><td>8</td></tr><tr><td>2</td><td>{1,2}</td><td>{6,8,9,15}</td><td>1.5</td><td>9.5</td></tr><tr class="hi"><td>3</td><td>{1,2}</td><td>{6,8,9,15}</td><td colspan="2">no change, J = 45.5</td></tr></table></div>
+  </section>
+  <section class="band tint">
+    <h2>Hierarchical: the merge tree</h2>
+    <p>Each point starts as its own cluster, then we merge the two closest clusters again and again until one is left. The result is a <b>Dendrogram</b>, which we cut at whatever height we want without fixing K in advance. “Closest” has several definitions: <b>Single</b> (nearest pair, elongated clusters), <b>Complete</b> (farthest pair, compact clusters), <b>Average</b>, <b>Centroid</b>.</p>
+    <p class="try">Try it: drag the cut line or the points, switch the Linkage and compare the merge table.</p>
+    <div class="sim" data-sim="dend"></div>
+  </section>
+  <section class="band">
+    <h2>DBSCAN: a cluster is a crowd</h2>
+    <p>A cluster is a dense region, whatever its shape. <b>Core</b>: has at least minPts points within eps (counting itself). <b>Border</b>: close to a Core point but not one of them. <b>Noise</b>: neither.</p>
+    <p class="try">Try it: the two crescents with DBSCAN, then K-Means. Then “Two densities”: can you find one eps that suits both?</p>
+    <div class="sim" data-sim="db"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th></th><th>K-Means</th><th>Hierarchical</th><th>DBSCAN</th></tr></thead><tbody><tr><td><b>K in advance?</b></td><td>Yes</td><td>No, we cut the tree</td><td>No, but eps and minPts</td></tr><tr><td><b>Shape</b></td><td>Spherical</td><td>Depends on linkage</td><td>Any shape</td></tr><tr><td><b>Outliers</b></td><td>Sensitive</td><td>Single is sensitive</td><td>Detects them</td></tr><tr><td><b>Weak point</b></td><td>Random start</td><td>Slow with large data</td><td>Different densities and many dimensions</td></tr></tbody></table></div>
+  </section>
+  <section class="band tint">
+    <h2>How do we evaluate without answers?</h2>
+    <div class="eqs"><div class="m">s(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}</div><div class="m">DBI=\frac1K\sum_i\max_{j\ne i}\frac{S_i+S_j}{M_{ij}}</div></div>
+    <p><b>Silhouette</b> is between −1 and 1: a is the mean distance inside the point’s own cluster, and b is its mean distance to the nearest other cluster. Close to 1 is excellent, 0 is on the border, and negative means the wrong cluster. <b>Davies–Bouldin</b> compares the spread inside clusters with the distance between centers, and smaller is better.</p>
+    <details><summary>Exam answer: DBSCAN advantages over K-Means</summary><p dir="ltr">DBSCAN finds clusters of arbitrary shape, does not require the number of clusters in advance, and marks low-density points as noise. Its limits: it is sensitive to eps and minPts, struggles with clusters of very different densities, and degrades in high dimensions.</p></details>
+  </section>
+  <section class="band quiz" data-quiz="6"></section>
+</main>
+
+<!-- ============ 7 ============ -->
+<main id="ch7" class="view" hidden>
+  <header class="head"><p>Chapter 7</p><h1>Is the model really good?</h1><p dir="ltr">Model evaluation and validation</p></header>
+  <section class="band">
+    <h2>Three sets for three roles</h2>
+    <div class="parts" aria-label="70% training, 15% validation, 15% test"><div style="flex:70"><b>Training 70%</b><span>Learns the parameters</span></div><div style="flex:22"><b>Validation 15%</b><span>We choose the model and hyperparameters</span></div><div style="flex:22"><b>Test 15%</b><span>Once, at the end</span></div></div>
+    <p>The path: split, train the candidates on train, compare them on validation (for example <bdi>KNN 86%, DT 83%, RF 91%</bdi>), tune the best one, retrain it on train + validation, then test it once on test. A single split has one flaw: the result changes if you change the split.</p>
+    <h2>Cross-validation: every example takes its turn in testing</h2>
+    <p>We cut the data into K folds and train K times, each time with a different fold for validation. The result is the average. In each round we start a new model from scratch because it is an independent experiment, while the hyperparameters stay fixed.</p>
+    <p class="try">Try it: compare the share of B between K-Fold and Stratified, then look at LOOCV and Time series.</p>
+    <div class="sim" data-sim="kfold"></div>
+    <p>There are also <b>Repeated K-Fold</b> (we repeat m times, so K × m trainings in total) and <b>Group K-Fold</b> (we do not split the examples of one group between training and validation). LOOCV is useful with very small data, but 10000 examples mean 10000 trainings.</p>
+  </section>
+  <section class="band tint">
+    <h2>Bias and Variance: two opposite errors</h2>
+    <p><b>Bias</b>: the model is simpler than reality, so it is always wrong in the same way. <b>Variance</b>: the model is very sensitive, so if the sample changes, all of it changes. Each blue line in the plot is a model trained on a different sample.</p>
+    <p class="try">Try it: degree 1, then 9, then 4. With degree 9, increase n and watch the two learning curves get closer.</p>
+    <div class="sim" data-sim="bv"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Train error</th><th>Validation error</th><th>Fix</th></tr></thead><tbody><tr><td><b>Underfitting</b></td><td>High</td><td>High</td><td>More complex model, better features, less Regularization, longer training</td></tr><tr><td><b>Good fit</b></td><td>Low</td><td>Low</td><td>Keep it</td></tr><tr><td><b>Overfitting</b></td><td>Low</td><td>High</td><td>More data, L1/L2, simpler model, Early stopping, Pruning, Dropout, Feature selection</td></tr></tbody></table></div>
+    <p>Careful: a small gap alone is not enough. Both errors must also be low.</p>
+  </section>
+  <section class="band">
+    <h2>Searching for the best hyperparameters</h2>
+    <p>Each point on this surface is a combination of settings, and its height is the CV score. In reality we do not see the surface, and each measurement costs a full training. <b>Grid search</b> tries all combinations, <b>Random search</b> picks at random, and <b>Bayesian optimization</b> builds a probabilistic model and decides where to measure next. <b>Manual search</b> relies on experience: simple, but it may be inefficient.</p>
+    <p class="try">Try it: the three strategies with the same budget (16 trials). The surface is artificial, for illustration.</p>
+    <div class="sim" data-sim="search"></div>
+    <p>Calculation example: <bdi>k ∈ {3, 5, 7}</bdi> and two distances = 6 combinations. With <code>cv=5</code> that becomes 30 trainings.</p>
+    <details><summary>Exam answer: Why cross-validation?</summary><p dir="ltr">Cross-validation is a resampling technique that estimates generalization performance. The data is split into K folds; the model is trained K times, each time using a different fold for validation and the other K−1 for training, and the scores are averaged. It gives a more reliable estimate and reduces dependence on one particular split.</p></details>
+  </section>
+  <section class="band tint quiz" data-quiz="7"></section>
+</main>
+
+<!-- ============ 8 ============ -->
+<main id="ch8" class="view" hidden>
+  <header class="head"><p>Chapter 8</p><h1>Feature engineering and dimensionality reduction</h1><p dir="ltr">Feature Engineering &amp; PCA</p></header>
+  <section class="band">
+    <h2>Better columns mean a better model</h2>
+    <div class="map"><div><h3>Feature creation</h3><p>New columns from old ones: log, x², √x and 1/x, the interaction <bdi>x₁·x₂</bdi>, polynomials <bdi>(x₁, x₂, x₁², x₁x₂, x₂²)</bdi>, aggregation (average monthly spending), date and time, and domain knowledge.</p></div><div><h3>Feature selection</h3><p>We keep some of the original columns and drop the rest. No new representation is created, so interpretation stays easy.</p></div><div><h3>Feature extraction</h3><p>We turn the data into a new representation: HOG and CNN for images, TF-IDF and embeddings for text, MFCC for audio, and PCA for numbers.</p></div></div>
+    <p>You saw the power of a single feature in the <a href="#ch4">Kernel simulation</a>: adding <bdi>x₁·x₂</bdi> made XOR separable.</p>
+    <h3>Three ways to select columns</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>How it works</th><th>Examples</th></tr></thead><tbody><tr><td><b>Filter</b></td><td>A statistical criterion independent of the model, fast</td><td><bdi>Variance threshold, correlation, Chi-square, ANOVA, mutual information</bdi></td></tr><tr><td><b>Wrapper</b></td><td>Trains a model on each set of columns, slower</td><td><bdi>RFE</bdi></td></tr><tr><td><b>Embedded</b></td><td>Selection is part of training itself</td><td><bdi>Lasso, Decision Trees, Random Forest importance</bdi></td></tr></tbody></table></div>
+    <p>Selection is done on train only, otherwise it is Data leakage.</p>
+  </section>
+  <section class="band tint">
+    <h2>The curse of dimensionality: when everyone becomes far away</h2>
+    <p>A <bdi>1800×1200</bdi> color image has about 6.5 million columns. The more dimensions there are, the more the data spreads out and the more alike the distances become.</p>
+    <p class="try">Try it: move d from 2 to 1000. What is the difference between the nearest neighbor and the farthest point?</p>
+    <div class="sim" data-sim="curse"></div>
+    <p>That is why we reduce dimensions: faster computation, less Overfitting, removing redundancy and noise, and making plots possible in 2D or 3D.</p>
+  </section>
+  <section class="band">
+    <h2>PCA: where do we put the lamp so the shadow is widest?</h2>
+    <p>We want one direction w to project the points onto while keeping as much information as possible. Information here means variance: <span class="m">Var(z)=w^T\Sigma w</span>. The best direction is the eigenvector with the largest eigenvalue.</p>
+    <p class="try">Try it: turn the direction by hand and look for the largest variance. These are the eight points of the lecture example.</p>
+    <div class="sim" data-sim="pca2"></div>
+    <h3>The steps in the exam</h3>
+    <ol class="flow"><li><b>Standardize</b>Especially if the units differ.</li><li><b>Center</b>Subtract the mean. Here <bdi>μ = (5, 5)</bdi>.</li><li><b>Covariance</b><bdi>Σ = [[6.25, 4.25], [4.25, 3.5]]</bdi></li><li><b>Eigenvalues</b>From <bdi>det(Σ − λI) = 0</bdi>: <bdi>λ₁ = 9.34, λ₂ = 0.41</bdi></li><li><b>Choose K</b><bdi>PoV = 9.34 / 9.75 = 95.8%</bdi>, one component is enough.</li><li><b>Project</b><bdi>y = Uᵀ(x − μ)</bdi></li></ol>
+    <p>Here we divided by n as in the lecture example. If you divide by n − 1 (sample covariance), the λ values change, but not the directions or PoV.</p>
+  </section>
+  <section class="band tint">
+    <h2>From three dimensions to two with almost no loss</h2>
+    <p class="try">Try it: choose K = 2 and rotate the scene to see the points on a single plane, then K = 1.</p>
+    <div class="sim" data-sim="pca3"></div>
+    <div class="m">PoV=\frac{\lambda_1+\dots+\lambda_k}{\lambda_1+\dots+\lambda_d}\qquad\text{stop at PoV}>0.9\ \text{or at the scree-plot elbow}</div>
+    <div class="two"><div><h3>PCA <bdi>(unsupervised)</bdi></h3><p>Maximizes the retained variance and does not look at the classes.</p></div><div><h3>LDA <bdi>(supervised)</bdi></h3><p>Maximizes the separation between classes. PLS maximizes the correlation with the target in regression.</p></div></div>
+    <details><summary>Exam answer: What is PCA?</summary><p dir="ltr">PCA is an unsupervised linear dimensionality-reduction technique. It projects the data onto the orthogonal directions of maximum variance, which are the eigenvectors of the covariance matrix with the largest eigenvalues. Each eigenvalue equals the variance along its direction. Features should be scaled first.</p></details>
+    <p class="warn">The chapter title mentions Anomaly detection, but the slide file ends at PCA. Ask your teacher whether it is required. The closest thing you studied to it is Noise in <a href="#ch6">DBSCAN</a>.</p>
+  </section>
+  <section class="band quiz" data-quiz="8"></section>
+</main>
+
+<footer class="foot"><p>All the algorithms on this page are computed directly in your browser. Data outside the lecture examples is generated for illustration.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../../lang.js"></script>
+<script src="lib.js"></script>
+<script src="sims-a.js"></script>
+<script src="sims-b.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
